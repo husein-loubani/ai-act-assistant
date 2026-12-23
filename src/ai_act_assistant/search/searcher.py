@@ -15,7 +15,7 @@ from langchain_core.embeddings import Embeddings
 
 from ai_act_assistant import config
 from ai_act_assistant.corpus import Corpus
-from ai_act_assistant.corpus.passages import Passage, covers
+from ai_act_assistant.corpus.passages import Passage
 from ai_act_assistant.ledger import BudgetError
 from ai_act_assistant.openrouter import ServiceError
 from ai_act_assistant.search.fusion import fuse
@@ -110,8 +110,7 @@ class Searcher:
         """The passages of each named provision, those closest to the question first."""
         found: list[str] = []
         for reference in references:
-            wanted = f"{config.LAW}/{reference}"
-            ids = [p.id for p in self.corpus.passages if any(covers(wanted, r) for r in p.refs)]
+            ids = [passage.id for passage in self.corpus.holding(reference)]
             limit = config.REFERENCE_COUNT
             if vector is not None:
                 ids = self.index.search(vector, limit, ids=ids)

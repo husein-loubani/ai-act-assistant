@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 from pydantic import BaseModel, Field
 
 from ai_act_assistant.corpus.names import provision_name
@@ -25,12 +27,17 @@ class ToolResult(BaseModel):
         """Every provision behind the result, in order and once."""
         return list(dict.fromkeys(ref for fact in self.facts for ref in fact.references))
 
-    def to_text(self) -> str:
-        """The result as the model reads it."""
+    def to_text(self, numbers: Mapping[str, int | None] | None = None) -> str:
+        """The result as the model reads it, with the source number of every provision."""
+
+        def name(reference: str) -> str:
+            number = (numbers or {}).get(reference)
+            return provision_name(reference) + (f" [{number}]" if number else "")
+
         lines = [f"{self.title}: {self.summary}"]
         for fact in self.facts:
-            names = ", ".join(map(provision_name, fact.references))
-            lines.append(f"- {fact.label}: {fact.value}" + (f" [{names}]" if names else ""))
+            names = ", ".join(map(name, fact.references))
+            lines.append(f"- {fact.label}: {fact.value}" + (f" ({names})" if names else ""))
         if self.questions:
             lines.append("Ask the user: " + " ".join(self.questions))
         return "\n".join(lines)

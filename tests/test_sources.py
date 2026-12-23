@@ -1,0 +1,88 @@
+from ai_act_assistant.sources import SourceList, check_citations
+
+
+def passage(corpus, reference):
+    return corpus.holding(reference)[0]
+
+
+def test_a_passage_keeps_the_number_it_got_first(corpus):
+    sources = SourceList(corpus)
+
+    first = sources.add(passage(corpus, "art_5.1.f"))
+    second = sources.add(passage(corpus, "art_50.1"))
+
+    assert (first, second) == (1, 2)
+    assert sources.add(passage(corpus, "art_5.1.f")) == 1
+    assert [item.number for item in sources] == [1, 2]
+
+
+def test_a_reference_of_a_tool_becomes_a_source(corpus):
+    sources = SourceList(corpus)
+
+    assert sources.add_reference("art_99.3") == 1
+    assert sources.add_reference("art_77") is None
+
+
+def test_the_text_for_the_model_names_document_date_and_amendment(corpus):
+    sources = SourceList(corpus)
+    sources.add(passage(corpus, "art_50.1"))
+
+    text = sources.to_text([1])
+
+    assert text.startswith("[1] Article 50(1) (AI Act")
+    assert "applies from 2 August 2026" in text
+    assert "talk to a chatbot" in text
+
+
+def check(corpus, text, *references):
+    sources = SourceList(corpus)
+    for reference in references:
+        sources.add_reference(reference)
+    return check_citations(text, sources)
+
+
+def test_the_cited_numbers_are_collected_once(corpus):
+    report = check(corpus, "Providers say so [1]. Fines follow [2][1].", "art_50.1", "art_99.3")
+
+    assert report.cited == [1, 2]
+    assert report.problems == []
+
+
+def test_a_number_without_a_source_is_removed_and_reported(corpus):
+    report = check(corpus, "Providers say so [1]. It is free [9].", "art_50.1")
+
+    assert report.text == "Providers say so [1]. It is free."
+    assert report.unknown == [9]
+
+
+def test_several_numbers_in_one_pair_of_brackets_are_separated(corpus):
+    report = check(corpus, "Both apply [1, 2].", "art_50.1", "art_99.3")
+
+    assert report.text == "Both apply [1][2]."
+    assert report.cited == [1, 2]
+
+
+def test_an_article_that_was_not_among_the_sources_is_reported(corpus):
+    report = check(corpus, "Article 50(1) applies [1], and Article 4 too.", "art_50.1")
+
+    assert report.unread == ["Article 4"]
+
+
+def test_an_article_named_inside_a_source_has_been_read(corpus):
+    sources = SourceList(corpus)
+    sources.add(passage(corpus, "art_5.1.f"))
+
+    assert check_citations("Article 5 prohibits it [1].", sources).unread == []
+
+
+def test_a_quote_has_to_stand_in_a_source_word_for_word(corpus):
+    right = 'It covers "providers tell people that they talk to a chatbot" [1].'
+    wrong = 'It covers "providers must always tell every person about chatbots" [1].'
+
+    assert check(corpus, right, "art_50.1").misquoted == []
+    assert len(check(corpus, wrong, "art_50.1").misquoted) == 1
+
+
+def test_a_long_answer_without_any_source_is_reported(corpus):
+    assert check(corpus, "Providers have to do many things. " * 10, "art_50.1").uncited
+    assert not check(corpus, "I can only help with the AI Act.", "art_50.1").uncited

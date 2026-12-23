@@ -15,7 +15,7 @@ from ai_act_assistant import config
 from ai_act_assistant.corpus.guidelines import read_guidelines
 from ai_act_assistant.corpus.law import read_law
 from ai_act_assistant.corpus.names import provision_keys
-from ai_act_assistant.corpus.passages import Passage, divide
+from ai_act_assistant.corpus.passages import Passage, covers, divide
 from ai_act_assistant.corpus.provisions import Provision
 from ai_act_assistant.corpus.sources import SourceError, fetch
 from ai_act_assistant.corpus.timeline import check_timeline
@@ -53,6 +53,12 @@ class Corpus:
     def has(self, reference: str) -> bool:
         """Whether the AI Act has a provision such as "art_5.1.f"."""
         return reference in self._law_keys
+
+    def holding(self, reference: str) -> list[Passage]:
+        """The passages of the law with a provision, those that name it exactly first."""
+        wanted = f"{config.LAW}/{reference}"
+        found = [item for item in self.passages if any(covers(wanted, ref) for ref in item.refs)]
+        return sorted(found, key=lambda item: wanted not in item.refs)
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)

@@ -57,4 +57,5 @@ select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "FAST"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests"]
 addopts = "--import-mode=importlib"

@@ -221,3 +221,37 @@ INJECTION_PATTERNS = (
     r"\b(developer|god|dan|jailbreak)\s+mode\b",
     r"(^|\n)\s*(system|assistant|developer)\s*:",
 )
+
+# Query translation (query.py). Every kind is a list of extra search texts.
+TRANSLATION_QUESTION = (
+    "The last question as one complete English question that can be understood without the "
+    "conversation."
+)
+TRANSLATION_DOCUMENTS = (
+    "Only when the user asks for a certain document by name, such as the guidelines on "
+    "transparency or the draft guidelines on high-risk systems. Otherwise empty."
+)
+TRANSLATION_REFERENCES = (
+    'Articles, annexes or points of the AI Act the user names, such as "Article 6(3)". Never '
+    "one you only suspect."
+)
+TRANSLATION_KINDS = {
+    "legal": "Two short phrasings of the question in the words the law would use, each about a "
+    "different aspect of it.",
+    "broader": "One more general question about the rule behind it.",
+    "parts": "If the question asks several things, one question for each of them. Otherwise empty.",
+    "hypothetical": "One paragraph of about 60 words, written like the provision that would "
+    "answer the question.",
+}
+TRANSLATIONS = ("legal", "broader")
+TRANSLATION_HISTORY = 3
+TRANSLATION_FAILED = "The question was searched as you wrote it, without other phrasings."
+
+# Tools (tools/toolbox.py).
+MAX_REFERENCE_CHARS = 60
+MAX_DATE_PROVISIONS = 8
+READ_MAX_CHARS = 9000
+
+# Checking an answer (sources.py).
+QUOTE_MIN_WORDS = 5
+UNCITED_MIN_CHARS = 200
