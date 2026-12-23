@@ -90,7 +90,7 @@ class OpenRouter:
         found = [(row["index"], row["relevance_score"]) for row in rows]
         return sorted(found, key=lambda row: -row[1])
 
-    def decide(self, state: list[dict], question: dict, *, model: str) -> dict[str, float]:
-        """The probability of every option of one question about a conversation."""
+    def decide(self, state: str, question: dict, *, model: str) -> dict[str, float]:
+        """The probability of every option of one question about a text."""
         body = {"model": model, "state": state, "questions": {"kind": question}}
         return self._post("/decisions", body)["answers"]["kind"]["probabilities"]

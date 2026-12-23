@@ -10,12 +10,31 @@ from __future__ import annotations
 import json
 import threading
 import time
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass, field
 from pathlib import Path
 
 
 class BudgetError(RuntimeError):
     """The spending limit is reached, so nothing more is sent."""
+
+
+@dataclass
+class Receipt:
+    """The calls of one turn, with their token counts where the service reports them."""
+
+    entries: list[dict] = field(default_factory=list)
+
+    @property
+    def cost_usd(self) -> float:
+        return sum(entry["cost_usd"] for entry in self.entries)
+
+
+# LangGraph runs tools in threads with a copy of the context. The copies share this one
+# receipt, so a search inside a tool is counted for its turn as well.
+_receipt: ContextVar[Receipt | None] = ContextVar("receipt", default=None)
 
 
 class SpendLedger:
@@ -34,11 +53,28 @@ class SpendLedger:
         self._memory: list[dict] = []
         self._lock = threading.Lock()
 
+    @contextmanager
+    def receipt(self) -> Iterator[Receipt]:
+        receipt = Receipt()
+        token = _receipt.set(receipt)
+        try:
+            yield receipt
+        finally:
+            _receipt.reset(token)
+
     def record(
-        self, model_id: str, cost_usd: float, *, byok: bool, at: float | None = None
+        self,
+        model_id: str,
+        cost_usd: float,
+        *,
+        byok: bool,
+        at: float | None = None,
+        usage: Mapping | None = None,
     ) -> None:
         moment = time.time() if at is None else at
         entry = {"at": moment, "model_id": model_id, "cost_usd": cost_usd, "byok": byok}
+        if (receipt := _receipt.get()) is not None:
+            receipt.entries.append({**entry, "usage": dict(usage or {})})
         with self._lock:
             if self.path is None:
                 self._memory.append(entry)

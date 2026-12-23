@@ -1,3 +1,7 @@
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
+from functools import partial
+
 import pytest
 
 from ai_act_assistant.ledger import BudgetError, SpendLedger
@@ -23,3 +27,18 @@ def test_a_used_up_budget_stops_only_its_own_payer():
     ledger.check(byok=True)
     with pytest.raises(BudgetError, match=r"\$0\.20"):
         ledger.check(byok=False)
+
+
+def test_a_receipt_collects_the_calls_of_one_turn_from_every_thread():
+    ledger = SpendLedger()
+    ledger.record("a", 1.0, byok=True)
+
+    with ledger.receipt() as receipt:
+        ledger.record("a", 0.25, byok=True)
+        context = copy_context()
+        with ThreadPoolExecutor() as pool:
+            pool.submit(context.run, partial(ledger.record, "b", 0.5, byok=False)).result()
+    ledger.record("a", 2.0, byok=True)
+
+    assert [entry["model_id"] for entry in receipt.entries] == ["a", "b"]
+    assert receipt.cost_usd == 0.75

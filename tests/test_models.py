@@ -1,0 +1,55 @@
+import pytest
+from langchain_core.messages import AIMessage
+from langchain_core.outputs import ChatGeneration, LLMResult
+
+from ai_act_assistant import config
+from ai_act_assistant.ledger import BudgetError, SpendLedger
+from ai_act_assistant.models import SpendCallback, build_chat_model, price_of
+
+CLAUDE = "anthropic/claude-haiku-5.5"
+
+
+def result(**metadata) -> LLMResult:
+    message = AIMessage("hello", response_metadata=metadata)
+    return LLMResult(generations=[[ChatGeneration(message=message)]])
+
+
+def test_a_call_on_the_users_own_key_has_its_price_in_the_details():
+    metadata = {"cost": 0, "cost_details": {"upstream_inference_cost": 0.004}}
+
+    assert price_of(metadata) == (0.004, True)
+
+
+def test_a_call_paid_from_the_balance():
+    metadata = {"cost": 0.002, "cost_details": {"upstream_inference_cost": 0.0019}}
+
+    assert price_of(metadata) == (0.002, False)
+
+
+def test_every_call_is_written_into_the_ledger():
+    ledger = SpendLedger()
+    callback = SpendCallback(CLAUDE, ledger)
+
+    callback.on_llm_end(result(cost=0, cost_details={"upstream_inference_cost": 0.004}))
+
+    assert ledger.spent(byok=True) == 0.004
+
+
+def test_a_reached_limit_stops_the_call_before_it_is_sent():
+    ledger = SpendLedger(limits={True: 1.0})
+    ledger.record(CLAUDE, 1.0, byok=True)
+    callback = SpendCallback(CLAUDE, ledger)
+
+    # LangChain swallows the errors of a callback unless it asks for them to be raised.
+    assert callback.raise_error
+    with pytest.raises(BudgetError):
+        callback.on_chat_model_start({}, [[]])
+
+
+def test_a_chat_model_asks_only_providers_that_keep_nothing(monkeypatch):
+    monkeypatch.setenv(config.OPENROUTER_KEY_ENV, "test")
+
+    model = build_chat_model(CLAUDE, SpendLedger(), max_tokens=100)
+
+    assert model.openrouter_provider == {"data_collection": "deny"}
+    assert any(isinstance(item, SpendCallback) for item in model.callbacks)
