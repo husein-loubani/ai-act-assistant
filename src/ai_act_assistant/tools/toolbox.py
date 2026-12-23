@@ -55,11 +55,13 @@ class DateArguments(BaseModel):
 
 
 class FineArguments(BaseModel):
-    infringement: Infringement = Field(
-        description="prohibited_practice: Article 5. operator_duty: duties of providers, "
+    infringement: Infringement | None = Field(
+        None,
+        description="Leave it out when the user names no infringement; the result then has the "
+        "ceiling of each kind. prohibited_practice: Article 5. operator_duty: duties of providers, "
         "deployers, importers, distributors, and transparency under Article 50. "
         "wrong_information: wrong or misleading information to an authority. model_provider: "
-        "duties of the provider of a general-purpose AI model."
+        "duties of the provider of a general-purpose AI model.",
     )
     company_size: CompanySize = Field(
         "unknown",

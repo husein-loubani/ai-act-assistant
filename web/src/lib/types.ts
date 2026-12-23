@@ -1,0 +1,168 @@
+/** The shapes the server sends; the names are those of its Python models. */
+
+export type StepName = "guard" | "translate" | "search" | "answer";
+
+export interface Step {
+  name: StepName;
+  status: "running" | "done";
+  details: string[];
+  seconds: number | null;
+}
+
+export interface Source {
+  number: number;
+  id: string;
+  document: string;
+  document_title: string;
+  rank: string;
+  provision: string;
+  label: string;
+  heading: string;
+  text: string;
+  refs: string[];
+  about: string;
+  amended: boolean;
+  applies: string;
+  page: number | null;
+  found_by: string[];
+}
+
+export interface Fact {
+  label: string;
+  value: string;
+  references: string[];
+}
+
+export interface ToolUse {
+  id: string;
+  name: string;
+  title: string;
+  arguments: Record<string, unknown>;
+  result: { title: string; summary: string; facts: Fact[]; questions: string[] } | null;
+  error: string | null;
+}
+
+export interface Done {
+  question: string;
+  text: string;
+  for_history: string;
+  cited: number[];
+  problems: string[];
+  notices: string[];
+  model: string;
+  input_tokens: number;
+  cached_tokens: number;
+  output_tokens: number;
+  cost_usd: number;
+  seconds: number;
+}
+
+export interface Refusal {
+  kind: string;
+  action: "rephrase" | "block";
+  text: string;
+  cost_usd: number;
+}
+
+export type TurnEvent =
+  | ({ type: "step" } & Step)
+  | { type: "sources"; sources: Source[] }
+  | ({ type: "tool" } & ToolUse)
+  | { type: "answer_started" }
+  | { type: "text"; text: string }
+  | ({ type: "refused" } & Refusal)
+  | ({ type: "done" } & Done)
+  | { type: "failed"; message: string }
+  | { type: "waiting" };
+
+export interface ModelOption {
+  id: string;
+  name: string;
+  input_usd: number;
+  output_usd: number;
+}
+
+export interface Options {
+  models: ModelOption[];
+  default_model: string;
+  max_question_chars: number;
+  max_description_chars: number;
+  examples: string[];
+  has_key: boolean;
+}
+
+export interface ProvisionLink {
+  key: string;
+  name: string;
+  title: string;
+  division: string[];
+  amended: boolean;
+}
+
+export interface LawDocument {
+  id: string;
+  title: string;
+  full_title: string;
+  rank: string;
+  date: string;
+  note: string;
+  provisions: ProvisionLink[];
+}
+
+export interface ProvisionLine {
+  text: string;
+  label: string;
+  depth: number;
+  amended: boolean;
+  heading: boolean;
+  ref: string;
+}
+
+export interface ProvisionText {
+  document: string;
+  document_title: string;
+  rank: string;
+  key: string;
+  name: string;
+  title: string;
+  division: string[];
+  applies: string[];
+  lines: ProvisionLine[];
+  url: string;
+  previous: string | null;
+  next: string | null;
+}
+
+export interface Stage {
+  day: string;
+  title: string;
+  document: string;
+  provision: string;
+  has_begun: boolean;
+}
+
+export interface Knowledge {
+  provisions: number;
+  passages: number;
+  version: string;
+  search_ready: boolean;
+  law: { used: string; latest: string; is_current: boolean } | null;
+}
+
+export interface Usage {
+  accounts: { name: string; spent_usd: number; limit_usd: number }[];
+  turns: {
+    answered: number;
+    refused: number;
+    failed: number;
+    median_seconds: number | null;
+    slowest_seconds: number | null;
+    cost_per_answer_usd: number | null;
+    cached_share: number | null;
+    with_problems: number;
+    tools: Record<string, number>;
+    models: Record<string, number>;
+    helpful: number;
+    not_helpful: number;
+  };
+}

@@ -37,6 +37,17 @@ def test_without_a_turnover_the_rule_is_stated_and_the_turnover_asked_for():
     ]
 
 
+def test_without_an_infringement_every_kind_has_its_ceiling():
+    result = calculate_fine(None, "sme", 2_000_000)
+
+    assert [fact.value for fact in result.facts] == [
+        "EUR 140,000",
+        "EUR 60,000",
+        "EUR 20,000",
+        "EUR 15,000,000",
+    ]
+
+
 def test_who_is_not_a_company_has_the_fixed_amount():
     result = calculate_fine("prohibited_practice", "not_a_company", None)
 

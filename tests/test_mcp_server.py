@@ -26,7 +26,7 @@ def test_the_server_offers_the_same_tools_as_the_app(server, corpus):
     fine = next(tool for tool in tools if tool.name == "calculate_fine")
     schema = fine.model_dump(by_alias=True)["inputSchema"]
     assert "prohibited_practice" in str(schema)
-    assert schema["required"] == ["infringement"]
+    assert "required" not in schema
 
 
 def test_a_call_returns_the_result_with_its_source(server):

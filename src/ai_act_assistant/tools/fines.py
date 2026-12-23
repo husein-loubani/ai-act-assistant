@@ -66,37 +66,61 @@ def _euros(amount: float) -> str:
     return f"EUR {amount:,.0f}"
 
 
-def calculate_fine(
-    infringement: Infringement, company_size: CompanySize, annual_turnover_eur: float | None
-) -> ToolResult:
-    if annual_turnover_eur is not None and annual_turnover_eur < 0:
-        raise ValueError("The turnover cannot be negative.")
-    rule = FINE_RULES[infringement]
-    special = rule.lower_for.get(company_size)
+@dataclass(frozen=True)
+class _Ceiling:
+    value: str
+    why: str
+    references: list[str]
+
+
+def _ceiling(rule: FineRule, size: CompanySize, turnover: float | None) -> _Ceiling:
+    special = rule.lower_for.get(size)
     references = [rule.reference, *([special] if special else [])]
     which = "lower" if special else "higher"
-    questions = []
-    if company_size == "not_a_company":
-        ceiling = _euros(rule.amount)
+    if size == "not_a_company":
         why = "The share of the turnover applies to companies only."
-    elif annual_turnover_eur is None:
-        ceiling = f"{_euros(rule.amount)} or {rule.percent}% of worldwide annual turnover"
-        why = f"The {which} of the two is the limit."
-        questions.append(TURNOVER_QUESTION)
-    else:
-        share = annual_turnover_eur * rule.percent / 100
-        ceiling = _euros((min if special else max)(rule.amount, share))
-        why = (
-            f"{rule.percent}% of {_euros(annual_turnover_eur)} is {_euros(share)}; the fixed "
-            f"amount is {_euros(rule.amount)}; the {which} of the two is the limit."
-        )
-    if company_size == "unknown" and rule.lower_for:
-        questions.append(SIZE_QUESTION)
-        why += " For an SME the lower one would be the limit."
+        return _Ceiling(_euros(rule.amount), why, references)
+    if turnover is None:
+        value = f"{_euros(rule.amount)} or {rule.percent}% of worldwide annual turnover"
+        return _Ceiling(value, f"The {which} of the two is the limit.", references)
+    share = turnover * rule.percent / 100
+    why = (
+        f"{rule.percent}% of {_euros(turnover)} is {_euros(share)}; the fixed amount is "
+        f"{_euros(rule.amount)}; the {which} of the two is the limit."
+    )
+    value = _euros((min if special else max)(rule.amount, share))
+    return _Ceiling(value, why, references)
+
+
+def calculate_fine(
+    infringement: Infringement | None,
+    company_size: CompanySize,
+    annual_turnover_eur: float | None,
+) -> ToolResult:
+    """The ceiling for one infringement, or for each of them when none is named."""
+    if annual_turnover_eur is not None and annual_turnover_eur < 0:
+        raise ValueError("The turnover cannot be negative.")
+    rules = [FINE_RULES[infringement]] if infringement else list(FINE_RULES.values())
+    ceilings = [_ceiling(rule, company_size, annual_turnover_eur) for rule in rules]
     who = f" for {SIZE_NAMES[company_size]}" if company_size in SIZE_NAMES else ""
+    if infringement:
+        summary = f"For {rules[0].name}{who}. {ceilings[0].why}"
+        labels = ["Ceiling"]
+    else:
+        summary = f"It depends on the infringement{who}."
+        labels = [rule.name[0].upper() + rule.name[1:] for rule in rules]
+    questions = []
+    if annual_turnover_eur is None and company_size != "not_a_company":
+        questions.append(TURNOVER_QUESTION)
+    if company_size == "unknown" and any(rule.lower_for for rule in rules):
+        questions.append(SIZE_QUESTION)
+        summary += " For an SME the lower one would be the limit."
     return ToolResult(
         title="Highest possible fine",
-        summary=f"For {rule.name}{who}. {why} An authority sets the actual fine case by case.",
-        facts=[Fact(label="Ceiling", value=ceiling, references=references)],
+        summary=f"{summary} An authority sets the actual fine case by case.",
+        facts=[
+            Fact(label=label, value=ceiling.value, references=ceiling.references)
+            for label, ceiling in zip(labels, ceilings, strict=True)
+        ],
         questions=questions,
     )

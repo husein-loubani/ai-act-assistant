@@ -1,0 +1,77 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = { title: "Help" };
+
+const MCP = `{
+  "mcpServers": {
+    "ai-act": { "command": "ai-act-mcp" }
+  }
+}`;
+
+export default function Page() {
+  return (
+    <div className="document">
+      <h1>Help</h1>
+
+      <h2>Ask a good question</h2>
+      <p>
+        Say what your system does, who uses it and whether you built or bought it. &ldquo;We bought
+        a tool that ranks job applicants. What must we do?&rdquo; gets a better answer than
+        &ldquo;Is my AI allowed?&rdquo; If you have several questions about the same system, choose{" "}
+        <strong>Describe your system</strong> below the question field once, and every answer in
+        the conversation uses it.
+      </p>
+
+      <h2>Read an answer</h2>
+      <p>
+        The names in an answer, such as Art. 50(1), are buttons. They open the source beside the
+        answer with the cited lines marked in yellow. A filled name is the law. An outlined name is
+        a Commission guideline, which explains the law without being binding, and one of them is
+        still a draft.
+      </p>
+      <p>
+        After each answer the app compares its sources with the text. When a source does not exist,
+        a quote differs from the text or an article was named without being read, a warning says so
+        below the answer.
+      </p>
+      <p>
+        Risk classes, dates, fines and duties appear on a card of their own. Code works them out
+        from the rules of the law, so a language model never does the arithmetic.
+      </p>
+
+      <h2>What it knows</h2>
+      <p>
+        The AI Act in the text of 27 July 2026, with the changes of Regulation (EU) 2026/1744, and
+        five Commission guidelines. It does not know the recitals, national laws, court decisions,
+        or other EU laws such as the GDPR. The top of the page says when a newer text of the law
+        has been published.
+      </p>
+
+      <h2>What happens to your text</h2>
+      <p>
+        Your question goes to language models through OpenRouter, with providers that keep prompts
+        for training excluded. Email addresses, phone numbers with a country code, bank account and
+        card numbers are replaced before that. Names are not, so leave them out. The server keeps a
+        conversation in its memory for up to six hours and never writes it to a disk. Your browser
+        keeps it until you close the tab, unless you choose to keep it on your device.
+      </p>
+
+      <h2>Use the tools in another program</h2>
+      <p>
+        The six tools behind the assistant are also an MCP server, so Claude Desktop, VS Code and
+        other programs can use them. Add this to the settings of the program:
+      </p>
+      <pre>
+        <code>{MCP}</code>
+      </pre>
+
+      <h2>What it is not</h2>
+      <p>
+        A lawyer. It can misread your situation or the law. Before you decide anything that
+        matters, <Link href="/law/ai_act/art_1">read the provision yourself</Link> and ask someone
+        who is qualified.
+      </p>
+    </div>
+  );
+}
