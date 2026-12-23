@@ -62,7 +62,8 @@ export default function Page() {
         The six tools behind the assistant are also an MCP server, so Claude Desktop, VS Code and
         other programs can use them. Add this to the settings of the program:
       </p>
-      <pre>
+      {/* Focusable, so the keyboard can scroll it on a narrow screen. */}
+      <pre tabIndex={0}>
         <code>{MCP}</code>
       </pre>
 

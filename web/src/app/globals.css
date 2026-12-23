@@ -442,6 +442,7 @@ input[type="checkbox"] {
 }
 .talk {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   min-height: 0;
 }
@@ -591,6 +592,7 @@ input[type="checkbox"] {
 }
 .turn {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   padding-block: 1.25rem 1.75rem;
 }
@@ -604,6 +606,13 @@ input[type="checkbox"] {
 .turn > h2 {
   overflow-wrap: anywhere;
   white-space: pre-line;
+}
+.turn > h2.long {
+  max-height: 9.5rem;
+  overflow-y: auto;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
 }
 .progress ol {
   display: flex;
@@ -653,6 +662,9 @@ input[type="checkbox"] {
 }
 .answer {
   overflow-wrap: anywhere;
+}
+.answer pre {
+  overflow-x: auto;
 }
 .answer > * + * {
   margin-top: 0.75rem;
@@ -1228,6 +1240,7 @@ meter::-moz-meter-bar {
   }
   body:has(.ask) {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     height: 100dvh;
   }
@@ -1297,8 +1310,15 @@ meter::-moz-meter-bar {
   .tool dl > div {
     grid-template-columns: minmax(0, 1fr);
   }
-  .composer-bar .menu {
+  .composer-bar .menu,
+  .conversation-bar .menu {
     position: static;
+  }
+  .conversation-bar > div {
+    position: relative;
+  }
+  .conversation-bar .panel {
+    width: 100%;
   }
   .composer {
     position: relative;

@@ -12,6 +12,9 @@ import { ToolCard } from "./ToolCard";
 import { HowItWasMade, Progress } from "./Work";
 import { Problem } from "./ui";
 
+/** From this length on a question is shown as text that scrolls, so the answer stays in sight. */
+const LONG_QUESTION = 300;
+
 /** Cited sources, those with the same origin and dates together. */
 function Sources({ turn, onRead }: { turn: Turn; onRead: (target: Target) => void }) {
   const groups = Map.groupBy(citedSources(turn), (source) => source.about);
@@ -79,7 +82,9 @@ export function TurnView({
   const { retry, setDraft } = useChat();
   return (
     <article className="turn" aria-busy={turn.status === "running"}>
-      <h2>{turn.question}</h2>
+      <h2 dir="auto" {...(turn.question.length > LONG_QUESTION && { className: "long", tabIndex: 0 })}>
+        {turn.question}
+      </h2>
       {turn.status === "running" && <Progress turn={turn} />}
       {turn.text && <Answer text={turn.text} sources={turn.sources} onRead={onRead} />}
       {turn.tools.map((tool) => (

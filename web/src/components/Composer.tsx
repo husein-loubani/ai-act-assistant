@@ -37,6 +37,7 @@ function SystemDescription({ limit, close }: { limit: number; close: () => void 
       <textarea
         id="description"
         rows={6}
+        dir="auto"
         maxLength={limit}
         value={text}
         aria-describedby="description-help"
@@ -89,6 +90,7 @@ export function Composer({
         id="question"
         ref={field}
         rows={1}
+        dir="auto"
         value={draft}
         placeholder={current.turns.length ? "Ask a follow-up question" : "Ask about the AI Act"}
         aria-invalid={over > 0}

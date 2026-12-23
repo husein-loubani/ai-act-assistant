@@ -75,6 +75,7 @@ export function AskPage() {
               </ul>
             </div>
           )}
+          {count > 0 && <h1 className="visually-hidden">Conversation about the EU AI Act</h1>}
           {current.turns.map((turn, index) => (
             <Fragment key={turn.id}>
               {index > 0 && index === current.rememberedFrom && (

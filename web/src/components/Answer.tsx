@@ -46,7 +46,7 @@ export function Answer({
   onRead: (target: Target) => void;
 }) {
   return (
-    <div className="answer">
+    <div className="answer" dir="auto">
       <Markdown
         disallowedElements={["img"]}
         components={{

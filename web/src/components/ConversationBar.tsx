@@ -75,6 +75,7 @@ function PastConversations({ close }: { close: () => void }) {
           <li key={item.id}>
             <button
               type="button"
+              dir="auto"
               aria-current={item.id === current.id ? "true" : undefined}
               onClick={() => {
                 open(item.id);

@@ -37,6 +37,7 @@ export function LawPage({ document, provision }: { document: string; provision: 
   if (error) return <Problem message={error} onRetry={retry} />;
   return (
     <div className="law-page">
+      <h1 className="visually-hidden">Read the law</h1>
       <nav className="contents" aria-label="Contents">
         <label htmlFor="document">Document</label>
         <select

@@ -29,13 +29,21 @@ export function load(): Saved | null {
 }
 
 export function save(saved: Saved): void {
-  const newest = [...saved.conversations].sort((a, b) => b.updated - a.updated).slice(0, LIMIT);
-  const text = JSON.stringify({ ...saved, conversations: newest });
-  try {
-    sessionStorage.setItem(KEY, text);
-    if (keepsOnDevice()) localStorage.setItem(KEY, text);
-  } catch {
-    // The storage is full or blocked. The page itself still holds everything.
+  const onScreen = (item: Conversation) => Number(item.id === saved.active);
+  const newest = [...saved.conversations]
+    .sort((a, b) => onScreen(b) - onScreen(a) || b.updated - a.updated)
+    .slice(0, LIMIT);
+  // Browsers give a page about 5 MB. When that is full, the oldest conversations go first,
+  // so the one on the screen survives a reload.
+  for (let count = newest.length; count > 0; count = Math.floor(count / 2)) {
+    const text = JSON.stringify({ ...saved, conversations: newest.slice(0, count) });
+    try {
+      sessionStorage.setItem(KEY, text);
+      if (keepsOnDevice()) localStorage.setItem(KEY, text);
+      return;
+    } catch {
+      // Full or blocked: try fewer. The page itself still holds everything.
+    }
   }
 }
 
