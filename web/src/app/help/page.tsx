@@ -23,6 +23,12 @@ export default function Page() {
         the conversation uses it.
       </p>
 
+      <p>
+        You can also say it. Choose <strong>Speak</strong>, ask, and choose Stop. Your words
+        appear in the question field in the language you spoke, and nothing is sent before you
+        choose Ask.
+      </p>
+
       <h2>Read an answer</h2>
       <p>
         The names in an answer, such as Art. 50(1), are buttons. They open the source beside the
@@ -34,6 +40,10 @@ export default function Page() {
         After each answer the app compares its sources with the text. When a source does not exist,
         a quote differs from the text or an article was named without being read, a warning says so
         below the answer.
+      </p>
+      <p>
+        <strong>Read aloud</strong> below an answer reads it with a voice of your device, without
+        the source names.
       </p>
       <p>
         Risk classes, dates, fines and duties appear on a card of their own. Code works them out
@@ -54,7 +64,8 @@ export default function Page() {
         for training excluded. Email addresses, phone numbers with a country code, bank account and
         card numbers are replaced before that. Names are not, so leave them out. The server keeps a
         conversation in its memory for up to six hours and never writes it to a disk. Your browser
-        keeps it until you close the tab, unless you choose to keep it on your device.
+        keeps it until you close the tab, unless you choose to keep it on your device. A recording
+        goes to the server of this app only. It becomes text there and is not kept.
       </p>
 
       <h2>Use the tools in another program</h2>

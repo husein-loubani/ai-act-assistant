@@ -15,14 +15,15 @@ const config: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "same-origin" },
           { key: "X-Frame-Options", value: "DENY" },
-          { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=()" },
+          { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=(self)" },
         ],
       },
     ];
   },
   // Next.js would otherwise write instructions for coding assistants into the project.
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  // The first recording downloads the speech model, which takes longer than the usual 30 s.
+  experimental: { agentUpgrade: false, proxyTimeout: 300_000 },
   turbopack: { root: import.meta.dirname },
 };
 

@@ -6,6 +6,8 @@
  */
 
 import {
+  type Dispatch,
+  type SetStateAction,
   createContext,
   useCallback,
   useContext,
@@ -32,7 +34,7 @@ interface Chat {
   current: Conversation;
   draft: string;
   busy: boolean;
-  setDraft: (text: string) => void;
+  setDraft: Dispatch<SetStateAction<string>>;
   ask: (question: string, model: string) => void;
   retry: (turn: Turn) => void;
   judge: (turn: Turn, helpful: boolean) => void;

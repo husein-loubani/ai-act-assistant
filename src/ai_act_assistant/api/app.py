@@ -10,18 +10,20 @@ from collections.abc import Callable
 from datetime import date
 
 import pandas as pd
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from ai_act_assistant import config
+from ai_act_assistant import config, voice
 from ai_act_assistant.api import conversations, library
 from ai_act_assistant.api.pdf import Export, conversation_pdf
 from ai_act_assistant.api.services import SharedDep, has_key
 from ai_act_assistant.api.store import BusyError, ConversationGoneError
+from ai_act_assistant.privacy import mask_personal_data
 
 
 class ModelOption(BaseModel):
@@ -49,6 +51,10 @@ class Account(BaseModel):
 class Usage(BaseModel):
     accounts: list[Account]
     turns: dict
+
+
+class Spoken(BaseModel):
+    text: str
 
 
 def _listed(name: str, default: str = "") -> list[str]:
@@ -128,6 +134,25 @@ def results() -> dict[str, list[dict]]:
         path.stem: json.loads(pd.read_csv(path).to_json(orient="records"))
         for path in sorted(config.PROCESSED_DIR.glob("*.csv"))
     }
+
+
+@app.post("/api/transcribe")
+async def transcribe(request: Request) -> Spoken:
+    """Speech to text on this computer.
+
+    The recording is the raw body of the request, because a file upload above one megabyte
+    would be written to a temporary file.
+    """
+    audio = bytearray()
+    async for chunk in request.stream():
+        audio += chunk
+        if len(audio) > config.MAX_AUDIO_BYTES:
+            raise HTTPException(413, config.RECORDING_TOO_LONG)
+    try:
+        text = await run_in_threadpool(voice.transcribe, bytes(audio))
+    except voice.VoiceError as error:
+        raise HTTPException(422, str(error)) from error
+    return Spoken(text=mask_personal_data(text))
 
 
 @app.post("/api/export/pdf")

@@ -1,11 +1,12 @@
 "use client";
 
-import { Check, Copy, ThumbsDown, ThumbsUp } from "lucide-react";
-import { useState } from "react";
+import { Check, Copy, Square, ThumbsDown, ThumbsUp, Volume2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useChat } from "@/lib/ChatProvider";
 import { citedSources, type Turn } from "@/lib/chat";
 import { withLabels } from "@/lib/citations";
 import type { ModelOption } from "@/lib/types";
+import { canSpeak, speak, stopSpeaking } from "@/lib/voice";
 import { Answer, Citation } from "./Answer";
 import type { Target } from "./Reader";
 import { ToolCard } from "./ToolCard";
@@ -36,6 +37,31 @@ function Sources({ turn, onRead }: { turn: Turn; onRead: (target: Target) => voi
   );
 }
 
+function ReadAloud({ text }: { text: string }) {
+  const [reading, setReading] = useState(false);
+  const [problem, setProblem] = useState("");
+  useEffect(() => stopSpeaking, []);
+  const read = async () => {
+    setProblem("");
+    setReading(true);
+    try {
+      await speak(text);
+    } catch (error) {
+      setProblem((error as Error).message);
+    }
+    setReading(false);
+  };
+  return (
+    <>
+      <button type="button" className="quiet" onClick={reading ? stopSpeaking : read}>
+        {reading ? <Square aria-hidden /> : <Volume2 aria-hidden />}
+        {reading ? "Stop reading" : "Read aloud"}
+      </button>
+      {problem && <span role="alert">{problem}</span>}
+    </>
+  );
+}
+
 function Actions({ turn }: { turn: Turn }) {
   const { judge } = useChat();
   const [copied, setCopied] = useState(false);
@@ -50,6 +76,7 @@ function Actions({ turn }: { turn: Turn }) {
         {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
         <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
       </button>
+      {canSpeak() && <ReadAloud text={turn.text} />}
       <button
         type="button"
         className="quiet"

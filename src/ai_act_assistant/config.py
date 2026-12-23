@@ -259,6 +259,15 @@ READ_MAX_CHARS = 9000
 # Checking an answer (sources.py).
 QUOTE_MIN_WORDS = 5
 UNCITED_MIN_CHARS = 200
+# A provision in more parts than this is named by a tool without a number.
+MAX_CITED_PARTS = 2
+
+# Spoken questions (voice.py). The model for all languages, because questions come in many.
+SPEECH_MODEL = "small"
+SPEECH_HOTWORDS = "EU AI Act, deployer, provider, GPAI, high-risk, Annex III, deep fake, GDPR, SME"
+MAX_AUDIO_BYTES = 10_000_000
+RECORDING_FAILED = "The recording could not be read. Try again or type."
+RECORDING_TOO_LONG = "The recording is too long. Record a shorter question."
 
 # The assistant (assistant.py).
 HISTORY_TURNS = 6
@@ -336,7 +345,9 @@ JUDGE_EFFORT = "medium"
 # One reading is wrong now and then; the majority of three is seldom.
 JUDGE_VOTES = 3
 # Verdicts a person repeats to check the judge, and the line length of their sheet.
-HAND_CHECK_COUNT = 24
+AI_REVIEW_COUNT = 24
+# As the author named it, who gave the sheet to Gemini and took over its verdicts.
+AI_REVIEWER = "Gemini ('gemini helium', high thinking)"
 SHEET_WIDTH = 96
 SECOND_JUDGE_MODEL = "openai/gpt-6-luna"
 # OpenRouter allows a new account 20 calls a minute to this model.
@@ -353,6 +364,11 @@ TRANSLATION_SETS = {
     "legal, broader, parts": ("legal", "broader", "parts"),
     "hypothetical": ("hypothetical",),
     "legal, hypothetical": ("legal", "hypothetical"),
+}
+# Small models of other companies as a guard, next to the one in use.
+COMPARED_GUARDS = {
+    "Mistral 5 Nano": "mistralai/mistral-5-nano",
+    "Gemini 2.5 Flash-Lite": "google/gemini-2.5-flash-lite",
 }
 # Cuts the guard evaluation tries for "please rephrase", closer together where the
 # probabilities of honest messages lie.

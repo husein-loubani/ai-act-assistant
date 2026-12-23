@@ -1,9 +1,11 @@
 "use client";
 
-import { ArrowUp, FileCheck, FilePlus } from "lucide-react";
-import { type RefObject, useState } from "react";
+import { ArrowUp, FileCheck, FilePlus, Mic, Square } from "lucide-react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { useChat } from "@/lib/ChatProvider";
+import { transcribe } from "@/lib/api";
 import type { Options } from "@/lib/types";
+import { canRecord, record, type Recording } from "@/lib/voice";
 import { Menu } from "./ui";
 
 const MODEL_KEY = "ai-act-model";
@@ -63,6 +65,62 @@ function SystemDescription({ limit, close }: { limit: number; close: () => void 
   );
 }
 
+const NO_MICROPHONE = "The microphone is not available. Allow it in the browser, or type.";
+const HEARD_NOTHING = "Nothing was heard. Check the microphone and try again.";
+
+/** Speak instead of typing. The words land in the field, where they can be corrected first. */
+function Dictation({ onText, onProblem }: { onText: (text: string) => void; onProblem: (text: string) => void }) {
+  const [state, setState] = useState<"ready" | "recording" | "writing">("ready");
+  const running = useRef<Recording | null>(null);
+  const left = useRef(false);
+  // Leaving the page closes the microphone, also when the browser is still asking for it.
+  useEffect(() => {
+    left.current = false;
+    return () => {
+      left.current = true;
+      void running.current?.stop();
+    };
+  }, []);
+
+  const start = async () => {
+    onProblem("");
+    try {
+      const recording = await record();
+      if (left.current) return void recording.stop();
+      running.current = recording;
+      setState("recording");
+    } catch {
+      onProblem(NO_MICROPHONE);
+    }
+  };
+  const finish = async () => {
+    setState("writing");
+    try {
+      const text = await transcribe(await running.current!.stop());
+      if (text) onText(text);
+      else onProblem(HEARD_NOTHING);
+    } catch (error) {
+      onProblem((error as Error).message);
+    }
+    running.current = null;
+    setState("ready");
+  };
+  const label = { ready: "Speak", recording: "Stop", writing: "Writing" }[state];
+
+  return (
+    <button
+      type="button"
+      className="quiet speak"
+      aria-pressed={state === "recording"}
+      disabled={state === "writing"}
+      onClick={state === "recording" ? finish : start}
+    >
+      {state === "recording" ? <Square aria-hidden /> : <Mic aria-hidden />}
+      <span aria-live="polite">{label}</span>
+    </button>
+  );
+}
+
 export function Composer({
   options,
   field,
@@ -71,6 +129,7 @@ export function Composer({
   field: RefObject<HTMLTextAreaElement | null>;
 }) {
   const { ready, draft, setDraft, ask, busy, current } = useChat();
+  const [problem, setProblem] = useState("");
   const [chosen, setChosen] = useState<string | null>(null);
   const stored = ready ? localStorage.getItem(MODEL_KEY) : null;
   const wanted = chosen ?? stored;
@@ -107,6 +166,11 @@ export function Composer({
           {over.toLocaleString("en-US")} characters too long
         </p>
       )}
+      {problem && (
+        <p className="field-error" role="alert">
+          {problem}
+        </p>
+      )}
       <div className="composer-bar">
         <Menu
           up
@@ -126,6 +190,15 @@ export function Composer({
             <SystemDescription limit={options?.max_description_chars ?? 4000} close={close} />
           )}
         </Menu>
+        {ready && canRecord() && (
+          <Dictation
+            onProblem={setProblem}
+            onText={(text) => {
+              setDraft((before) => (before.trim() ? `${before.trimEnd()} ${text}` : text));
+              field.current?.focus();
+            }}
+          />
+        )}
         <label className="model">
           <span className="visually-hidden">Model that answers</span>
           <select

@@ -5,7 +5,7 @@ import pytest
 from fakes import ScriptedChat
 from fastapi.testclient import TestClient
 
-from ai_act_assistant import config
+from ai_act_assistant import config, voice
 from ai_act_assistant.api.app import app
 from ai_act_assistant.api.services import Services, services
 from ai_act_assistant.assistant import Assistant
@@ -289,3 +289,33 @@ def test_the_stream_asks_proxies_not_to_hold_it_back(client, setup, conversation
     response = client.post(f"/api/conversations/{conversation}/turns", json=body)
 
     assert "no-transform" in response.headers["cache-control"]
+
+
+def test_a_spoken_question_becomes_text_without_personal_data(client, monkeypatch):
+    monkeypatch.setattr(voice, "transcribe", lambda audio: f"{len(audio)} bytes from a@b.com")
+
+    text = client.post("/api/transcribe", content=b"12345").json()["text"]
+
+    assert text.startswith("5 bytes")
+    assert "a@b.com" not in text
+
+
+def test_a_recording_that_is_too_long_is_refused(client, monkeypatch):
+    monkeypatch.setattr(config, "MAX_AUDIO_BYTES", 3)
+
+    response = client.post("/api/transcribe", content=b"12345")
+
+    assert response.status_code == 413
+    assert "shorter" in response.json()["detail"]
+
+
+def test_an_unreadable_recording_is_explained(client, monkeypatch):
+    def fail(audio):
+        raise voice.VoiceError(config.RECORDING_FAILED)
+
+    monkeypatch.setattr(voice, "transcribe", fail)
+
+    response = client.post("/api/transcribe", content=b"1")
+
+    assert response.status_code == 422
+    assert "Try again" in response.json()["detail"]

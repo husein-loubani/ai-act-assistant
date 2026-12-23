@@ -19,7 +19,8 @@ const KINDS: Record<number, ErrorKind> = { 409: "busy", 410: "gone", 422: "inval
 
 export async function request(path: string, method = "GET", body?: unknown): Promise<Response> {
   const init: RequestInit = { method };
-  if (body !== undefined) {
+  if (body instanceof Blob) init.body = body;
+  else if (body !== undefined) {
     init.headers = { "Content-Type": "application/json" };
     init.body = JSON.stringify(body);
   }
@@ -42,6 +43,12 @@ export async function request(path: string, method = "GET", body?: unknown): Pro
 
 export async function getJson<T>(path: string): Promise<T> {
   return (await request(path)).json();
+}
+
+/** The words of a recording. It is sent as it is, and the server keeps nothing of it. */
+export async function transcribe(sound: Blob): Promise<string> {
+  const response = await request("/transcribe", "POST", sound);
+  return (await response.json()).text;
 }
 
 /** The events of a turn, one JSON value per line, handed on as they arrive. */

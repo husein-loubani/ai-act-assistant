@@ -5,6 +5,7 @@ description = "Questions about the EU AI Act, answered with the article beside t
 requires-python = ">=3.10"
 dependencies = [
     "fastapi>=0.136",
+    "faster-whisper>=1.2",
     "httpx>=0.28",
     "langchain>=1.4",
     "langchain-core>=1.4",
@@ -52,6 +53,10 @@ include = ["ai_act_assistant*"]
 
 [tool.setuptools.package-data]
 ai_act_assistant = ["prompts/*.md"]
+
+[tool.uv]
+# Newer versions of onnxruntime, which faster-whisper needs, have no build for Python 3.10.
+constraint-dependencies = ["onnxruntime<1.24; python_version < '3.11'"]
 
 [tool.ruff]
 line-length = 100

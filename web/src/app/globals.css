@@ -1307,6 +1307,17 @@ meter::-moz-meter-bar {
   .composer-bar .quiet svg {
     display: none;
   }
+  /* The microphone is known without its word, which leaves room for the model. */
+  .composer-bar .speak svg {
+    display: block;
+  }
+  .composer-bar .speak span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
   .tool dl > div {
     grid-template-columns: minmax(0, 1fr);
   }

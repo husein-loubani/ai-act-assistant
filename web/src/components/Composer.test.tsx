@@ -87,3 +87,63 @@ test("a question that is too long stays, and cannot be sent", async () => {
   expect(screen.getByRole("alert").textContent).toBe("3 characters too long");
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Ask" }).disabled).toBe(true);
 });
+
+/** A microphone that works; returns the function that tells whether it is closed. */
+function microphone() {
+  const stop = vi.fn();
+  vi.stubGlobal("MediaRecorder", class {
+    state = "recording";
+    mimeType = "audio/webm";
+    ondataavailable: (event: { data: Blob }) => void = () => {};
+    onstop = () => {};
+    start() {}
+    stop() {
+      this.state = "inactive";
+      this.ondataavailable({ data: new Blob(["sound"]) });
+      this.onstop();
+    }
+  });
+  Object.defineProperty(navigator, "mediaDevices", {
+    configurable: true,
+    value: { getUserMedia: async () => ({ getTracks: () => [{ stop }] }) },
+  });
+  return () => stop.mock.calls.length > 0;
+}
+
+const question = () => screen.getByLabelText<HTMLTextAreaElement>(/Your question/);
+const press = (name: string) => userEvent.click(screen.getByRole("button", { name }));
+
+test("spoken words are added to what was typed, and are not sent", async () => {
+  const closed = microphone();
+  answer = () => [200, { text: "chatbot say so?" }];
+  show();
+  await userEvent.type(question(), "Must my");
+  await press("Speak");
+  await press("Stop");
+
+  await vi.waitFor(() => expect(question().value).toBe("Must my chatbot say so?"));
+  expect(closed()).toBe(true);
+  expect(calls).toEqual(["POST /api/transcribe"]);
+});
+
+test("a recording that fails leaves the typed text and says what to do", async () => {
+  microphone();
+  answer = () => [422, { detail: "Try again or type." }];
+  show();
+  await userEvent.type(question(), "Must my");
+  await press("Speak");
+  await press("Stop");
+
+  expect((await screen.findByRole("alert")).textContent).toBe("Try again or type.");
+  expect(question().value).toBe("Must my");
+});
+
+test("leaving the page closes the microphone", async () => {
+  const closed = microphone();
+  show();
+  await press("Speak");
+  await screen.findByRole("button", { name: "Stop" });
+  cleanup();
+
+  expect(closed()).toBe(true);
+});
