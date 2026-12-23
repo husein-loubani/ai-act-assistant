@@ -250,7 +250,7 @@ One question in the terminal: `uv run ai-act ask "Does our chatbot have to say t
 Checks:
 
 ```bash
-uv run pytest -q                    # 475 tests; the database tests are skipped without PostgreSQL
+uv run pytest -q                    # 476 tests; the database tests are skipped without PostgreSQL
 uv run ruff check .
 uv run ruff format --check .
 uv run mutmut run                   # 1,067 injected bugs in the code that decides, 89% noticed

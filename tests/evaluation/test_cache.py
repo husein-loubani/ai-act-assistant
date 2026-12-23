@@ -1,3 +1,6 @@
+from concurrent.futures import ThreadPoolExecutor
+from time import sleep
+
 import pytest
 
 from ai_act_assistant import config
@@ -30,6 +33,24 @@ def test_the_same_inputs_run_once(results):
     second = results.get_or_run("answers", GUARD, {"ask": "a"}, run)
 
     assert first == second == {"text": "Ja, für alle."}
+    assert len(calls) == 1
+
+
+def test_threads_that_ask_the_same_at_once_run_it_once(results):
+    calls = []
+
+    def run():
+        calls.append(1)
+        sleep(0.05)
+        return "one answer"
+
+    with ThreadPoolExecutor(8) as threads:
+        asked = [
+            threads.submit(results.get_or_run, "answers", GUARD, {"ask": "a"}, run)
+            for _ in range(8)
+        ]
+
+    assert [each.result() for each in asked] == ["one answer"] * 8
     assert len(calls) == 1
 
 

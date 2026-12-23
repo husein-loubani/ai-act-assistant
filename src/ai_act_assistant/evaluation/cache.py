@@ -17,6 +17,7 @@ import json
 from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
+from threading import Lock
 from typing import Any
 
 from ai_act_assistant import config
@@ -102,6 +103,7 @@ class ResultCache:
 
     def __init__(self, root: Path = config.EVALUATION_CACHE) -> None:
         self.root = root
+        self._locks: dict[str, Lock] = {}
 
     def get_or_run(self, name: str, module: str, inputs: Any, run: Callable[[], Any]) -> Any:
         """The stored result for these inputs and this code, or a new one."""
@@ -109,12 +111,14 @@ class ResultCache:
             {"code": code_fingerprint(module), "inputs": inputs}, sort_keys=True, default=str
         )
         path = self.root / name / f"{hashlib.sha256(text.encode()).hexdigest()}.json"
-        if path.exists():
-            return json.loads(path.read_text(encoding="utf-8"))
-        result = run()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        # Written beside the target and renamed, so a crash leaves no half file.
-        draft = path.with_suffix(".tmp")
-        draft.write_text(json.dumps(result, ensure_ascii=False, default=str), encoding="utf-8")
-        draft.replace(path)
-        return result
+        # Threads that ask the same at once wait for one call instead of paying for several.
+        with self._locks.setdefault(str(path), Lock()):
+            if path.exists():
+                return json.loads(path.read_text(encoding="utf-8"))
+            result = run()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            # Written beside the target and renamed, so a crash leaves no half file.
+            draft = path.with_suffix(".tmp")
+            draft.write_text(json.dumps(result, ensure_ascii=False, default=str), encoding="utf-8")
+            draft.replace(path)
+            return result
