@@ -1,0 +1,21 @@
+# The passages of the law with their vectors, built by `ai-act ingest`.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: aiact
+      POSTGRES_PASSWORD: aiact
+      POSTGRES_DB: aiact
+    ports:
+      # Bound to this computer only, since the password is a development default.
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - aiact-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aiact"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  aiact-db:

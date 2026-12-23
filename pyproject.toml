@@ -1,0 +1,60 @@
+[project]
+name = "ai-act-assistant"
+version = "0.1.0"
+description = "Questions about the EU AI Act, answered with the article beside the answer: hybrid search, tools and a measured error rate"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.136",
+    "httpx>=0.28",
+    "langchain>=1.4",
+    "langchain-openrouter>=0.2.9",
+    "langchain-text-splitters>=1.1",
+    "langfuse>=4.18",
+    "lxml>=6.0",
+    "mcp>=2.3",
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "pgvector>=0.5",
+    "presidio-analyzer>=2.2.365",
+    "psycopg[binary]>=3.3",
+    "pydantic>=2.9",
+    "pypdf>=7.0",
+    "rank-bm25>=0.2.2",
+    "reportlab>=5.0",
+    "statsmodels>=0.14",
+    "uvicorn>=0.44",
+]
+
+[project.scripts]
+ai-act = "ai_act_assistant.cli:main"
+ai-act-mcp = "ai_act_assistant.mcp_server:main"
+
+[project.optional-dependencies]
+dev = [
+    "hypothesis>=6.168",
+    "mutmut>=3.10",
+    "pytest>=9.0",
+    "ruff>=0.15",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["ai_act_assistant*"]
+
+[tool.setuptools.package-data]
+ai_act_assistant = ["prompts/*.md"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "FAST"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
