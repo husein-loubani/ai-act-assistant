@@ -1,0 +1,55 @@
+import pytest
+
+from ai_act_assistant.tools.fines import calculate_fine
+
+
+@pytest.mark.parametrize(
+    ("infringement", "size", "turnover", "ceiling"),
+    [
+        # 7 % of 1 billion is 70 million, more than the fixed 35 million.
+        ("prohibited_practice", "large", 1_000_000_000, 70_000_000),
+        ("prohibited_practice", "large", 100_000_000, 35_000_000),
+        # A small company has the lower of the two: 7 % of 2 million.
+        ("prohibited_practice", "sme", 2_000_000, 140_000),
+        # The rule for mid-caps names paragraphs 4 and 5 only, not prohibited practices.
+        ("prohibited_practice", "smc", 100_000_000, 35_000_000),
+        ("operator_duty", "smc", 100_000_000, 3_000_000),
+        ("operator_duty", "large", 100_000_000, 15_000_000),
+        ("wrong_information", "sme", 5_000_000, 50_000),
+        ("wrong_information", "large", 900_000_000, 9_000_000),
+        # Article 101 has no lower ceiling for small companies.
+        ("model_provider", "sme", 10_000_000, 15_000_000),
+    ],
+)
+def test_the_ceiling_of_a_fine(infringement, size, turnover, ceiling):
+    result = calculate_fine(infringement, size, turnover)
+
+    assert result.facts[0].value == f"EUR {ceiling:,}"
+
+
+def test_without_a_turnover_the_rule_is_stated_and_the_turnover_asked_for():
+    result = calculate_fine("operator_duty", "sme", None)
+
+    assert result.facts[0].value == "EUR 15,000,000 or 3% of worldwide annual turnover"
+    assert "lower" in result.summary
+    assert result.questions == [
+        "What was the worldwide annual turnover in the last financial year?"
+    ]
+
+
+def test_who_is_not_a_company_has_the_fixed_amount():
+    result = calculate_fine("prohibited_practice", "not_a_company", None)
+
+    assert result.facts[0].value == "EUR 35,000,000"
+    assert result.questions == []
+
+
+def test_the_sources_name_the_rule_that_changed_the_ceiling():
+    assert calculate_fine("operator_duty", "sme", 1.0).references == ["art_99.4", "art_99.6"]
+    assert calculate_fine("operator_duty", "smc", 1.0).references == ["art_99.4", "art_99.6a"]
+    assert calculate_fine("operator_duty", "large", 1.0).references == ["art_99.4"]
+
+
+def test_a_negative_turnover_is_refused():
+    with pytest.raises(ValueError, match="turnover"):
+        calculate_fine("operator_duty", "sme", -1)

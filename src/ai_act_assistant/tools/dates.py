@@ -1,0 +1,90 @@
+"""From when a provision applies, seen from today, with the rules for what is already in use."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import date
+
+from ai_act_assistant import config
+from ai_act_assistant.corpus import Corpus
+from ai_act_assistant.corpus.names import provision_name
+from ai_act_assistant.corpus.passages import covers
+from ai_act_assistant.corpus.timeline import Milestone, application, format_date
+from ai_act_assistant.tools.result import Fact, ToolResult
+
+WITH_ITS_ARTICLE = "applies together with the article that uses it"
+
+
+@dataclass(frozen=True)
+class Transition:
+    label: str
+    rule: str
+    reference: str
+    # The provisions the rule changes, by key or by chapter.
+    keys: tuple[str, ...] = ()
+    chapter: str = ""
+
+
+TRANSITIONS = (
+    Transition(
+        "Generative systems on the market before 2 August 2026",
+        "providers comply with Article 50(2) by 2 December 2026",
+        "art_111.4",
+        keys=("art_50.2",),
+    ),
+    Transition(
+        "General-purpose models on the market before 2 August 2025",
+        "providers comply by 2 August 2027",
+        "art_111.3",
+        chapter="Chapter V:",
+    ),
+    Transition(
+        "High-risk systems already in use on the start date",
+        "covered only after a significant change of their design; systems for public authorities "
+        "comply by 2 August 2030",
+        "art_111.2",
+        chapter="Chapter III:",
+    ),
+)
+
+
+def describe(milestone: Milestone, today: date) -> str:
+    if milestone.day <= today:
+        return f"applies since {milestone}"
+    return f"applies from {milestone}, in {(milestone.day - today).days} days"
+
+
+def _transitions(reference: str, division: tuple[str, ...]) -> list[Transition]:
+    chapter = division[0] if division else ""
+    return [
+        rule
+        for rule in TRANSITIONS
+        if any(covers(key, reference) for key in rule.keys)
+        or (rule.chapter and chapter.startswith(rule.chapter))
+    ]
+
+
+def check_dates(references: Sequence[str], corpus: Corpus, *, today: date) -> ToolResult:
+    facts: list[Fact] = []
+    unknown = []
+    transitions: dict[str, Transition] = {}
+    for reference in dict.fromkeys(references):
+        if not corpus.has(reference):
+            unknown.append(reference)
+            continue
+        division = corpus.provision(config.LAW, reference.partition(".")[0]).division
+        milestones = application(reference, division)
+        value = "; ".join(describe(item, today) for item in milestones) or WITH_ITS_ARTICLE
+        facts.append(Fact(label=provision_name(reference), value=value, references=[reference]))
+        transitions |= {rule.label: rule for rule in _transitions(reference, division)}
+    if facts:
+        facts[0].references.append(config.TIMELINE_ARTICLE)
+    facts += [
+        Fact(label=rule.label, value=rule.rule, references=[rule.reference])
+        for rule in transitions.values()
+    ]
+    summary = f"Seen from {format_date(today)}, under Article 113 as amended in July 2026."
+    if unknown:
+        summary += f" The AI Act has no provision {', '.join(unknown)}."
+    return ToolResult(title="Dates of application", summary=summary, facts=facts)

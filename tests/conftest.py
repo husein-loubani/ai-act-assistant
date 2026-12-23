@@ -59,6 +59,7 @@ def corpus() -> Corpus:
                 "Transparency",
                 "Chapter IV: Transparency obligations",
                 Line("Providers tell people that they talk to a chatbot.", "1."),
+                Line("Providers mark synthetic audio in a machine-readable format.", "2."),
                 Line("Deployers label a deep fake.", "4."),
             ),
             article(

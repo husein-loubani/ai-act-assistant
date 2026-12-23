@@ -14,6 +14,7 @@ import httpx
 from ai_act_assistant import config
 from ai_act_assistant.corpus.guidelines import read_guidelines
 from ai_act_assistant.corpus.law import read_law
+from ai_act_assistant.corpus.names import provision_keys
 from ai_act_assistant.corpus.passages import Passage, divide
 from ai_act_assistant.corpus.provisions import Provision
 from ai_act_assistant.corpus.sources import SourceError, fetch
@@ -43,6 +44,15 @@ class Corpus:
 
     def provision(self, document: str, key: str) -> Provision | None:
         return self._by_key.get((document, key))
+
+    @cached_property
+    def _law_keys(self) -> set[str]:
+        law = [item for item in self.provisions if item.document == config.LAW]
+        return {key for provision in law for key in provision_keys(provision)}
+
+    def has(self, reference: str) -> bool:
+        """Whether the AI Act has a provision such as "art_5.1.f"."""
+        return reference in self._law_keys
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)

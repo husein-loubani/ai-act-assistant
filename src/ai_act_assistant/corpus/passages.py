@@ -14,17 +14,15 @@ the baseline the evaluation compares with.
 
 from __future__ import annotations
 
-import re
 from collections.abc import Iterator, Sequence
 from dataclasses import asdict, dataclass, replace
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from ai_act_assistant import config
+from ai_act_assistant.corpus.names import SECTION_NAME, bare, is_own_number
 from ai_act_assistant.corpus.provisions import Line, Provision
 from ai_act_assistant.corpus.timeline import application
-
-SECTION_NAME = re.compile(r"(?:Section\s+)?([A-Z]|\d+)\b")
 
 
 @dataclass(frozen=True)
@@ -71,10 +69,6 @@ def covers(expected: str, found: str) -> bool:
     return expected == found or found.startswith(f"{expected}.") or expected.startswith(f"{found}.")
 
 
-def _bare(label: str) -> str:
-    return label.strip("().‘’ ")
-
-
 def render(lines: Sequence[Line]) -> str:
     return "\n".join("  " * line.depth + f"{line.label} {line.text}".strip() for line in lines)
 
@@ -96,8 +90,7 @@ def _starting_at(lines: Sequence[Line], starts: Sequence[bool]) -> Iterator[tupl
 
 
 def _numbered(line: Line, level: int) -> bool:
-    """A number in quotation marks belongs to another law that this one amends."""
-    return bool(line.label) and line.depth == level and not line.label.startswith("‘")
+    return line.depth == level and is_own_number(line.label)
 
 
 def _point_units(key: str, label: str, lines: tuple[Line, ...]) -> Iterator[_Unit]:
@@ -109,7 +102,7 @@ def _point_units(key: str, label: str, lines: tuple[Line, ...]) -> Iterator[_Uni
         yield _Unit(key, label, lead)
     annex, _, section = key.rpartition(".")
     for group in groups:
-        number = _bare(group[0].label)
+        number = bare(group[0].label)
         own_key, name = f"{key}.{number}", f"{label}, point {number}"
         if key.startswith("art_"):
             name = f"{label}({number})"
@@ -161,9 +154,7 @@ def _cut(line: Line, room: int) -> list[Line]:
 
 def _point(block: Sequence[Line], unit: _Unit) -> str:
     """The point a block of lines opens, or "" when it is running text or a bullet."""
-    first = block[0]
-    is_point = _numbered(first, unit.inner) and first.label != "•"
-    return _bare(first.label) if is_point else ""
+    return bare(block[0].label) if _numbered(block[0], unit.inner) else ""
 
 
 def _blocks(unit: _Unit, lines: Sequence[Line], room: int) -> Iterator[tuple[Line, ...]]:
