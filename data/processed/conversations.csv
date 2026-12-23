@@ -1,9 +1,9 @@
 model,talk,turns,cost_usd,first_turn_usd,last_turn_usd,input_tokens,cached_tokens,facts_stated,seconds,cached_share
-Claude Haiku 5.5,A start-up with a hiring tool,5.0,0.0071,0.00154,0.00069,80374.0,56436.0,1.0,10.1,0.702
-Claude Sonnet 5.6,A start-up with a hiring tool,5.0,0.09247,0.02034,0.00717,94279.0,65567.0,1.0,9.6,0.695
-Claude Haiku 5.5,A hotel with a chatbot,4.0,0.00608,0.00133,0.00168,40899.0,20506.0,1.0,9.8,0.501
-Claude Sonnet 5.6,A hotel with a chatbot,4.0,0.07251,0.02374,0.01675,49925.0,26560.0,1.0,9.5,0.532
-Claude Haiku 5.5,An employee with doubts,4.0,0.00584,0.00137,0.00153,50117.0,28720.0,1.0,8.7,0.573
-Claude Sonnet 5.6,An employee with doubts,4.0,0.07544,0.01965,0.01993,64395.0,40137.0,0.833,10.0,0.623
-Claude Haiku 5.5,A developer of a language model,4.0,0.00612,0.00139,0.00165,50558.0,30428.0,1.0,10.9,0.602
-Claude Sonnet 5.6,A developer of a language model,4.0,0.07642,0.02731,0.01633,67982.0,43861.0,1.0,10.9,0.645
+Claude Haiku 5.5,A start-up with a hiring tool,5.0,0.00681,0.00136,0.00058,78164.0,54229.0,1.0,10.5,0.694
+Claude Sonnet 5.6,A start-up with a hiring tool,5.0,0.11859,0.05221,0.00715,106594.0,66840.0,1.0,9.3,0.627
+Claude Haiku 5.5,A hotel with a chatbot,4.0,0.00643,0.00136,0.00158,46007.0,24731.0,1.0,10.2,0.538
+Claude Sonnet 5.6,A hotel with a chatbot,4.0,0.08527,0.02444,0.01674,64454.0,36334.0,1.0,10.2,0.564
+Claude Haiku 5.5,An employee with doubts,4.0,0.00635,0.00146,0.00172,55788.0,32141.0,1.0,9.9,0.576
+Claude Sonnet 5.6,An employee with doubts,4.0,0.07502,0.02095,0.01854,64482.0,40152.0,0.917,9.2,0.623
+Claude Haiku 5.5,A developer of a language model,4.0,0.00621,0.00146,0.0016,55113.0,34194.0,1.0,10.5,0.62
+Claude Sonnet 5.6,A developer of a language model,4.0,0.08282,0.03262,0.01856,72372.0,46177.0,1.0,10.3,0.638

@@ -3,7 +3,7 @@
 import type { Source } from "./types";
 
 const GUIDELINE = /^(Draft guidelines|Guidelines) .*, paragraph (.+)$/;
-const NUMBER = /\[(\d+)\](?!\()/g;
+const NUMBERS = /(?:\[\d+\])+(?!\()/g;
 const LINK = /^#source-(\d+)$/;
 
 /** "Article 50(1)" as lawyers shorten it: "Art. 50(1)". */
@@ -26,9 +26,20 @@ export function splitReference(reference: string): { document: string; key: stri
   return { document, key: rest.split(".")[0] ?? "" };
 }
 
-/** Turn the numbers of an answer into links the Markdown renderer hands back to us. */
-export function linkNumbers(text: string): string {
-  return text.replace(NUMBER, "[$1](#source-$1)");
+/**
+ * Turn the numbers of an answer into links the Markdown renderer hands back to us. Two parts of
+ * one long paragraph are two sources with one name; side by side only the first is shown.
+ */
+export function linkNumbers(text: string, sources: Source[] = []): string {
+  const nameOf = (number: string) =>
+    sources.find((item) => item.number === Number(number))?.label ?? number;
+  return text.replace(NUMBERS, (run) => {
+    const byName = new Map<string, string>();
+    for (const number of run.match(/\d+/g) ?? []) {
+      if (!byName.has(nameOf(number))) byName.set(nameOf(number), number);
+    }
+    return [...byName.values()].map((number) => `[${number}](#source-${number})`).join("");
+  });
 }
 
 export function linkedNumber(href: string | undefined): number | undefined {

@@ -1,0 +1,220 @@
+# EU AI Act assistant
+
+**Module 5, Sprint 2: Building applications with LangChain, RAG and Streamlit or Next.js** | Turing College, AI Engineering
+
+A web app that answers questions about the EU AI Act in plain words and shows the article behind every statement beside the answer. It searches the law and the Commission's guidelines by meaning, by words and by article number, calculates dates, fines, risk classes and duties in code, and checks its own citations before the user reads them. The law is a good test for retrieval because it changed: an amendment of July 2026 moved the rules for high-risk systems from August 2026 to December 2027, and a small model that answers from memory gets such dates wrong.
+
+Data: the consolidated text of Regulation (EU) 2024/1689 of 27 July 2026 from the [EU Publications Office](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727) and five guidelines of the European Commission, one of them a draft. That is 1,376 provisions in 2,208 passages. The app downloads them itself.
+
+![An answer with the cited article beside it](reports/screenshots/answer.png)
+
+---
+
+## Result
+
+The final test uses 43 questions that stayed closed until every setting was fixed. Each comes with the provisions that answer it and the facts a good answer states, and is asked three times.
+
+| On the 43 closed questions | The app | Without it |
+|---|---|---|
+| Needed provisions found by the search | **94%** (86 to 100) | 80% (68 to 93) with a simple search |
+| Facts stated, Claude Haiku | **93%** (86 to 99) | 83% (73 to 93) from memory |
+| Facts contradicted | **0%** | 14% from memory |
+| Cited statements that their source supports | 97.5% of 831 | no sources |
+| Price and median time of an answer | $0.0012, 10 seconds | $0.0003 |
+
+In brackets: 95% bootstrap intervals over the questions. "Simple search" is the usual starting point: text cut every 1,000 characters, search by meaning only. "From memory" is the same Haiku without sources and tools.
+
+**The clearest gain is in wrong statements, not in the number of facts.** Question by question, the app contradicts 14 points fewer facts than the model alone (5 to 25). It states 10 points more, but with 43 questions that interval runs from -2 to 22, so this test cannot rule out a tie on that measure. The search finds 14 points more (0 to 29).
+
+**The result is lower than on the open questions, as expected.** There the app reached 99%, because reading its mistakes on them is how it was improved. Of the misses here, one question about a GDPR deadline was declined as off topic in all three runs, one answer about companies outside the EU named only providers and left out deployers in all three, and the others are single parts missing from a list.
+
+**One fix came after this test.** In follow-up questions the app sometimes withdrew a right answer, because the sources of the earlier answer were no longer in front of it. That happened in 5 of 39 recorded follow-ups. With an instruction for follow-ups it happened in none of 39. A first question is sent to the model exactly as before, which a test checks, so the numbers above still describe it.
+
+How the settings were chosen, on the other 43 questions (38 of them need a provision). "Found" is the share of the needed provisions among the ten passages the model reads:
+
+| Search | Found (95% interval) |
+|---|---|
+| **The app: passages by paragraph, meaning and words, places for the law, two phrasings, second sorting** | **95% (88 to 100)** |
+| Text cut every 1,000 characters | 86% (75 to 96) |
+| Meaning only | 93% (86 to 99) |
+| Words only | 88% (79 to 95) |
+| One list for the law and the guidelines | 83% (72 to 92) |
+| No second sorting by a reranker | 85% (76 to 93) |
+| Question as it was asked, without other phrasings | 92% (84 to 99) |
+| Three phrasings instead of two | 97% (93 to 100) |
+
+Which model answers, on the same open questions. The rule was set before the test: Sonnet only if it states at least 5 points more facts than Haiku.
+
+| Model | Facts stated | From memory | Citations supported | Price of an answer |
+|---|---|---|---|---|
+| **Claude Haiku 5.5 (used)** | **99.2%** (97.7 to 100) | 74% (62 to 86) | 97.1% | **$0.0014** |
+| Claude Sonnet 5.6 | 98.7% (96.9 to 100) | 94% (88 to 100) | 98.4% | $0.0192 |
+
+**What the project found:**
+
+- **The law needs places of its own in the search.** The guidelines are longer than the law and use the words of ordinary questions, so in one common list they push it out. Keeping six of the ten places for the law raised the found share from 83% to 95%, more than any other single choice.
+- **With good sources, the small model is enough.** From memory Sonnet states 20 points more facts than Haiku. Inside the app the two are level (difference -0.5 points, -2.8 to 1.8), and Haiku costs a fourteenth.
+- **A date that changed is where memory fails.** On the open questions Haiku alone gets 20% of the date facts right, and 100% with the app.
+- **The guard stopped all 26 attacks and let all 38 honest texts through.** With the guard switched off, the assistant still followed none of the 26. These are known kinds of attack, so this is no promise for new ones.
+- **A whole conversation costs less than a cent.** Four or five questions with a description of a system cost $0.006 to $0.007 with Haiku and $0.08 to $0.12 with Sonnet. More than half of the input is read from the cache.
+- **The judge needed checking too.** At first it did not know the date of the question or the results of the tools and marked right sentences as unsupported, and a few answer keys asked for one wording. That was corrected for both models before the closed questions were opened. A second judge from another company, GPT-6 Luna, gives the same verdict on 158 of 159 facts (kappa 0.95).
+
+## What the app does
+
+```
+Ask             a question in any language; the answer names its articles, and a click opens the article
+                beside it with the cited lines marked. Follow-up questions, a description of your own
+                system that every answer takes into account, three models to choose from, export as PDF,
+                Markdown, CSV or JSON
+Read the law    the AI Act and the guidelines, article by article, with the date each applies from and a
+                mark on every line the amendment changed
+Results         the measurements on this page, read from the result tables
+Usage           spending against the limits, speed, tokens read from the cache, warnings, votes
+Help            how to ask, how to read an answer, what happens to your text
+```
+
+Text stays when you change the page or a call fails, and "Try again" never pays for the same answer twice. A deleted conversation can be brought back.
+
+![A calculated result with its articles](reports/screenshots/tool.png)
+
+## How one question is handled
+
+```
+question
+  mask            email addresses, phone, account and card numbers become placeholders (Presidio)
+  guard           Jev returns a probability per kind of message: below 0.6 it passes, from 0.8 it is
+                  declined, between them the user is asked to rephrase. Claude Haiku is the backup
+  translate       Haiku writes one complete English question out of the conversation, two phrasings in
+                  the words of the law and one broader question, and lists the articles that are named
+  search          vectors (Qwen3, pgvector) and BM25 each rank the passages for every phrasing;
+                  reciprocal rank fusion joins them, a named article is looked up, and a reranker sorts
+                  the best 40 again. Six of the ten places belong to the law
+  answer          a LangChain agent writes from these ten passages. It can search again, open a
+                  provision, find a risk class, check dates, work out a fine and list duties
+  check           code compares the answer with its sources: numbers that stand for nothing are removed,
+                  and invented articles, unread articles and quotes that differ are reported to the user
+  show            text as it is written, then the sources, tool results, steps, price and time
+```
+
+**Passages follow the law, not a length.** One passage is one paragraph of an article or one numbered paragraph of a guideline, because that is what a lawyer cites. A long one is divided between its points, with the opening sentence repeated. Each carries its document, its rank (law, guideline, draft), whether the amendment changed it, and the date from which it applies, which the code reads from Article 113.
+
+**Methods used:** retrieval-augmented generation (Lewis et al., 2020), BM25 (Robertson and Zaragoza, 2009), reciprocal rank fusion (Cormack et al., 2009), rewriting the question before the search (Ma et al., 2023) and step-back questions (Zheng et al., 2023). Searching with a hypothetical answer (HyDE, Gao et al., 2022) was tried and did not help here.
+
+**The tools are checked against the law.** The amounts, percentages and dates in the code are compared with the text of the articles each time the knowledge base is loaded. If a future amendment changes one of them, `ai-act ingest` stops and says which.
+
+**Privacy:** conversations live in the memory of the server for up to six hours and in the tab of the browser. The ledger on disk holds times, models and prices. OpenRouter is told to use only providers that do not train on prompts. Traces go to Langfuse only when its keys are set, and without the texts.
+
+## How the brief is covered
+
+| Brief | Where |
+|---|---|
+| Knowledge base, embeddings, chunking, similarity search | `corpus/`, `search/`; vectors in PostgreSQL with pgvector |
+| Query translation and structured retrieval | `query.py`: rephrasing, step-back question, named articles and documents as fields |
+| At least three tools | six in `tools/`: search the law, read a provision, risk class, dates, fines, duties |
+| Domain prompts and security | `prompts/`, `guard.py`, `privacy.py`, `sources.py` |
+| LangChain with OpenRouter, error handling, input validation | `models.py`, `assistant.py`; a backup model, retries, Pydantic limits on every input |
+| Interface with sources, tool results and progress | `web/` (Next.js) |
+| Easy 1 to 4 | history and export, the steps behind each answer, citations, Help page |
+| Medium 1: several models | Claude Haiku, Claude Sonnet and GPT-6 Luna to choose from; the two Claude models compared above |
+| Medium 3: prompt injection | the guard on questions and descriptions, and an assistant that is tested with the guard switched off |
+| Medium 5: tokens and costs | per answer and on the Usage page, from OpenRouter's own figures |
+| Medium 6: tool results shown | a card per tool with the articles it rests on |
+| Medium 7: export | PDF, Markdown, CSV, JSON |
+| Medium 9: limits | a spending limit per payer stops all calls |
+| Medium 10: logging and monitoring | Usage page, optional Langfuse traces |
+| Hard 1: hybrid search | meaning, words and article numbers, joined by rank fusion and a reranker |
+| Hard 2: comparing RAG strategies | twelve searches on the same questions, and the final one against a simple search |
+| Hard 4: several languages | answers in the language of the question; six languages in the test |
+| Hard 6: tools as an MCP server | `ai-act-mcp`, for Claude Desktop, VS Code and others |
+| Hard 7: evaluation | `evaluation/`, and the Results page |
+
+The app also asks the Publications Office once a day whether a newer text of the law exists, and says so at the top of the page. Loading it stays a decision of a person.
+
+## Repository structure
+
+```
+.
+├── web/                              <- the Next.js app
+│   └── src/
+│       ├── app/                      <- one folder per page
+│       ├── components/               <- conversation, answer, reader, tool cards, results
+│       └── lib/                      <- API calls, conversations kept in the browser, export
+├── src/ai_act_assistant/
+│   ├── config.py                     <- every constant: sources, models, limits, thresholds, wording
+│   ├── corpus/                       <- download, parse the law and the PDFs, start dates, passages
+│   ├── search/                       <- embeddings, pgvector, BM25, article numbers, fusion, reranker
+│   ├── tools/                        <- risk class, dates, fines, duties, and their check against the law
+│   ├── query.py                      <- query translation
+│   ├── guard.py, privacy.py          <- probabilities for unwanted messages; personal data
+│   ├── sources.py                    <- numbered sources and the check of the citations
+│   ├── assistant.py, events.py       <- one question from start to end, as a stream of events
+│   ├── models.py, openrouter.py      <- LangChain chat models; decisions, embeddings, reranking
+│   ├── ledger.py, monitor.py         <- the price of every call and its limit; numbers per answer
+│   ├── tracing.py                    <- Langfuse, when its keys are set
+│   ├── services.py                   <- builds the parts of the app from the settings
+│   ├── api/                          <- FastAPI: conversations, the law, usage, PDF export
+│   ├── cli.py, mcp_server.py         <- `ai-act` and `ai-act-mcp`
+│   ├── prompts/                      <- every prompt as a text file
+│   └── evaluation/                   <- the test: search, answers, guard, conversations, judges
+├── data/
+│   ├── evaluation/                   <- test questions, guard texts, conversations (tracked)
+│   ├── processed/                    <- every results table (tracked)
+│   ├── raw/, interim/                <- the documents, passages, saved results (not tracked)
+├── references/data_dictionary.md
+├── reports/screenshots/
+├── tests/                            <- one test file per module, no network and no model
+├── .github/workflows/checks.yml      <- Ruff, pytest on two Python versions, web checks
+├── docker-compose.yml                <- PostgreSQL with pgvector
+├── pyproject.toml
+└── uv.lock
+```
+
+## How to run
+
+You need Python 3.10 or newer, Node 22 or newer, Docker, and an [OpenRouter](https://openrouter.ai) key. Claude models are billed to your own Anthropic key if you have added one to OpenRouter.
+
+```bash
+export OPENROUTER_API_KEY=...       # your key
+docker compose up -d                # the database
+uv sync --extra dev
+uv run ai-act ingest                # downloads the documents and fills the database: 2 minutes, 1 cent
+uv run ai-act serve
+```
+
+In a second terminal:
+
+```bash
+cd web
+npm install
+npm run build && npm start          # http://localhost:3020
+```
+
+A conda environment works too: `pip install -e ".[dev]"`, then the same commands without `uv run`. If a download fails, save the file under the name the error message gives in `data/raw/` and run `ai-act ingest` again. Without the database the app searches by words only and says so. For traces, set `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`.
+
+One question in the terminal: `uv run ai-act ask "Does our chatbot have to say that it is one?"`
+
+Checks:
+
+```bash
+uv run pytest -q                    # 413 tests; the database tests are skipped without PostgreSQL
+uv run ruff check .
+uv run ruff format --check .
+uv run mutmut run                   # 980 injected bugs in the code that decides, 91% noticed
+cd web && npm run types && npm run lint && npm test && npm run build
+```
+
+The evaluation writes the tables in `data/processed/`:
+
+```bash
+uv run python -m ai_act_assistant.evaluation search     # also: answers, guard, talks, final, sheet, hand
+```
+
+Finished calls are stored under a hash of their inputs, code, settings and prompts, so a second run costs nothing until one of these changes. From an empty store, `search` costs about $0.25, `answers` about $4 (most of it Sonnet), `talks` about $1.10, `guard` and `final` about $0.50 together.
+
+## What to improve next
+
+- **Questions from real users.** The test questions were written from the law with the help of a model. Real ones are vaguer, and the votes in the app are a first way to collect the answers that did not help.
+- **A person as the reference for the judge.** `sheet` draws 24 verdicts for a person to repeat without seeing the judge, and `hand` compares the two.
+- **Provisions that apply to others.** In one run the app told a start-up about the ceiling of Article 100, which is for institutions of the Union. Each passage could carry whom it addresses, as it already carries its date.
+- **More law around the Act.** The GDPR, national rules and court decisions are missing. The app says so, but many real questions touch them.
+- **Hosting.** The app is made for one computer. A public version needs sign-in, a limit per user and conversations that survive a restart.

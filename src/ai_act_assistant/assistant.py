@@ -193,6 +193,9 @@ class Assistant:
             parts.append(wrap_untrusted("sources", sources.to_text(numbers)))
         if description:
             parts.append(wrap_untrusted("system_description", description))
+        if history:
+            # Without this the model took back right answers, because their sources were gone.
+            parts.append(load_prompt("follow_up"))
         parts.append(wrap_untrusted("question", question))
         messages: list[BaseMessage] = []
         for exchange in history[-config.HISTORY_TURNS :]:

@@ -9,6 +9,7 @@ from ai_act_assistant.guard import Guard
 from ai_act_assistant.ledger import BudgetError, SpendLedger
 from ai_act_assistant.query import Exchange, Translator
 from ai_act_assistant.search.searcher import Hit, SearchResult
+from ai_act_assistant.texts import load_prompt
 from ai_act_assistant.tools.toolbox import Toolbox
 
 TRANSLATED = {
@@ -195,6 +196,19 @@ def test_earlier_answers_come_back_without_their_numbers(build):
     earlier = str(model.seen[1][2].content)
     assert "(Article 50(1))" in earlier
     assert "[1]" not in earlier
+
+
+def test_only_a_follow_up_says_that_earlier_sources_are_gone(build):
+    assistant, model, _ = build(GOOD)
+    first = events_of(assistant)[-1]
+
+    model.script.append(GOOD)
+    assistant.translator = Translator(ScriptedChat(script=[TRANSLATED], seen=[]))
+    events_of(assistant, history=[Exchange("Must my chatbot say so?", first.for_history)])
+
+    alone, follow_up = (messages[-1].content[0]["text"] for messages in model.seen)
+    assert load_prompt("follow_up") not in alone
+    assert load_prompt("follow_up") in follow_up
 
 
 def test_personal_data_is_masked_before_any_model_sees_it(build):

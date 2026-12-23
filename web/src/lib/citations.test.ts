@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import type { Source } from "./types";
 import { isCited, linkedNumber, linkNumbers, referenceLabel, shortLabel } from "./citations";
 
 test.each([
@@ -23,6 +24,14 @@ test("numbers become links, and only those links are ours", () => {
   expect(linkNumbers("Yes [1][2].")).toBe("Yes [1](#source-1)[2](#source-2).");
   expect(linkedNumber("#source-12")).toBe(12);
   expect(linkedNumber("https://evil.example/#source-1")).toBeUndefined();
+});
+
+test("two parts of one paragraph side by side are named once", () => {
+  const source = (number: number, label: string) => ({ number, label }) as Source;
+  const sources = [source(1, "Paragraph 254"), source(2, "Paragraph 254"), source(3, "Article 4")];
+
+  expect(linkNumbers("So [1][2][3].", sources)).toBe("So [1](#source-1)[3](#source-3).");
+  expect(linkNumbers("So [1]. And [2].", sources)).toBe("So [1](#source-1). And [2](#source-2).");
 });
 
 test("a cited paragraph includes its points but not its neighbors", () => {

@@ -57,7 +57,7 @@ export function Answer({
           },
         }}
       >
-        {linkNumbers(text)}
+        {linkNumbers(text, sources)}
       </Markdown>
     </div>
   );
