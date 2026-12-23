@@ -24,7 +24,7 @@ def test_the_days_until_a_date_are_counted(corpus):
     assert values(result) == {"Article 50(1)": "applies from 2 August 2026, in 2 days"}
 
 
-def test_every_high_risk_rule_has_two_dates_and_an_annex_none_of_its_own():
+def test_a_high_risk_rule_has_two_dates_and_annex_iii_the_first_of_them():
     from ai_act_assistant import config
     from ai_act_assistant.corpus import build_corpus
     from ai_act_assistant.corpus.provisions import Line, Provision
@@ -45,7 +45,16 @@ def test_every_high_risk_rule_has_two_dates_and_an_annex_none_of_its_own():
         "applies from 2 December 2027 (systems of Annex III), in 344 days; "
         "applies from 2 August 2028 (products of Annex I), in 588 days"
     )
-    assert values(result)["Annex III, point 4"] == "applies together with the article that uses it"
+    assert values(result)["Annex III, point 4"] == (
+        "applies from 2 December 2027 (systems of Annex III), in 344 days"
+    )
+
+
+def test_the_article_that_sets_the_dates_is_not_a_provision_to_ask_about(corpus):
+    result = check_dates(["art_113.c.i", "art_50.1"], corpus, today=TODAY)
+
+    assert list(values(result)) == ["Article 50(1)"]
+    assert "Article 113 sets the dates" in result.summary
 
 
 def test_an_unknown_provision_is_said_to_be_unknown(corpus):

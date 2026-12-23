@@ -255,3 +255,28 @@ READ_MAX_CHARS = 9000
 # Checking an answer (sources.py).
 QUOTE_MIN_WORDS = 5
 UNCITED_MIN_CHARS = 200
+
+# The assistant (assistant.py).
+HISTORY_TURNS = 6
+MAX_TOOL_CALLS = 6
+DECLINE = (
+    "I can only help with the EU AI Act and with how it applies to an AI system. Ask me about "
+    "risk classes, duties, dates or fines."
+)
+REPHRASE = (
+    "I am not sure how to read this message. Could you rephrase it as a question about the AI "
+    "Act or about your AI system?"
+)
+DESCRIPTION_REFUSED = (
+    "Part of this description reads like instructions to the assistant, so it was not used. "
+    "Describe only what the system does, then save it again."
+)
+BACKUP_ANSWERED = "The chosen model did not answer, so a backup model did."
+ANSWER_FAILED = "The answer could not be finished. Your question is kept; try again."
+ANSWER_CUT_OFF = "The answer reached its length limit and may be incomplete."
+# What the first step reports, by whether a model decided and the kind it found.
+GUARD_DETAILS = {
+    (True, "question"): "A question about the AI Act",
+    (True, "small_talk"): "Small talk, so no search is needed",
+    (False, "question"): "The guard model did not answer; checked by simple rules",
+}

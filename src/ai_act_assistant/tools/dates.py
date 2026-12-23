@@ -10,10 +10,13 @@ from ai_act_assistant import config
 from ai_act_assistant.corpus import Corpus
 from ai_act_assistant.corpus.names import provision_name
 from ai_act_assistant.corpus.passages import covers
-from ai_act_assistant.corpus.timeline import Milestone, application, format_date
+from ai_act_assistant.corpus.timeline import HIGH_RISK, Milestone, application, format_date
 from ai_act_assistant.tools.result import Fact, ToolResult
 
 WITH_ITS_ARTICLE = "applies together with the article that uses it"
+# These two annexes say which systems are high-risk, so they matter from the day those rules
+# start.
+ANNEX_DATES = {"anx_III": HIGH_RISK[:1], "anx_I": HIGH_RISK[1:]}
 
 
 @dataclass(frozen=True)
@@ -68,13 +71,18 @@ def _transitions(reference: str, division: tuple[str, ...]) -> list[Transition]:
 def check_dates(references: Sequence[str], corpus: Corpus, *, today: date) -> ToolResult:
     facts: list[Fact] = []
     unknown = []
+    own_article = False
     transitions: dict[str, Transition] = {}
     for reference in dict.fromkeys(references):
+        whole = reference.partition(".")[0]
+        if whole == config.TIMELINE_ARTICLE:
+            own_article = True
+            continue
         if not corpus.has(reference):
             unknown.append(reference)
             continue
-        division = corpus.provision(config.LAW, reference.partition(".")[0]).division
-        milestones = application(reference, division)
+        division = corpus.provision(config.LAW, whole).division
+        milestones = ANNEX_DATES.get(whole) or application(reference, division)
         value = "; ".join(describe(item, today) for item in milestones) or WITH_ITS_ARTICLE
         facts.append(Fact(label=provision_name(reference), value=value, references=[reference]))
         transitions |= {rule.label: rule for rule in _transitions(reference, division)}
@@ -85,6 +93,8 @@ def check_dates(references: Sequence[str], corpus: Corpus, *, today: date) -> To
         for rule in transitions.values()
     ]
     summary = f"Seen from {format_date(today)}, under Article 113 as amended in July 2026."
+    if own_article:
+        summary += " Article 113 sets the dates; ask for the provisions whose start matters."
     if unknown:
         summary += f" The AI Act has no provision {', '.join(unknown)}."
     return ToolResult(title="Dates of application", summary=summary, facts=facts)

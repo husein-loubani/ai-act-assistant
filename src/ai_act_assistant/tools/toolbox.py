@@ -49,7 +49,8 @@ class DateArguments(BaseModel):
     provisions: list[str] = Field(
         min_length=1,
         max_length=config.MAX_DATE_PROVISIONS,
-        description='Provisions of the AI Act, such as "Article 50(2)".',
+        description="The provisions whose start matters, not Article 113 itself. For high-risk "
+        'systems "Annex III" or "Annex I"; otherwise for example "Article 50(2)".',
     )
 
 
