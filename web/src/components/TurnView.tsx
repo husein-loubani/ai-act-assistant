@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Copy, Square, ThumbsDown, ThumbsUp, Volume2 } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useChat } from "@/lib/ChatProvider";
 import { citedSources, type Turn } from "@/lib/chat";
@@ -27,7 +28,8 @@ function Sources({ turn, onRead }: { turn: Turn; onRead: (target: Target) => voi
         {[...groups].map(([about, sources]) => (
           <li key={about}>
             <span>{about}</span>
-            {sources.map((source) => (
+            {/* A long paragraph is several passages; one button opens it as a whole. */}
+            {[...new Map(sources.map((source) => [source.label, source])).values()].map((source) => (
               <Citation key={source.number} source={source} onRead={onRead} />
             ))}
           </li>
@@ -97,6 +99,58 @@ function Actions({ turn }: { turn: Turn }) {
   );
 }
 
+/** The limit of the server, so nobody writes a note that it refuses. */
+const MAX_NOTE = 1000;
+
+/** Offered after "Not helpful". Without this choice nothing of a conversation is stored. */
+function Keep({ turn }: { turn: Turn }) {
+  const { keep } = useChat();
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  if (turn.kept) {
+    return (
+      <p className="kept" role="status">
+        Kept. See <Link href="/kept">all kept answers</Link>.
+      </p>
+    );
+  }
+  const store = async () => {
+    setBusy(true);
+    setProblem("");
+    try {
+      await keep(turn, note);
+    } catch (error) {
+      setProblem((error as Error).message);
+    }
+    setBusy(false);
+  };
+  return (
+    <div className="keep">
+      <label htmlFor={`note-${turn.id}`}>What is wrong with this answer?</label>
+      <textarea
+        id={`note-${turn.id}`}
+        rows={2}
+        maxLength={MAX_NOTE}
+        value={note}
+        onChange={(event) => setNote(event.target.value)}
+      />
+      <p>
+        To study the mistake, this server can store the question, your description of the system,
+        the answer and your note until you delete them.
+      </p>
+      {problem && (
+        <p className="field-error" role="alert">
+          {problem}
+        </p>
+      )}
+      <button type="button" disabled={busy} onClick={store}>
+        Keep this answer
+      </button>
+    </div>
+  );
+}
+
 export function TurnView({
   turn,
   models,
@@ -147,6 +201,7 @@ export function TurnView({
       ))}
       <Sources turn={turn} onRead={onRead} />
       {turn.done && <Actions turn={turn} />}
+      {turn.done && turn.helpful === false && <Keep turn={turn} />}
       <HowItWasMade turn={turn} models={models} onRead={onRead} />
     </article>
   );

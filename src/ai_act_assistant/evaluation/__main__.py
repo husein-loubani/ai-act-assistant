@@ -63,7 +63,7 @@ class Bench:
         self.cache = ResultCache()
 
     def model(self, model_id: str, max_tokens: int = config.ANSWER_MAX_TOKENS):
-        return build_chat_model(model_id, self.ledger, max_tokens=max_tokens)
+        return build_chat_model(model_id, self.ledger, max_tokens=max_tokens, public=True)
 
     def judge(self, model_id: str):
         return build_chat_model(

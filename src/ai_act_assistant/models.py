@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import Mapping
 from typing import Any
 
@@ -14,8 +15,12 @@ from ai_act_assistant.ledger import SpendLedger
 
 
 def on_own_key(model_id: str) -> bool:
-    """Claude models are billed to the user's Anthropic key, stored at OpenRouter."""
-    return model_id.startswith(config.OWN_KEY_PREFIX)
+    """Claude models are billed to the user's Anthropic key, stored at OpenRouter.
+
+    With zero retention they run at another provider, which that key does not pay.
+    """
+    elsewhere = os.environ.get(config.CLAUDE_ZERO_RETENTION_ENV) == "1"
+    return model_id.startswith(config.OWN_KEY_PREFIX) and not elsewhere
 
 
 def price_of(metadata: Mapping[str, Any]) -> tuple[float, bool]:
@@ -48,14 +53,25 @@ class SpendCallback(BaseCallbackHandler):
 
 
 def build_chat_model(
-    model_id: str, ledger: SpendLedger, *, max_tokens: int, effort: str = config.LOW_EFFORT
+    model_id: str,
+    ledger: SpendLedger,
+    *,
+    max_tokens: int,
+    effort: str = config.LOW_EFFORT,
+    public: bool = False,
 ) -> ChatOpenRouter:
+    """A chat model at a provider that keeps nothing, except Claude on the user's own key.
+
+    `public` is for test texts that anyone may read: every provider that does not train on
+    them will do.
+    """
+    keeps = public or on_own_key(model_id)
     return ChatOpenRouter(
         model=model_id,
         max_tokens=max_tokens,
         max_retries=config.CHAT_RETRIES,
         request_timeout=config.CHAT_TIMEOUT_MS,
         reasoning={"effort": effort},
-        openrouter_provider=dict(config.PROVIDER_PREFERENCES),
+        openrouter_provider=dict(config.PROVIDER_PREFERENCES if keeps else config.ZERO_RETENTION),
         callbacks=[SpendCallback(model_id, ledger)],
     )

@@ -24,9 +24,16 @@ export default function Page() {
       </p>
 
       <p>
-        You can also say it. Choose <strong>Speak</strong>, ask, and choose Stop. Your words
+        You can also say it. Choose <strong>Dictate</strong>, ask, and choose Stop. Your words
         appear in the question field in the language you spoke, and nothing is sent before you
         choose Ask.
+      </p>
+      <p>
+        Choose <strong>Talk</strong> for a conversation without your hands. Pause when your
+        question is complete. It is shown for four seconds, so you can add to it or edit it, and
+        then it is sent. The answer is read aloud. Talk while it is read, and it stops and listens
+        to you. Headphones help when the room is loud. After a minute of silence the microphone
+        closes.
       </p>
 
       <h2>Read an answer</h2>
@@ -60,12 +67,22 @@ export default function Page() {
 
       <h2>What happens to your text</h2>
       <p>
-        Your question goes to language models through OpenRouter, with providers that keep prompts
-        for training excluded. Email addresses, phone numbers with a country code, bank account and
+        Your question goes to language models through OpenRouter. None of the providers may train
+        on it. The guard, the search and the replacement model run only at providers that delete it
+        as soon as they have answered. Claude, which writes the answers, runs at Anthropic, which
+        may keep a request for a limited time to find abuse; whoever runs this server can switch
+        that off, at another price. Email addresses, phone numbers with a country code, bank account and
         card numbers are replaced before that. Names are not, so leave them out. The server keeps a
         conversation in its memory for up to six hours and never writes it to a disk. Your browser
         keeps it until you close the tab, unless you choose to keep it on your device. A recording
         goes to the server of this app only. It becomes text there and is not kept.
+      </p>
+      <p>
+        There is one exception, and you decide on it each time. After{" "}
+        <strong>Not helpful</strong> you can choose <strong>Keep this answer</strong>. The server
+        then stores that question, your description, the answer and your note, so the mistake can
+        be studied. You find them under <Link href="/kept">Kept answers</Link> and can delete them
+        there.
       </p>
 
       <h2>Use the tools in another program</h2>

@@ -112,6 +112,11 @@ FIXED_CHUNK_MIN_SHARE = 0.5
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 OPENROUTER_KEY_ENV = "OPENROUTER_API_KEY"
 PROVIDER_PREFERENCES = {"data_collection": "deny"}
+# Only providers that delete a request as soon as it is answered.
+ZERO_RETENTION = {**PROVIDER_PREFERENCES, "zdr": True}
+# "1" asks the same of Claude. Anthropic itself does not offer it on an ordinary key, so the
+# call goes to Claude at Google or Amazon and is paid from the OpenRouter balance.
+CLAUDE_ZERO_RETENTION_ENV = "CLAUDE_ZERO_RETENTION"
 SERVICE_TIMEOUT_S = 60
 SERVICE_ATTEMPTS = 4
 SERVICE_WAIT_S = 2.0
@@ -151,6 +156,19 @@ REFERENCE_COUNT = 3
 DATABASE_URL = "postgresql://aiact:aiact@127.0.0.1:5434/aiact"
 DATABASE_URL_ENV = "DATABASE_URL"
 DATABASE_TIMEOUT_S = 3
+DATABASE_OFF = "The database is not running. Start it with: docker compose up -d"
+
+# Answers kept for the error analysis (kept.py). The causes follow the path of a question:
+# understood, searched, answered, cited.
+MAX_NOTE_CHARS = 1000
+KEPT_CAUSES = {
+    "misread": "The question was misread.",
+    "search": "The search missed a provision.",
+    "left_out": "Something important is missing.",
+    "wrong": "A statement is wrong.",
+    "source": "The source does not say it.",
+    "wording": "It is hard to understand.",
+}
 # The name of the way passages are divided, part of the name of their collection.
 SPLITTING = "structure"
 RERANK_MODEL = "cohere/rerank-5-fast"
@@ -266,6 +284,8 @@ MAX_CITED_PARTS = 2
 SPEECH_MODEL = "small"
 SPEECH_HOTWORDS = "EU AI Act, deployer, provider, GPAI, high-risk, Annex III, deep fake, GDPR, SME"
 MAX_AUDIO_BYTES = 10_000_000
+# Samples per second, as Whisper was trained.
+SPEECH_RATE = 16_000
 RECORDING_FAILED = "The recording could not be read. Try again or type."
 RECORDING_TOO_LONG = "The recording is too long. Record a shorter question."
 

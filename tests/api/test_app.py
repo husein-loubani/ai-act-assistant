@@ -1,5 +1,5 @@
 import json
-from datetime import date
+from datetime import date, datetime, timezone
 
 import pytest
 from fakes import ScriptedChat
@@ -14,6 +14,7 @@ from ai_act_assistant.guard import Guard
 from ai_act_assistant.ledger import SpendLedger
 from ai_act_assistant.monitor import TurnLog
 from ai_act_assistant.query import Translator
+from ai_act_assistant.search.index import IndexUnavailableError
 from ai_act_assistant.search.searcher import Hit, SearchResult
 from ai_act_assistant.tools.toolbox import Toolbox
 
@@ -24,6 +25,7 @@ TRANSLATED = {
     "legal": [],
     "broader": [],
 }
+MOMENT = datetime(2026, 12, 23, tzinfo=timezone.utc)
 GOOD = "Providers tell people that they talk to a chatbot [1]."
 
 
@@ -33,6 +35,28 @@ class FixedSearcher:
 
     def search(self, request, settings=None):
         return SearchResult(self.hits)
+
+
+class FakeKept:
+    """Kept answers in memory."""
+
+    def __init__(self):
+        self.rows = {}
+
+    def save(self, key, content, note):
+        self.rows[key] = {"id": key, "kept_at": MOMENT, "content": content, "note": note}
+        self.rows[key]["cause"] = ""
+
+    def all(self):
+        return list(self.rows.values())
+
+    def judge(self, key, *, note, cause):
+        if key in self.rows:
+            self.rows[key] |= {"note": note, "cause": cause}
+        return key in self.rows
+
+    def delete(self, key):
+        return self.rows.pop(key, None) is not None
 
 
 class Setup:
@@ -57,6 +81,7 @@ class Setup:
             ledger=ledger,
             log=TurnLog(folder / "turns.jsonl"),
             check_law=lambda: LawStatus("2026-07-27", "2026-07-27"),
+            kept=FakeKept(),
         )
 
     def decide(self, text, question):
@@ -295,12 +320,21 @@ def test_the_stream_asks_proxies_not_to_hold_it_back(client, setup, conversation
 
 
 def test_a_spoken_question_becomes_text_without_personal_data(client, monkeypatch):
-    monkeypatch.setattr(voice, "transcribe", lambda audio: f"{len(audio)} bytes from a@b.com")
+    monkeypatch.setattr(
+        voice, "transcribe", lambda audio, from_s: f"{len(audio)} bytes from a@b.com"
+    )
 
     text = client.post("/api/transcribe", content=b"12345").json()["text"]
 
     assert text.startswith("5 bytes")
     assert "a@b.com" not in text
+
+
+def test_only_the_part_with_the_question_is_read(client, monkeypatch):
+    monkeypatch.setattr(voice, "transcribe", lambda audio, from_s: f"from {from_s}")
+
+    assert client.post("/api/transcribe?from_s=2.5", content=b"1").json()["text"] == "from 2.5"
+    assert client.post("/api/transcribe?from_s=-1", content=b"1").status_code == 422
 
 
 def test_a_recording_that_is_too_long_is_refused(client, monkeypatch):
@@ -313,7 +347,7 @@ def test_a_recording_that_is_too_long_is_refused(client, monkeypatch):
 
 
 def test_an_unreadable_recording_is_explained(client, monkeypatch):
-    def fail(audio):
+    def fail(audio, from_s):
         raise voice.VoiceError(config.RECORDING_FAILED)
 
     monkeypatch.setattr(voice, "transcribe", fail)
@@ -322,3 +356,60 @@ def test_an_unreadable_recording_is_explained(client, monkeypatch):
 
     assert response.status_code == 422
     assert "Try again" in response.json()["detail"]
+
+
+def test_nothing_is_kept_unless_the_user_says_so(client, setup, conversation):
+    setup.script(GOOD)
+    ask(client, conversation)
+    client.post(f"/api/conversations/{conversation}/turns/t1/feedback", json={"helpful": False})
+
+    assert client.get("/api/kept").json()["answers"] == []
+
+
+def test_an_answer_is_kept_without_personal_data(client, setup, conversation):
+    setup.script(GOOD)
+    ask(client, conversation, "I am a@b.com. Must my bot say so?")
+    path = f"/api/conversations/{conversation}/turns/t1/keep"
+
+    assert client.post(path, json={"note": "Ask c@d.com"}).status_code == 204
+
+    kept = client.get("/api/kept").json()["answers"][0]
+    assert "a@b.com" not in kept["question"]
+    assert "c@d.com" not in kept["note"]
+    assert kept["sources"][0]["cited"] is True
+
+
+def test_only_an_answer_of_the_conversation_can_be_kept(client, setup, conversation):
+    path = f"/api/conversations/{conversation}/turns"
+    assert client.post(f"{path}/never/keep", json={}).status_code == 404
+
+    setup.kind = "attack"
+    ask(client, conversation, turn="refused")
+
+    assert client.post(f"{path}/refused/keep", json={}).status_code == 404
+
+
+def test_kept_answers_are_judged_exported_and_deleted(client, setup, conversation):
+    setup.script(GOOD)
+    ask(client, conversation)
+    client.post(f"/api/conversations/{conversation}/turns/t1/keep", json={})
+
+    judged = client.put("/api/kept/t1", json={"note": "Too short", "cause": "left_out"})
+    assert judged.status_code == 204
+    assert client.put("/api/kept/t1", json={"note": "", "cause": "nonsense"}).status_code == 422
+    assert client.put("/api/kept/other", json={"note": "", "cause": ""}).status_code == 404
+    assert "Too short" in client.get("/api/kept/cases").text
+    assert client.delete("/api/kept/t1").status_code == 204
+    assert client.delete("/api/kept/t1").status_code == 404
+
+
+def test_without_the_database_keeping_says_what_to_do(client, setup, monkeypatch):
+    def off():
+        raise IndexUnavailableError("off")
+
+    monkeypatch.setattr(setup.services.kept, "all", off, raising=False)
+
+    response = client.get("/api/kept")
+
+    assert response.status_code == 503
+    assert "docker compose up" in response.json()["detail"]

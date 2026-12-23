@@ -49,7 +49,7 @@ class OpenRouter:
 
     def _post(self, path: str, body: dict) -> dict:
         self.ledger.check(byok=False)
-        request = {**body, "provider": config.PROVIDER_PREFERENCES}
+        request = {**body, "provider": config.ZERO_RETENTION}
         status = None
         for attempt in range(config.SERVICE_ATTEMPTS):
             if attempt:

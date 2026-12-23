@@ -17,6 +17,8 @@ export interface Turn {
   refusal?: Refusal;
   error?: string;
   helpful?: boolean;
+  /** The user agreed to store this answer for the error analysis. */
+  kept?: boolean;
 }
 
 export interface Conversation {

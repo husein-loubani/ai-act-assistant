@@ -45,9 +45,9 @@ export async function getJson<T>(path: string): Promise<T> {
   return (await request(path)).json();
 }
 
-/** The words of a recording. It is sent as it is, and the server keeps nothing of it. */
-export async function transcribe(sound: Blob): Promise<string> {
-  const response = await request("/transcribe", "POST", sound);
+/** The words of a recording, from a moment on. The server keeps nothing of it. */
+export async function transcribe(sound: Blob, fromSeconds = 0): Promise<string> {
+  const response = await request(`/transcribe?from_s=${fromSeconds}`, "POST", sound);
   return (await response.json()).text;
 }
 

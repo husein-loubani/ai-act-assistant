@@ -35,12 +35,17 @@ def speech_model() -> WhisperModel:
     return WhisperModel(config.SPEECH_MODEL, device="cpu", compute_type="int8")
 
 
-def transcribe(audio: bytes) -> str:
-    """The spoken text. Silence is cut first, because Whisper invents words for it."""
+def transcribe(audio: bytes, *, from_s: float = 0.0) -> str:
+    """The text spoken from `from_s` on. Silence is cut, because Whisper invents words for it."""
+    from faster_whisper.audio import decode_audio
+
     try:
         with _one_at_a_time:
+            sound = decode_audio(io.BytesIO(audio), sampling_rate=config.SPEECH_RATE)
             segments, _ = speech_model().transcribe(
-                io.BytesIO(audio), vad_filter=True, hotwords=config.SPEECH_HOTWORDS
+                sound[int(from_s * config.SPEECH_RATE) :],
+                vad_filter=True,
+                hotwords=config.SPEECH_HOTWORDS,
             )
             return " ".join(segment.text.strip() for segment in segments).strip()
     except BROKEN as error:

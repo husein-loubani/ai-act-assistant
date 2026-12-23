@@ -13,7 +13,9 @@ from ai_act_assistant.api.services import Services, SharedDep
 from ai_act_assistant.api.store import Conversation, Recording
 from ai_act_assistant.assistant import AssistantError, InputError
 from ai_act_assistant.events import Done, Event, Failed, Refused, ToolUse, Waiting
+from ai_act_assistant.kept import content_of
 from ai_act_assistant.ledger import BudgetError
+from ai_act_assistant.privacy import mask_personal_data
 from ai_act_assistant.query import Exchange
 from ai_act_assistant.tracing import trace
 
@@ -37,6 +39,10 @@ class Question(BaseModel):
 
 class Feedback(BaseModel):
     helpful: bool
+
+
+class Note(BaseModel):
+    note: str = Field("", max_length=config.MAX_NOTE_CHARS)
 
 
 def conversation(conversation_id: str, shared: SharedDep) -> Conversation:
@@ -133,3 +139,18 @@ def judge(
     if turn_id not in talk.turns:
         raise HTTPException(404, "This answer is not part of the conversation.")
     shared.log.feedback(turn_id, helpful=feedback.helpful)
+
+
+@router.post("/{conversation_id}/turns/{turn_id}/keep", status_code=204)
+def keep(
+    turn_id: str,
+    note: Note,
+    talk: Annotated[Conversation, Depends(conversation)],
+    shared: SharedDep,
+) -> None:
+    """Store one answer for the error analysis. The only way a text reaches the disk."""
+    recording = talk.turns.get(turn_id)
+    content = content_of(recording.read(), talk.description) if recording else None
+    if content is None:
+        raise HTTPException(404, "There is no answer to keep.")
+    shared.kept.save(turn_id, content, mask_personal_data(note.note.strip()))

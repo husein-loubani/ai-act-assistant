@@ -75,6 +75,27 @@ export type TurnEvent =
   | { type: "failed"; message: string }
   | { type: "waiting" };
 
+export interface KeptAnswer {
+  id: string;
+  kept_at: string;
+  note: string;
+  cause: string;
+  question: string;
+  description: string;
+  answer: string;
+  model: string;
+  problems: string[];
+  searches: string[];
+  tools: string[];
+  sources: { label: string; ref: string; cited: boolean }[];
+}
+
+export interface Kept {
+  causes: Record<string, string>;
+  max_note_chars: number;
+  answers: KeptAnswer[];
+}
+
 export interface ModelOption {
   id: string;
   name: string;

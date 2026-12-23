@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -16,10 +17,11 @@ from ai_act_assistant.api.store import ConversationStore
 from ai_act_assistant.assistant import Assistant
 from ai_act_assistant.corpus import Corpus
 from ai_act_assistant.corpus.sources import LawStatus, SourceError
+from ai_act_assistant.kept import KeptAnswers
 from ai_act_assistant.ledger import SpendLedger
 from ai_act_assistant.monitor import TurnLog
 from ai_act_assistant.search.index import IndexUnavailableError
-from ai_act_assistant.services import build_assistant, build_ledger, check_law
+from ai_act_assistant.services import build_assistant, build_ledger, check_law, database_url
 
 
 @dataclass
@@ -29,6 +31,7 @@ class Services:
     ledger: SpendLedger
     log: TurnLog
     check_law: Callable[[], LawStatus]
+    kept: KeptAnswers
     store: ConversationStore = field(default_factory=ConversationStore)
     _law_status: tuple[float, LawStatus] | None = None
 
@@ -60,8 +63,7 @@ def has_key() -> bool:
 
 
 @lru_cache(maxsize=1)
-def services() -> Services:
-    """Built on the first request; the tests put their own in its place."""
+def _build() -> Services:
     corpus = Corpus.load(config.CORPUS_PATH)
     ledger = build_ledger()
     return Services(
@@ -70,7 +72,21 @@ def services() -> Services:
         ledger=ledger,
         log=TurnLog(config.TURN_LOG_PATH),
         check_law=check_law,
+        kept=KeptAnswers(database_url()),
     )
+
+
+_one_build = threading.Lock()
+
+
+def services() -> Services:
+    """Built on the first request; the tests put their own in its place.
+
+    A page sends several requests at once, and `lru_cache` alone would let each of the first
+    ones build its own set, with its own conversations.
+    """
+    with _one_build:
+        return _build()
 
 
 SharedDep = Annotated[Services, Depends(services)]

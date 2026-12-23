@@ -38,6 +38,8 @@ interface Chat {
   ask: (question: string, model: string) => void;
   retry: (turn: Turn) => void;
   judge: (turn: Turn, helpful: boolean) => void;
+  /** Store one answer on the server, for the error analysis. */
+  keep: (turn: Turn, note: string) => Promise<void>;
   describe: (text: string) => Promise<void>;
   /** Keep what is typed about the system until it is saved, also when the panel closes. */
   typeDescription: (text: string) => void;
@@ -54,6 +56,9 @@ export function useChat(): Chat {
   if (!chat) throw new Error("useChat needs a ChatProvider above it.");
   return chat;
 }
+
+const NOT_THERE =
+  "The server no longer has this answer, so it cannot be kept. Ask the question again first.";
 
 const FIRST: Conversation = {
   id: "first",
@@ -185,6 +190,16 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         const path = `/conversations/${current.serverId}/turns/${turn.id}/feedback`;
         // A vote that does not arrive is not worth an error message.
         request(path, "POST", { helpful }).catch(() => undefined);
+      },
+      async keep(turn, note) {
+        const path = `/conversations/${current.serverId}/turns/${turn.id}/keep`;
+        try {
+          await request(path, "POST", { note });
+        } catch (error) {
+          if (error instanceof ApiError && error.kind === "gone") throw new ApiError(NOT_THERE);
+          throw error;
+        }
+        changeTurn(current.id, turn.id, (item) => ({ ...item, kept: true }));
       },
       typeDescription(text) {
         update(current.id, (item) => ({ ...item, typedDescription: text }));

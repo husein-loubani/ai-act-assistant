@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { formatDay, formatSeconds, formatShare, formatUsd } from "@/lib/format";
 import type { Knowledge, Usage } from "@/lib/types";
 import { useLoaded } from "@/lib/useLoaded";
@@ -89,6 +90,12 @@ export function UsagePage() {
           />
         </>
       )}
+      <h2>Error analysis</h2>
+      <p>
+        After &ldquo;Not helpful&rdquo; an answer can be kept with a note.{" "}
+        <Link href="/kept">Read the kept answers</Link>, sort them by what went wrong, and take
+        them along as test questions.
+      </p>
       <h2>Knowledge base</h2>
       {knowledge.error && <Problem message={knowledge.error} onRetry={knowledge.retry} />}
       {knowledge.data && (

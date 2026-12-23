@@ -578,6 +578,47 @@ input[type="checkbox"] {
 .model {
   margin-left: auto;
 }
+.talk-panel > p {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+}
+.talk-status {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.talk-level {
+  --level: 0;
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: calc(0.35 + var(--level) * 0.65);
+  scale: calc(0.7 + var(--level) * 0.6);
+}
+.talk-heard {
+  max-height: 25vh;
+  overflow-y: auto;
+  font-weight: 550;
+}
+.talk-countdown {
+  display: block;
+  height: 3px;
+  margin-top: 0.4rem;
+  border-radius: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: run-out linear forwards;
+}
+@keyframes run-out {
+  to {
+    transform: scaleX(0);
+  }
+}
+.talk-panel .primary {
+  margin-left: auto;
+}
 .model select {
   border-color: transparent;
   color: var(--muted);
@@ -1115,6 +1156,75 @@ dd {
   font-weight: 550;
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+.keep {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+  max-width: 40rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
+.keep label {
+  font-weight: 550;
+}
+.keep p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.keep .field-error {
+  color: var(--warn-ink);
+}
+.keep textarea {
+  resize: vertical;
+}
+.kept-answers,
+.causes {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.document > .causes {
+  gap: 0.2rem;
+  margin-block: 0.8rem 1.2rem;
+}
+.causes strong {
+  display: inline-block;
+  min-width: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.document > .kept-answers {
+  gap: 2.5rem;
+  margin-top: 2rem;
+}
+.kept-answer {
+  display: grid;
+  gap: 0.8rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.kept-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.kept-answer .facts > div {
+  display: grid;
+  gap: 0;
+}
+.kept-answer .facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 400;
+  text-align: left;
+}
+.kept-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 .account p {
   display: flex;

@@ -118,12 +118,12 @@ test("spoken words are added to what was typed, and are not sent", async () => {
   answer = () => [200, { text: "chatbot say so?" }];
   show();
   await userEvent.type(question(), "Must my");
-  await press("Speak");
+  await press("Dictate");
   await press("Stop");
 
   await vi.waitFor(() => expect(question().value).toBe("Must my chatbot say so?"));
   expect(closed()).toBe(true);
-  expect(calls).toEqual(["POST /api/transcribe"]);
+  expect(calls).toEqual(["POST /api/transcribe?from_s=0"]);
 });
 
 test("a recording that fails leaves the typed text and says what to do", async () => {
@@ -131,7 +131,7 @@ test("a recording that fails leaves the typed text and says what to do", async (
   answer = () => [422, { detail: "Try again or type." }];
   show();
   await userEvent.type(question(), "Must my");
-  await press("Speak");
+  await press("Dictate");
   await press("Stop");
 
   expect((await screen.findByRole("alert")).textContent).toBe("Try again or type.");
@@ -141,7 +141,7 @@ test("a recording that fails leaves the typed text and says what to do", async (
 test("leaving the page closes the microphone", async () => {
   const closed = microphone();
   show();
-  await press("Speak");
+  await press("Dictate");
   await screen.findByRole("button", { name: "Stop" });
   cleanup();
 

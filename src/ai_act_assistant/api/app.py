@@ -8,9 +8,10 @@ import json
 import os
 from collections.abc import Callable
 from datetime import date
+from typing import Annotated
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,11 +20,12 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from ai_act_assistant import config, voice
-from ai_act_assistant.api import conversations, library
+from ai_act_assistant.api import conversations, kept, library
 from ai_act_assistant.api.pdf import Export, conversation_pdf
 from ai_act_assistant.api.services import SharedDep, has_key
 from ai_act_assistant.api.store import BusyError, ConversationGoneError
 from ai_act_assistant.privacy import mask_personal_data
+from ai_act_assistant.search.index import IndexUnavailableError
 
 
 class ModelOption(BaseModel):
@@ -73,6 +75,7 @@ app.add_middleware(
 )
 app.include_router(conversations.router)
 app.include_router(library.router)
+app.include_router(kept.router)
 
 
 def _plain_error(status: int) -> Callable:
@@ -84,6 +87,11 @@ def _plain_error(status: int) -> Callable:
 
 app.add_exception_handler(ConversationGoneError, _plain_error(410))
 app.add_exception_handler(BusyError, _plain_error(409))
+
+
+@app.exception_handler(IndexUnavailableError)
+async def database_off(_: Request, error: IndexUnavailableError) -> JSONResponse:
+    return JSONResponse({"detail": config.DATABASE_OFF}, status_code=503)
 
 
 @app.exception_handler(RequestValidationError)
@@ -137,11 +145,14 @@ def results() -> dict[str, list[dict]]:
 
 
 @app.post("/api/transcribe")
-async def transcribe(request: Request) -> Spoken:
+async def transcribe(
+    request: Request, from_s: Annotated[float, Query(ge=0, allow_inf_nan=False)] = 0.0
+) -> Spoken:
     """Speech to text on this computer.
 
     The recording is the raw body of the request, because a file upload above one megabyte
-    would be written to a temporary file.
+    would be written to a temporary file. `from_s` leaves out what came before the question,
+    such as the voice of the app itself.
     """
     audio = bytearray()
     async for chunk in request.stream():
@@ -149,7 +160,7 @@ async def transcribe(request: Request) -> Spoken:
         if len(audio) > config.MAX_AUDIO_BYTES:
             raise HTTPException(413, config.RECORDING_TOO_LONG)
     try:
-        text = await run_in_threadpool(voice.transcribe, bytes(audio))
+        text = await run_in_threadpool(voice.transcribe, bytes(audio), from_s=from_s)
     except voice.VoiceError as error:
         raise HTTPException(422, str(error)) from error
     return Spoken(text=mask_personal_data(text))

@@ -7,14 +7,33 @@ export const canRecord = () =>
 export const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window;
 
 export interface Recording {
-  /** Ends the recording, closes the microphone and returns the sound. */
+  /** Ends the recording and returns the sound. */
   stop: () => Promise<Blob>;
 }
 
-export async function record(): Promise<Recording> {
-  const microphone = await navigator.mediaDevices.getUserMedia({
+export const openMicrophone = () =>
+  // Echo cancellation keeps the voice of the app out of the recording.
+  navigator.mediaDevices.getUserMedia({
     audio: { echoCancellation: true, noiseSuppression: true },
   });
+
+export const closeMicrophone = (microphone: MediaStream) =>
+  microphone.getTracks().forEach((track) => track.stop());
+
+export async function record(): Promise<Recording> {
+  const microphone = await openMicrophone();
+  const recording = recordFrom(microphone);
+  return {
+    stop: () => {
+      const sound = recording.stop();
+      closeMicrophone(microphone);
+      return sound;
+    },
+  };
+}
+
+/** Records from a microphone that stays open afterwards. */
+export function recordFrom(microphone: MediaStream): Recording {
   const recorder = new MediaRecorder(microphone);
   const parts: Blob[] = [];
   recorder.ondataavailable = (event) => parts.push(event.data);
@@ -22,10 +41,7 @@ export async function record(): Promise<Recording> {
   return {
     stop: () =>
       new Promise((resolve) => {
-        const finish = () => {
-          microphone.getTracks().forEach((track) => track.stop());
-          resolve(new Blob(parts, { type: recorder.mimeType }));
-        };
+        const finish = () => resolve(new Blob(parts, { type: recorder.mimeType }));
         if (recorder.state === "inactive") return finish();
         recorder.onstop = finish;
         recorder.stop();
@@ -100,4 +116,25 @@ export async function speak(markdown: string): Promise<void> {
 
 export function stopSpeaking(): void {
   if (canSpeak()) speechSynthesis.cancel();
+}
+
+/** Calls back with the loudness of the microphone, about 20 times a second. */
+export function watchLevel(
+  microphone: MediaStream,
+  onLevel: (level: number, now: number) => void,
+): () => void {
+  const context = new AudioContext();
+  const analyser = context.createAnalyser();
+  analyser.fftSize = 1024;
+  context.createMediaStreamSource(microphone).connect(analyser);
+  const samples = new Float32Array(analyser.fftSize);
+  const timer = setInterval(() => {
+    analyser.getFloatTimeDomainData(samples);
+    const power = samples.reduce((sum, value) => sum + value * value, 0) / samples.length;
+    onLevel(Math.sqrt(power), performance.now());
+  }, 50);
+  return () => {
+    clearInterval(timer);
+    void context.close();
+  };
 }

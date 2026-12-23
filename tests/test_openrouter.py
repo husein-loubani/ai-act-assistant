@@ -33,6 +33,18 @@ def test_embeddings_have_length_one_and_their_price_is_recorded():
     assert ledger.spent(byok=False) == pytest.approx(0.001)
 
 
+def test_texts_go_only_where_nothing_is_kept():
+    sent = []
+
+    def answer(request):
+        sent.append(json.loads(request.content)["provider"])
+        return vectors(request)
+
+    service(answer).embed(["a"], model="m")
+
+    assert sent == [{"data_collection": "deny", "zdr": True}]
+
+
 def test_long_lists_are_sent_in_batches():
     sizes = []
 

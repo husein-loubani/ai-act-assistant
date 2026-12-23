@@ -46,10 +46,39 @@ def test_a_reached_limit_stops_the_call_before_it_is_sent():
         callback.on_chat_model_start({}, [[]])
 
 
-def test_a_chat_model_asks_only_providers_that_keep_nothing(monkeypatch):
+@pytest.fixture
+def key(monkeypatch):
     monkeypatch.setenv(config.OPENROUTER_KEY_ENV, "test")
+    monkeypatch.delenv(config.CLAUDE_ZERO_RETENTION_ENV, raising=False)
 
+
+def test_a_model_paid_from_the_balance_runs_only_where_nothing_is_kept(key):
+    model = build_chat_model(config.FALLBACK_MODEL, SpendLedger(), max_tokens=100)
+
+    assert model.openrouter_provider == {"data_collection": "deny", "zdr": True}
+    assert any(isinstance(item, SpendCallback) for item in model.callbacks)
+
+
+def test_claude_stays_on_the_users_own_key(key):
     model = build_chat_model(CLAUDE, SpendLedger(), max_tokens=100)
 
+    # Zero retention would move the call, and its bill, to another provider of Claude.
     assert model.openrouter_provider == {"data_collection": "deny"}
-    assert any(isinstance(item, SpendCallback) for item in model.callbacks)
+
+
+def test_claude_with_zero_retention_is_paid_from_the_balance(key, monkeypatch):
+    monkeypatch.setenv(config.CLAUDE_ZERO_RETENTION_ENV, "1")
+    ledger = SpendLedger(limits={False: 1.0})
+    ledger.record("other", 1.0, byok=False)
+
+    model = build_chat_model(CLAUDE, ledger, max_tokens=100)
+
+    assert model.openrouter_provider == {"data_collection": "deny", "zdr": True}
+    with pytest.raises(BudgetError):
+        SpendCallback(CLAUDE, ledger).on_chat_model_start({}, [[]])
+
+
+def test_public_test_texts_may_go_to_a_provider_without_zero_retention(key):
+    model = build_chat_model("google/x", SpendLedger(), max_tokens=100, public=True)
+
+    assert model.openrouter_provider == {"data_collection": "deny"}

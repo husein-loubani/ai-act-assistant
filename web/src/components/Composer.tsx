@@ -1,11 +1,13 @@
 "use client";
 
-import { ArrowUp, FileCheck, FilePlus, Mic, Square } from "lucide-react";
+import { ArrowUp, AudioLines, FileCheck, FilePlus, Mic, Square } from "lucide-react";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { useChat } from "@/lib/ChatProvider";
 import { transcribe } from "@/lib/api";
 import type { Options } from "@/lib/types";
-import { canRecord, record, type Recording } from "@/lib/voice";
+import { canRecord, canSpeak, record, type Recording } from "@/lib/voice";
+import { NO_MICROPHONE } from "@/lib/talk";
+import { TalkPanel } from "./TalkPanel";
 import { Menu } from "./ui";
 
 const MODEL_KEY = "ai-act-model";
@@ -65,10 +67,9 @@ function SystemDescription({ limit, close }: { limit: number; close: () => void 
   );
 }
 
-const NO_MICROPHONE = "The microphone is not available. Allow it in the browser, or type.";
 const HEARD_NOTHING = "Nothing was heard. Check the microphone and try again.";
 
-/** Speak instead of typing. The words land in the field, where they can be corrected first. */
+/** Dictate instead of typing. The words land in the field, where they can be corrected first. */
 function Dictation({ onText, onProblem }: { onText: (text: string) => void; onProblem: (text: string) => void }) {
   const [state, setState] = useState<"ready" | "recording" | "writing">("ready");
   const running = useRef<Recording | null>(null);
@@ -105,7 +106,7 @@ function Dictation({ onText, onProblem }: { onText: (text: string) => void; onPr
     running.current = null;
     setState("ready");
   };
-  const label = { ready: "Speak", recording: "Stop", writing: "Writing" }[state];
+  const label = { ready: "Dictate", recording: "Stop", writing: "Writing" }[state];
 
   return (
     <button
@@ -130,6 +131,7 @@ export function Composer({
 }) {
   const { ready, draft, setDraft, ask, busy, current } = useChat();
   const [problem, setProblem] = useState("");
+  const [talking, setTalking] = useState(false);
   const [chosen, setChosen] = useState<string | null>(null);
   const stored = ready ? localStorage.getItem(MODEL_KEY) : null;
   const wanted = chosen ?? stored;
@@ -138,6 +140,20 @@ export function Composer({
   const over = draft.length - limit;
   const canSend = ready && !!model && !!draft.trim() && !busy && over <= 0;
   const send = () => canSend && ask(draft.trim(), model!);
+
+  if (talking && model) {
+    return (
+      <TalkPanel
+        model={model}
+        limit={limit}
+        onLeave={(reason) => {
+          setTalking(false);
+          setProblem(reason ?? "");
+          field.current?.focus();
+        }}
+      />
+    );
+  }
 
   return (
     // Not a form, because the panel for the description inside it is one.
@@ -198,6 +214,20 @@ export function Composer({
               field.current?.focus();
             }}
           />
+        )}
+        {ready && canRecord() && canSpeak() && (
+          <button
+            type="button"
+            className="quiet speak"
+            disabled={busy || !model}
+            onClick={() => {
+              setProblem("");
+              setTalking(true);
+            }}
+          >
+            <AudioLines aria-hidden />
+            <span>Talk</span>
+          </button>
         )}
         <label className="model">
           <span className="visually-hidden">Model that answers</span>
