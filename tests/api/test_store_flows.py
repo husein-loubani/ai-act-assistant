@@ -16,6 +16,8 @@ class Browser(RuleBasedStateMachine):
         self.now = 0.0
         self.store = ConversationStore(clock=lambda: self.now, lifetime_s=LIFETIME, limit=LIMIT)
         # What should be known: when each conversation was used, and which turns were answered.
+        # Ids are random, so choices go by position; sorting them would make a failure
+        # impossible to repeat.
         self.used: dict[str, float] = {}
         self.answered: dict[str, set[str]] = {}
         self.runs: dict[tuple[str, str], int] = {}
@@ -45,7 +47,7 @@ class Browser(RuleBasedStateMachine):
     @rule(data=st.data(), turn=TURNS, fails=st.booleans())
     def send(self, data, turn, fails):
         self.tick()
-        key = data.draw(st.sampled_from(sorted(self.answered)))
+        key = data.draw(st.sampled_from(list(self.answered)))
         self.forget()
         if key not in self.used:
             try:
@@ -73,7 +75,7 @@ class Browser(RuleBasedStateMachine):
     @precondition(lambda self: self.used)
     @rule(data=st.data())
     def remove(self, data):
-        key = data.draw(st.sampled_from(sorted(self.used)))
+        key = data.draw(st.sampled_from(list(self.used)))
         self.store.remove(key)
         del self.used[key]
 

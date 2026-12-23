@@ -68,6 +68,45 @@ def test_a_negative_turnover_is_refused():
         calculate_fine("operator_duty", "sme", -1)
 
 
+def test_the_calculation_is_shown_in_words():
+    small = calculate_fine("operator_duty", "sme", 2_000_000).summary
+    large = calculate_fine("prohibited_practice", "large", 1_000_000_000).summary
+    person = calculate_fine("prohibited_practice", "not_a_company", None).summary
+    ending = " An authority sets the actual fine case by case."
+
+    assert small == (
+        "For a breach of the duties of providers, deployers and other operators, or of the "
+        "transparency rules for an SME or start-up. 3% of EUR 2,000,000 is EUR 60,000; the fixed "
+        "amount is EUR 15,000,000; the lower of the two is the limit." + ending
+    )
+    assert "7% of EUR 1,000,000,000 is EUR 70,000,000" in large
+    assert "the higher of the two is the limit." in large
+    assert person == (
+        "For a prohibited practice. The share of the turnover applies to companies only." + ending
+    )
+
+
+def test_without_an_infringement_every_ceiling_is_labeled():
+    result = calculate_fine(None, "sme", 2_000_000)
+
+    assert result.summary.startswith("It depends on the infringement for an SME or start-up.")
+    assert [fact.label.split()[0:2] for fact in result.facts] == [
+        ["A", "prohibited"],
+        ["A", "breach"],
+        ["Wrong", "information"],
+        ["An", "infringement"],
+    ]
+
+
+def test_an_unknown_size_is_asked_for_when_it_changes_the_ceiling():
+    matters = calculate_fine("operator_duty", "unknown", 1_000_000)
+    does_not = calculate_fine("model_provider", "unknown", 1_000_000)
+
+    assert matters.questions == ["Is the company an SME, a small mid-cap or larger?"]
+    assert "the higher of the two is the limit. For an SME the lower one" in matters.summary
+    assert does_not.questions == []
+
+
 @given(
     infringement=st.sampled_from(sorted(FINE_RULES)),
     size=st.sampled_from(["large", "smc", "sme"]),

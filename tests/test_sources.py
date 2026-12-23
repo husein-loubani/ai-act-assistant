@@ -1,4 +1,7 @@
-from ai_act_assistant.sources import SourceList, check_citations, with_labels
+from dataclasses import replace
+
+from ai_act_assistant import config
+from ai_act_assistant.sources import SourceList, check_citations, describe, with_labels
 
 
 def passage(corpus, reference):
@@ -112,3 +115,65 @@ def test_the_later_turns_see_names_instead_of_numbers(corpus):
     sources.add(passage(corpus, "art_50.1"))
 
     assert with_labels("People are told [1].", sources) == "People are told (Article 50(1))."
+
+
+def test_a_source_says_how_much_it_counts_and_whether_it_changed(corpus):
+    law = passage(corpus, "art_50.1")
+    guideline = next(item for item in corpus.passages if item.document == "prohibited")
+
+    assert describe(law) == "AI Act, applies from 2 August 2026"
+    assert describe(replace(law, amended=True)).endswith(", changed or added in July 2026")
+    assert describe(guideline) == "Guidelines on prohibited practices, guideline"
+
+
+def test_a_source_remembers_how_it_was_found(corpus):
+    sources = SourceList(corpus)
+    sources.add(passage(corpus, "art_50.1"), ["meaning", "words"])
+    sources.add_reference("art_99.3", ["fine_ceiling"])
+
+    assert [item.found_by for item in sources] == [("meaning", "words"), ("fine_ceiling",)]
+    assert sources.get(2).passage.id == passage(corpus, "art_99.3").id
+    assert sources.get(3) is None
+
+
+def test_quotes_are_checked_from_five_words_on_and_reported_as_written(corpus):
+    four, five = '"never say one word"', '"never say one single word"'
+
+    assert check(corpus, four, "art_50.1").misquoted == []
+    assert check(corpus, five, "art_50.1").misquoted == ["never say one single word"]
+
+
+def test_the_last_article_exists_and_the_next_one_does_not(corpus):
+    last, beyond = config.LAST_ARTICLE, config.LAST_ARTICLE + 1
+    report = check(corpus, f"Article {beyond} follows [1].", "art_50.1")
+
+    assert report.invented == [f"Article {beyond}"]
+    assert check(corpus, f"Article {last} [1].", "art_50.1").invented == [f"Article {last}"]
+
+
+def test_an_invented_paragraph_and_an_invented_article_are_both_named(corpus):
+    report = check(corpus, "Article 50(9) and Article 120 apply [1].", "art_50.1")
+
+    assert report.invented == ["Article 50(9)", "Article 120"]
+
+
+def test_a_paragraph_the_user_named_is_not_an_invention(corpus):
+    report = check_citations(
+        "There is no Article 50(9).", SourceList(corpus), asked="What about Article 50(9)?"
+    )
+
+    assert report.invented == []
+
+
+def test_an_answer_counts_as_long_from_the_limit_on(corpus):
+    assert check(corpus, "x" * config.UNCITED_MIN_CHARS).uncited
+    assert not check(corpus, "x" * (config.UNCITED_MIN_CHARS - 1)).uncited
+
+
+def test_a_number_without_a_source_leaves_nothing_for_later_turns(corpus):
+    sources = SourceList(corpus)
+    sources.add(passage(corpus, "art_50.1"))
+    sources.add(passage(corpus, "art_99.3"))
+
+    assert with_labels("So[7].", sources) == "So."
+    assert with_labels("Both [1, 2].", sources) == "Both (Article 50(1); Article 99(3))."

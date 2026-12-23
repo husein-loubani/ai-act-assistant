@@ -158,3 +158,45 @@ def test_systemic_risk_starts_above_the_threshold():
 def test_the_short_name_of_a_use_becomes_its_reference(use, key):
     assert annex_key(use) == key
     assert use in ANNEX_III
+
+
+def test_an_open_exemption_keeps_the_use_and_adds_its_condition():
+    fact = classify(annex_iii_use="4a", exemption="narrow_task").facts[0]
+
+    assert fact.value == (
+        "Annex III lists this use: recruitment and selection of people. It may be exempt because "
+        "it performs a narrow procedural task, but never if it profiles people."
+    )
+    assert fact.references == ["art_6.2", "anx_III.4.a", "art_6.3", "art_6.3.a"]
+
+
+def test_an_exemption_names_the_use_and_the_paperwork():
+    fact = classify(annex_iii_use="4a", exemption="narrow_task", profiling=False).facts[0]
+
+    assert "recruitment and selection of people" in fact.value
+    assert "documents this assessment and registers" in fact.value
+    assert fact.references == ["anx_III.4.a", "art_6.3", "art_6.3.a", "art_6.4", "art_49.2"]
+
+
+def test_an_unknown_product_is_asked_about():
+    result = classify(annex_i_section="unknown")
+
+    assert classes(result) == ["Not decided yet"]
+    assert "third party" in result.questions[0]
+
+
+def test_a_section_b_product_says_why_it_is_high_risk_first():
+    fact = classify(annex_i_section="B", safety_component=True, third_party_check=True).facts[0]
+
+    assert fact.value.startswith("It is a product, or a safety component of one")
+    assert fact.references == ["art_6.1", "anx_I.B", "art_2.2"]
+
+
+def test_a_general_purpose_model_names_the_articles_of_its_duties():
+    small = classify(general_purpose_model=True, training_flop=1e24)
+    large = classify(general_purpose_model=True, training_flop=2e25)
+
+    assert small.references == ["art_53.1"]
+    assert "Article 53" in small.facts[0].value
+    assert large.references == ["art_51.1", "art_51.2", "art_52.1", "art_53.1", "art_55.1"]
+    assert "notified to the Commission" in large.facts[0].value
