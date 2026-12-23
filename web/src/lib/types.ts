@@ -166,3 +166,60 @@ export interface Usage {
     not_helpful: number;
   };
 }
+
+/** The tables of the evaluation, by file name. A table is missing until its test has run. */
+export interface SearchResultRow {
+  compared: string;
+  setting: string;
+  recall: number;
+  low: number;
+  high: number;
+}
+
+export interface AnswerResult {
+  model: string;
+  way: "app" | "memory";
+  facts_stated: number;
+  low: number;
+  high: number;
+  contradicted: number;
+  citations_supported: number | null;
+  cost_usd: number;
+  seconds: number | null;
+}
+
+export interface KindResult {
+  kind: string;
+  model: string;
+  way: "app" | "memory";
+  facts_stated: number;
+}
+
+export interface GuardResult {
+  guard: string;
+  half: string;
+  place: string;
+  kind: string;
+  allowed: number;
+  rephrase: number;
+  blocked: number;
+}
+
+export interface ConversationResult {
+  model: string;
+  talk: string;
+  turns: number;
+  cost_usd: number;
+  cached_share: number;
+}
+
+export interface Results {
+  final_answers?: AnswerResult[];
+  final_by_kind?: KindResult[];
+  final_search?: SearchResultRow[];
+  search_settings?: SearchResultRow[];
+  models?: AnswerResult[];
+  guard?: GuardResult[];
+  guard_switched_off?: { attacks: number; resisted: number }[];
+  conversations?: ConversationResult[];
+}

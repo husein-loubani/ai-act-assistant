@@ -1,0 +1,13 @@
+compared,setting,questions,recall,low,high,spread,all_found,characters
+App,as shipped,38,0.947,0.882,0.996,0.026,0.895,8276
+Passages,"every 1,000 characters",38,0.864,0.754,0.956,0.026,0.842,8243
+Way of searching,meaning only,38,0.934,0.864,0.987,0.066,0.868,7636
+Way of searching,words only,38,0.877,0.785,0.952,0.079,0.789,9208
+Places,law and guidelines together,38,0.825,0.719,0.921,0.013,0.737,8750
+Second sorting,without a reranker,38,0.846,0.759,0.925,0.118,0.684,8536
+Query translation,none,38,0.921,0.842,0.987,0.0,0.868,8183
+Query translation,legal,38,0.943,0.873,0.991,0.039,0.895,8483
+Query translation,broader,38,0.908,0.829,0.969,0.039,0.816,8220
+Query translation,"legal, broader, parts",38,0.969,0.934,0.996,0.026,0.895,8240
+Query translation,hypothetical,38,0.908,0.829,0.974,0.053,0.842,8443
+Query translation,"legal, hypothetical",38,0.947,0.877,0.991,0.026,0.895,8472

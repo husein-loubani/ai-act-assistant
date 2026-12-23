@@ -53,7 +53,7 @@ def variants() -> list[SearchVariant]:
         SearchVariant(ways, "meaning only", replace(DEFAULTS, words=False)),
         SearchVariant(ways, "words only", replace(DEFAULTS, meaning=False)),
         SearchVariant("Places", "law and guidelines together", replace(DEFAULTS, law_count=None)),
-        SearchVariant("Second sorting", "with a reranker", replace(DEFAULTS, rerank=True)),
+        SearchVariant("Second sorting", "without a reranker", replace(DEFAULTS, rerank=False)),
         *(
             SearchVariant("Query translation", name, kinds=kinds)
             for name, kinds in config.TRANSLATION_SETS.items()

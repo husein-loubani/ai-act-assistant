@@ -1092,6 +1092,77 @@ dd {
   max-width: none;
   font-variant-numeric: tabular-nums;
 }
+.document table {
+  font-variant-numeric: tabular-nums;
+}
+.document > table,
+.document > .scroll {
+  margin-top: 1.5rem;
+}
+.shares {
+  table-layout: fixed;
+}
+.shares th:first-child {
+  width: 38%;
+}
+.shares th:last-child {
+  width: 22%;
+}
+.shares tbody th {
+  color: var(--ink);
+}
+.shares th small {
+  display: block;
+  color: var(--muted);
+}
+.shares td small {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.shares .used th {
+  font-weight: 650;
+}
+.shares :is(th, td):last-child {
+  padding-left: 1rem;
+}
+.shares .scale {
+  padding-inline: 0;
+}
+.shares .scale span {
+  display: inline-block;
+  width: 33.33%;
+}
+.shares .scale span:nth-child(2) {
+  text-align: center;
+}
+.shares .scale span:nth-child(3) {
+  text-align: right;
+}
+.plot {
+  position: relative;
+  background: linear-gradient(var(--line), var(--line)) 50% 0 / 1px 100% no-repeat;
+  border-inline: 1px solid var(--line);
+}
+.plot i,
+.plot b {
+  position: absolute;
+  top: 50%;
+  background: var(--control-line);
+}
+.plot i {
+  height: 2px;
+  translate: 0 -50%;
+}
+.plot b {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  outline: 2px solid var(--ground);
+  translate: -50% -50%;
+}
+.used .plot :is(i, b) {
+  background: var(--accent);
+}
 meter {
   appearance: none;
   width: 100%;

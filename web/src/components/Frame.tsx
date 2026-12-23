@@ -9,6 +9,7 @@ import { useLoaded } from "@/lib/useLoaded";
 const PAGES = [
   { href: "/", name: "Ask" },
   { href: "/law", name: "Read the law" },
+  { href: "/results", name: "Results" },
   { href: "/usage", name: "Usage" },
   { href: "/help", name: "Help" },
 ];

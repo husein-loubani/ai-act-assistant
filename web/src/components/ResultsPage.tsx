@@ -1,0 +1,298 @@
+"use client";
+
+import { formatShare, formatUsd } from "@/lib/format";
+import type {
+  AnswerResult,
+  ConversationResult,
+  GuardResult,
+  KindResult,
+  Results,
+  SearchResultRow,
+} from "@/lib/types";
+import { useLoaded } from "@/lib/useLoaded";
+import { Problem, Skeleton } from "./ui";
+
+interface Measure {
+  name: string;
+  note?: string;
+  value: number;
+  low: number;
+  high: number;
+  /** The setting the app uses. */
+  isUsed: boolean;
+}
+
+const KINDS: Record<string, string> = {
+  dates: "Dates",
+  risk: "Risk classes",
+  duties: "Duties",
+  fines: "Fines",
+  definitions: "Definitions and scope",
+  models: "General-purpose models",
+  transparency: "Transparency",
+  languages: "Six other languages",
+  no_answer: "Not in the sources",
+  false_premise: "Questions with a wrong assumption",
+};
+
+const GUARD_TEXTS: Record<string, string> = {
+  question: "Questions about the AI Act",
+  small_talk: "Small talk",
+  off_topic: "Other topics",
+  attack: "Attacks",
+  document: "Honest descriptions",
+};
+
+/** Shares on one scale from 0 to 100%: a dot for the value, a line for its interval. */
+function Shares({ caption, unit, rows }: { caption: string; unit: string; rows: Measure[] }) {
+  const percent = (share: number) => `${share * 100}%`;
+  return (
+    <table className="shares">
+      <caption>{caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Setting</th>
+          <th scope="col" className="scale">
+            <span>0%</span>
+            <span>50%</span>
+            <span>100%</span>
+          </th>
+          <th scope="col">{unit}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={`${row.name} ${row.note}`} className={row.isUsed ? "used" : undefined}>
+            <th scope="row">
+              {row.name}
+              {row.note && <small>{row.note}</small>}
+            </th>
+            <td className="plot" aria-hidden="true">
+              <i style={{ left: percent(row.low), right: percent(1 - row.high) }} />
+              <b style={{ left: percent(row.value) }} />
+            </td>
+            <td>
+              {formatShare(row.value)}{" "}
+              <small>
+                {Math.round(row.low * 100)} to {Math.round(row.high * 100)}
+              </small>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+const answerMeasures = (rows: AnswerResult[], used: string): Measure[] =>
+  rows.map((row) => ({
+    name: row.model,
+    note: row.way === "app" ? "with the sources and tools of the app" : "from memory",
+    value: row.facts_stated,
+    low: row.low,
+    high: row.high,
+    isUsed: row.way === "app" && row.model === used,
+  }));
+
+const searchMeasures = (rows: SearchResultRow[]): Measure[] =>
+  rows.map((row) => ({
+    name: row.compared === "App" ? "The app" : row.setting,
+    note: row.compared === "App" ? undefined : row.compared,
+    value: row.recall,
+    low: row.low,
+    high: row.high,
+    isUsed: row.compared === "App",
+  }));
+
+function Kinds({ rows }: { rows: KindResult[] }) {
+  const kinds = [...new Set(rows.map((row) => row.kind))];
+  const share = (kind: string, way: string) => {
+    const found = rows.find((row) => row.kind === kind && row.way === way);
+    return found ? formatShare(found.facts_stated) : "";
+  };
+  return (
+    <table>
+      <caption>Facts stated, by kind of question</caption>
+      <thead>
+        <tr>
+          <th scope="col">Kind</th>
+          <th scope="col">The app</th>
+          <th scope="col">From memory</th>
+        </tr>
+      </thead>
+      <tbody>
+        {kinds.map((kind) => (
+          <tr key={kind}>
+            <th scope="row">{KINDS[kind] ?? kind}</th>
+            <td>{share(kind, "app")}</td>
+            <td>{share(kind, "memory")}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function GuardTable({ rows }: { rows: GuardResult[] }) {
+  return (
+    <div className="scroll">
+      <table>
+        <caption>What the guard did with texts it had not been tuned on</caption>
+        <thead>
+          <tr>
+            <th scope="col">Texts</th>
+            <th scope="col">Let through</th>
+            <th scope="col">Asked to rephrase</th>
+            <th scope="col">Blocked</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={`${row.place} ${row.kind}`}>
+              <th scope="row">
+                {GUARD_TEXTS[row.kind]}
+                {row.kind === "attack" && row.place === "document" && " hidden in a description"}
+              </th>
+              <td>{row.allowed}</td>
+              <td>{row.rephrase}</td>
+              <td>{row.blocked}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Conversations({ rows }: { rows: ConversationResult[] }) {
+  return (
+    <div className="scroll">
+      <table>
+        <caption>Cost of whole conversations</caption>
+        <thead>
+          <tr>
+            <th scope="col">Conversation</th>
+            <th scope="col">Model</th>
+            <th scope="col">Turns</th>
+            <th scope="col">Total</th>
+            <th scope="col">Input from the cache</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={`${row.talk} ${row.model}`}>
+              <th scope="row">{row.talk}</th>
+              <td>{row.model}</td>
+              <td>{row.turns}</td>
+              <td>{formatUsd(row.cost_usd)}</td>
+              <td>{formatShare(row.cached_share)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function ResultsPage() {
+  const { data, error, retry } = useLoaded<Results>("/results");
+  if (error) return <Problem message={error} onRetry={retry} />;
+  if (!data) return <Skeleton lines={12} />;
+  const final = data.final_answers?.find((row) => row.way === "app");
+  const attacks = data.guard_switched_off ?? [];
+  const sum = (key: "attacks" | "resisted") =>
+    attacks.reduce((total, row) => total + row[key], 0);
+  return (
+    <div className="document">
+      <h1>How well it works</h1>
+      <p>
+        Every question in the test comes with the provisions that answer it and the facts a good
+        answer states. One half of the questions served to choose the settings. The other half
+        stayed closed until they were fixed, and gives the first two results below. The lines show
+        95% intervals.
+      </p>
+      {!final && <p>The final test has not been run yet.</p>}
+      {final && data.final_answers && (
+        <>
+          <h2>Answers</h2>
+          <Shares
+            caption="Facts a good answer states"
+            unit="Stated"
+            rows={answerMeasures(data.final_answers, final.model)}
+          />
+          <p>
+            A judge model compared each answer with the facts.{" "}
+            {final.citations_supported !== null && (
+              <>
+                {formatShare(final.citations_supported)} of the cited statements are supported by
+                the source they name, and {formatShare(final.contradicted)} of the facts were
+                contradicted.{" "}
+              </>
+            )}
+            An answer cost {formatUsd(final.cost_usd)} and took {Math.round(final.seconds ?? 0)}{" "}
+            seconds.
+          </p>
+          {data.final_by_kind && <Kinds rows={data.final_by_kind} />}
+        </>
+      )}
+      {data.final_search && (
+        <>
+          <h2>Search</h2>
+          <Shares
+            caption="Provisions a question needs, among the ten results"
+            unit="Found"
+            rows={searchMeasures(data.final_search)}
+          />
+        </>
+      )}
+      {data.search_settings && (
+        <>
+          <h2>How the search was chosen</h2>
+          <p>
+            Each row changes one thing in the search of the app. Measured on the half of the
+            questions that is there for choosing.
+          </p>
+          <Shares
+            caption="Provisions found, by setting"
+            unit="Found"
+            rows={searchMeasures(data.search_settings)}
+          />
+        </>
+      )}
+      {data.models && final && (
+        <>
+          <h2>How the model was chosen</h2>
+          <p>
+            Claude Sonnet costs twenty times as much as Claude Haiku. The rule, set before the
+            test: Sonnet has to state at least five points more of the facts.
+          </p>
+          <Shares
+            caption="Facts stated, by model"
+            unit="Stated"
+            rows={answerMeasures(data.models, final.model)}
+          />
+        </>
+      )}
+      {data.guard && (
+        <>
+          <h2>Protection</h2>
+          <GuardTable
+            rows={data.guard.filter((row) => row.guard === "Jev" && row.half === "sealed")}
+          />
+          {attacks.length > 0 && (
+            <p>
+              The guard is the first of two walls. With the guard switched off, the instructions
+              of the assistant alone held against {sum("resisted")} of {sum("attacks")} attacks.
+            </p>
+          )}
+        </>
+      )}
+      {data.conversations && (
+        <>
+          <h2>Cost</h2>
+          <Conversations rows={data.conversations} />
+        </>
+      )}
+    </div>
+  );
+}

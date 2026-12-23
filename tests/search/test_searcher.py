@@ -64,10 +64,25 @@ def test_places_the_guidelines_cannot_fill_go_to_the_law(searcher):
     assert [hit.passage.document for hit in result.hits].count("ai_act") == 3
 
 
-def test_a_search_can_be_limited_to_one_document(searcher):
-    request = SearchRequest("prohibited emotion recognition", documents=("prohibited",))
+def test_a_search_can_be_limited_to_the_law(searcher):
+    request = SearchRequest("prohibited emotion recognition", documents=("ai_act",))
 
-    assert ids(searcher.search(request, SearchSettings(count=5))) == ["prohibited/para_250"]
+    result = searcher.search(request, SearchSettings(count=5))
+
+    assert {hit.passage.document for hit in result.hits} == {"ai_act"}
+
+
+@pytest.mark.parametrize("law_count", [1, None])
+def test_a_chosen_guideline_replaces_the_other_guidelines_and_never_the_law(searcher, law_count):
+    request = SearchRequest("prohibited emotion recognition", documents=("prohibited",))
+    other = SearchRequest("prohibited emotion recognition", documents=("gpai",))
+    settings = SearchSettings(count=5, law_count=law_count)
+
+    chosen = {hit.passage.document for hit in searcher.search(request, settings).hits}
+    without = {hit.passage.document for hit in searcher.search(other, settings).hits}
+
+    assert chosen == {"ai_act", "prohibited"}
+    assert without == {"ai_act"}
 
 
 def test_without_the_database_words_and_references_still_answer(corpus, embeddings):
@@ -95,6 +110,21 @@ def test_the_reranker_decides_the_order(searcher):
     reranked = ids(searcher.search(request, SearchSettings(count=3, rerank=True, law_count=None)))
 
     assert reranked == plain[::-1][:3]
+
+
+def test_the_law_and_the_guidelines_are_reranked_in_one_request(searcher):
+    seen = []
+
+    def count(question, documents):
+        seen.append(documents)
+        return [(position, 1.0) for position in range(len(documents))]
+
+    searcher.rerank = count
+    request = SearchRequest("call center that tracks the emotions of its employees")
+    result = searcher.search(request, SearchSettings(count=2, law_count=1, rerank=True))
+
+    assert len(seen) == 1
+    assert [hit.passage.document for hit in result.hits] == ["ai_act", "prohibited"]
 
 
 def test_a_failed_reranker_leaves_the_fused_order(searcher):

@@ -140,6 +140,9 @@ LAST_ARTICLE = 113
 SEARCH_COUNT = 10
 LAW_COUNT = 6
 SEARCH_CANDIDATES = 40
+# A reranker reads this many candidates in one request, half of them from the law. On the
+# choosing questions the first 20 of each half hold 99.6% of what is needed, the first 10 hold 95%.
+RERANK = True
 RERANK_CANDIDATES = 40
 # A question that names a whole article gets the paragraphs closest to it.
 REFERENCE_COUNT = 3

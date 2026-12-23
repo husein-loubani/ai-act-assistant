@@ -43,7 +43,7 @@ class SearchSettings:
     meaning: bool = True
     words: bool = True
     references: bool = True
-    rerank: bool = False
+    rerank: bool = config.RERANK
     # Results reserved for the law, the others for the guidelines. Without the split (None) the
     # guidelines, which are twice as long and use the words of everyday questions, push the
     # law out of the results.
@@ -120,18 +120,28 @@ class Searcher:
             found += [item for item in ids[:limit] if item not in found]
         return found
 
-    def _reranked(self, question: str, ids: list[str]) -> list[str]:
-        candidates = ids[: config.RERANK_CANDIDATES]
+    def _reranked(self, question: str, rankings: Sequence[Sequence[str]]) -> list[list[str]]:
+        """Every ranking in the order of the reranker, which reads all of them in one request."""
+        share = config.RERANK_CANDIDATES // len(rankings)
+        candidates = [item for ranking in rankings for item in ranking[:share]]
+        if not candidates:
+            return [list(ranking) for ranking in rankings]
         contents = [self.corpus.by_id[item].content for item in candidates]
-        return [candidates[position] for position, _ in self.rerank(question, contents)]
+        order = [candidates[position] for position, _ in self.rerank(question, contents)]
+        return [[item for item in order if item in ranking] for ranking in rankings]
 
     def _groups(
         self, request: SearchRequest, settings: SearchSettings
     ) -> list[tuple[tuple[str, ...], int]]:
-        """The documents to search together, with the number of places each group has."""
-        if request.documents or settings.law_count is None:
-            return [(request.documents, settings.count)]
-        guidelines = tuple(name for name in config.DOCUMENTS if name != config.LAW)
+        """The documents to search together, with the number of places each group has.
+
+        A choice of documents decides which guidelines are read. It never leaves out the law,
+        because a guideline explains a rule and the law contains it.
+        """
+        everything = tuple(name for name in config.DOCUMENTS if name != config.LAW)
+        guidelines = tuple(name for name in request.documents or everything if name != config.LAW)
+        if settings.law_count is None or not guidelines:
+            return [((config.LAW, *guidelines), settings.count)]
         return [
             ((config.LAW,), settings.law_count),
             (guidelines, settings.count - settings.law_count),
@@ -157,18 +167,21 @@ class Searcher:
         ways: dict[str, set[str]] = {BY_REFERENCE: set(named), BY_MEANING: set(), BY_WORDS: set()}
         chosen: list[str] = []
         rest: list[str] = []
-        for documents, places in self._groups(request, settings):
+        groups = self._groups(request, settings)
+        rankings: list[list[str]] = []
+        for documents, _ in groups:
             meaning = self._by_meaning(vectors, documents)
             by_words = self._by_words(texts, documents) if settings.words or notice else []
             ways[BY_MEANING].update(*meaning)
             ways[BY_WORDS].update(*by_words)
-            ranked = fuse([*meaning, *by_words])
-            if settings.rerank and self.rerank and ranked:
-                try:
-                    ranked = self._reranked(request.question, ranked)
-                except (ServiceError, BudgetError):
-                    notice = notice or "The results were not sorted a second time."
-            ranked = [item for item in ranked if item not in named]
+            rankings.append(fuse([*meaning, *by_words]))
+        if settings.rerank and self.rerank:
+            try:
+                rankings = self._reranked(request.question, rankings)
+            except (ServiceError, BudgetError):
+                notice = notice or "The results were not sorted a second time."
+        for (documents, places), ranking in zip(groups, rankings, strict=True):
+            ranked = [item for item in ranking if item not in named]
             taken = sum(self._belongs(item, documents) for item in named)
             free = max(places - taken, 0)
             chosen += ranked[:free]
@@ -181,4 +194,4 @@ class Searcher:
         return SearchResult(tuple(hits), notice)
 
     def _belongs(self, item: str, documents: Sequence[str]) -> bool:
-        return not documents or self.corpus.by_id[item].document in documents
+        return self.corpus.by_id[item].document in documents
