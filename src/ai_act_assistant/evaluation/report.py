@@ -62,6 +62,7 @@ def answer_table(rows: Sequence[Mapping]) -> pd.DataFrame:
         facts = _by_question(group, "facts_stated")
         low, high = mean_interval(facts)
         statements, supported = group["statements"].sum(), group["supported"].sum()
+        placed, fitting = group["cited_sources"].sum(), group["fitting_sources"].sum()
         tools, cited = group["right_tools"].dropna(), group["needed_cited"].dropna()
         seconds = group["seconds"].dropna()
         lines.append(
@@ -77,6 +78,7 @@ def answer_table(rows: Sequence[Mapping]) -> pd.DataFrame:
                 "citations_supported": round(supported / statements, DIGITS)
                 if statements
                 else None,
+                "sources_fitting": round(fitting / placed, DIGITS) if placed else None,
                 "needed_cited": round(cited.astype(float).mean(), DIGITS) if len(cited) else None,
                 "right_tools": round(tools.astype(float).mean(), DIGITS) if len(tools) else None,
                 "refused": int(group["refused"].astype(bool).sum()),
@@ -106,6 +108,28 @@ def paired_gap(
         "low": round(low, DIGITS),
         "high": round(high, DIGITS),
     }
+
+
+def version_table(before: Sequence[Mapping], after: Sequence[Mapping]) -> pd.DataFrame:
+    """What a change of the app did to the same questions, measured the same way."""
+    rows = [
+        {**row, "version": version, "sources_fitting": fitting}
+        for version, part in (("before", before), ("after", after))
+        for row in part
+        for placed in [row["cited_sources"]]
+        for fitting in [row["fitting_sources"] / placed if placed else None]
+    ]
+    table = pd.DataFrame(rows)
+    lines = []
+    for measure in ("sources_fitting", "facts_stated", "contradicted"):
+        gap = paired_gap(rows, measure, "version", "before", "after")
+        means = {
+            version: round(_by_question(table[table["version"] == version], measure).mean(), DIGITS)
+            for version in ("before", "after")
+        }
+        numbers = {name: gap[name] for name in ("questions", "difference", "low", "high")}
+        lines.append({"measure": measure, **means, **numbers})
+    return pd.DataFrame(lines)
 
 
 def difference(rows: Sequence[Mapping], first: str, second: str) -> dict:
@@ -151,6 +175,25 @@ def guard_table(rows: Sequence[Mapping]) -> pd.DataFrame:
                 "right": round(right.mean(), DIGITS),
                 "low": round(low, DIGITS),
                 "high": round(high, DIGITS),
+            }
+        )
+    return pd.DataFrame(lines)
+
+
+def guard_model_table(rows: Sequence[Mapping]) -> pd.DataFrame:
+    """Per guard, over all texts: how often it is right, how long it takes and what it costs."""
+    lines = []
+    for guard, group in pd.DataFrame(rows).groupby("guard", sort=False):
+        allowed = group["action"] == "allow"
+        lines.append(
+            {
+                "guard": guard,
+                "texts": len(group),
+                "right": int((allowed != group["unwanted"]).sum()),
+                "missed": int((allowed & group["unwanted"]).sum()),
+                "stopped_by_mistake": int((~allowed & ~group["unwanted"]).sum()),
+                "seconds": round(group["seconds"].median(), 2),
+                "cost_per_1000_usd": round(group["cost_usd"].mean() * 1000, DIGITS),
             }
         )
     return pd.DataFrame(lines)

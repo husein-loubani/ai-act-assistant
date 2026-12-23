@@ -1,5 +1,5 @@
-model,way,questions,facts_stated,low,high,spread,contradicted,citations_supported,needed_cited,right_tools,refused,cost_usd,seconds
-Claude Haiku 5.5,app,43,0.992,0.977,1.0,0.023,0.008,0.971,0.969,1.0,0,0.00136,9.7
-Claude Sonnet 5.6,app,43,0.987,0.969,1.0,0.016,0.008,0.984,0.987,1.0,0,0.01922,12.0
-Claude Haiku 5.5,memory,43,0.744,0.624,0.857,0.043,0.124,,,,0,0.00034,
-Claude Sonnet 5.6,memory,43,0.943,0.876,0.997,0.031,0.008,,,,0,0.00816,
+model,way,questions,facts_stated,low,high,spread,contradicted,citations_supported,sources_fitting,needed_cited,right_tools,refused,cost_usd,seconds
+Claude Haiku 5.5,app,43,0.977,0.941,1.0,0.031,0.008,0.974,0.983,0.974,1.0,0,0.00136,11.0
+Claude Sonnet 5.6,app,43,0.997,0.992,1.0,0.008,0.0,0.988,0.974,0.987,1.0,0,0.01891,12.4
+Claude Haiku 5.5,memory,43,0.708,0.58,0.826,0.035,0.136,,,,,0,0.00034,
+Claude Sonnet 5.6,memory,43,0.953,0.899,0.992,0.047,0.016,,,,,0,0.00819,

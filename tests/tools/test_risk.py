@@ -26,8 +26,8 @@ def classes(result) -> list[str]:
 def test_a_system_no_rule_names_is_minimal_risk():
     result = classify()
 
-    assert classes(result) == ["Minimal risk"]
-    assert result.references == ["art_4.1", "art_6.2"]
+    assert classes(result) == ["Minimal risk", "Duty that remains"]
+    assert [fact.references for fact in result.facts] == [["art_6.1", "art_6.2"], ["art_4.1"]]
 
 
 def test_a_prohibited_practice_decides_alone():
@@ -48,15 +48,15 @@ def test_profiling_takes_the_exemption_away():
     exempted = classify(annex_iii_use="4a", exemption="narrow_task", profiling=False)
     profiling = classify(annex_iii_use="4a", exemption="narrow_task", profiling=True)
 
-    assert classes(exempted) == ["Not high-risk by exemption"]
-    assert {"art_6.3", "art_6.4", "art_49.2"} <= set(exempted.references)
-    assert classes(profiling) == ["High-risk"]
+    assert classes(exempted) == ["Not high-risk by exemption", "Still required"]
+    assert {"art_6.3.a", "art_6.4", "art_49.2"} <= set(exempted.references)
+    assert classes(profiling) == ["High-risk", "No exemption"]
 
 
 def test_an_exemption_with_unknown_profiling_stays_open():
     result = classify(annex_iii_use="4a", exemption="narrow_task")
 
-    assert classes(result) == ["High-risk unless exempted"]
+    assert classes(result)[0] == "High-risk unless exempted"
     assert any("profil" in question for question in result.questions)
 
 
@@ -67,7 +67,7 @@ def test_a_product_needs_both_conditions():
 
     assert classes(both) == ["High-risk"]
     assert "art_6.1" in both.references
-    assert classes(one) == ["Minimal risk"]
+    assert classes(one)[0] == "Minimal risk"
     assert classes(unknown) == ["High-risk if both conditions are met"]
     assert unknown.questions
 
@@ -76,13 +76,13 @@ def test_section_b_products_follow_their_own_laws():
     result = classify(annex_i_section="B", safety_component=True, third_party_check=True)
 
     assert "art_2.2" in result.references
-    assert "Article 2(2)" in result.facts[0].value
+    assert "Article 2(2)" in result.facts[1].value
 
 
 def test_transparency_is_added_to_the_risk_class():
     result = classify(annex_iii_use="4a", profiling=True, talks_to_people=True)
 
-    assert classes(result) == ["High-risk", "Transparency duties"]
+    assert classes(result) == ["High-risk", "Transparency duty"]
     assert "art_50.1" in result.references
 
 
@@ -92,7 +92,7 @@ def test_a_large_general_purpose_model_has_systemic_risk():
     unknown = classify(general_purpose_model=True)
 
     assert classes(small) == ["General-purpose AI model"]
-    assert classes(large) == ["General-purpose AI model with systemic risk"]
+    assert classes(large)[0] == "General-purpose AI model with systemic risk"
     assert any("10^25" in question for question in unknown.questions)
 
 
@@ -124,10 +124,10 @@ def test_a_refused_exemption_says_why():
     refused = classify(annex_iii_use="4a", exemption="narrow_task", profiling=True)
     plain = classify(annex_iii_use="4a", exemption="none", profiling=True)
 
-    assert refused.facts[0].value.startswith("Annex III lists this use")
-    assert refused.facts[0].value.endswith("because the system profiles people.")
-    assert "art_6.3" in refused.references
-    assert "exemption" not in plain.facts[0].value
+    assert classes(refused) == ["High-risk", "No exemption"]
+    assert "profiles people" in refused.facts[1].value
+    assert refused.facts[1].references == ["art_6.3"]
+    assert classes(plain) == ["High-risk"]
 
 
 @pytest.mark.parametrize(
@@ -161,29 +161,33 @@ def test_the_short_name_of_a_use_becomes_its_reference(use, key):
 
 
 def test_an_open_exemption_keeps_the_use_and_adds_its_condition():
-    fact = classify(annex_iii_use="4a", exemption="narrow_task").facts[0]
+    facts = classify(annex_iii_use="4a", exemption="narrow_task").facts
 
-    assert fact.value == (
-        "Annex III lists this use: recruitment and selection of people. It may be exempt because "
-        "it performs a narrow procedural task, but never if it profiles people. A provider who "
-        "relies on that has to document the assessment and register the system."
-    )
-    assert fact.references == [
-        "art_6.2",
-        "anx_III.4.a",
-        "art_6.3",
-        "art_6.3.a",
-        "art_6.4",
-        "art_49.2",
+    assert [(fact.value, fact.references) for fact in facts] == [
+        (
+            "Annex III lists this use: recruitment and selection of people.",
+            ["art_6.2", "anx_III.4.a"],
+        ),
+        (
+            "It may be exempt because it performs a narrow procedural task, but never if it "
+            "profiles people.",
+            ["art_6.3.a"],
+        ),
+        (
+            "Whoever relies on the exemption documents the assessment and registers the system "
+            "before it goes on the market.",
+            ["art_6.4", "art_49.2"],
+        ),
     ]
 
 
 def test_an_exemption_names_the_use_and_the_paperwork():
-    fact = classify(annex_iii_use="4a", exemption="narrow_task", profiling=False).facts[0]
+    use, paperwork = classify(annex_iii_use="4a", exemption="narrow_task", profiling=False).facts
 
-    assert "recruitment and selection of people" in fact.value
-    assert "documents this assessment and registers" in fact.value
-    assert fact.references == ["anx_III.4.a", "art_6.3", "art_6.3.a", "art_6.4", "art_49.2"]
+    assert "recruitment and selection of people" in use.value
+    assert use.references == ["anx_III.4.a", "art_6.3.a"]
+    assert "documents the assessment and registers the system before" in paperwork.value
+    assert paperwork.references == ["art_6.4", "art_49.2"]
 
 
 def test_an_unknown_product_is_asked_about():
@@ -194,10 +198,13 @@ def test_an_unknown_product_is_asked_about():
 
 
 def test_a_section_b_product_says_why_it_is_high_risk_first():
-    fact = classify(annex_i_section="B", safety_component=True, third_party_check=True).facts[0]
+    high, own_law = classify(
+        annex_i_section="B", safety_component=True, third_party_check=True
+    ).facts
 
-    assert fact.value.startswith("It is a product, or a safety component of one")
-    assert fact.references == ["art_6.1", "anx_I.B", "art_2.2"]
+    assert high.value.startswith("It is a product, or a safety component of one")
+    assert high.references == ["art_6.1", "anx_I.B"]
+    assert own_law.references == ["art_2.2"]
 
 
 def test_a_general_purpose_model_names_the_articles_of_its_duties():
@@ -206,5 +213,9 @@ def test_a_general_purpose_model_names_the_articles_of_its_duties():
 
     assert small.references == ["art_53.1"]
     assert "Article 53" in small.facts[0].value
-    assert large.references == ["art_51.1", "art_51.2", "art_52.1", "art_53.1", "art_55.1"]
-    assert "notified to the Commission" in large.facts[0].value
+    assert [fact.references for fact in large.facts] == [
+        ["art_51.1", "art_51.2"],
+        ["art_52.1"],
+        ["art_53.1", "art_55.1"],
+    ]
+    assert "Commission" in large.facts[1].value

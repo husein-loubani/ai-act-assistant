@@ -42,7 +42,7 @@ def test_without_a_turnover_the_rule_is_stated_and_the_turnover_asked_for():
 def test_without_an_infringement_every_kind_has_its_ceiling():
     result = calculate_fine(None, "sme", 2_000_000)
 
-    assert [fact.value for fact in result.facts] == [
+    assert [fact.value for fact in result.facts[:4]] == [
         "EUR 140,000",
         "EUR 60,000",
         "EUR 20,000",
@@ -61,6 +61,15 @@ def test_the_sources_name_the_rule_that_changed_the_ceiling():
     assert calculate_fine("operator_duty", "sme", 1.0).references == ["art_99.4", "art_99.6"]
     assert calculate_fine("operator_duty", "smc", 1.0).references == ["art_99.4", "art_99.6a"]
     assert calculate_fine("operator_duty", "large", 1.0).references == ["art_99.4"]
+
+
+def test_the_amount_and_the_rule_for_small_companies_have_their_own_sources():
+    small = calculate_fine("operator_duty", "sme", 2_000_000).facts
+    middle = calculate_fine(None, "smc", 2_000_000).facts
+
+    assert [fact.references for fact in small] == [["art_99.4"], ["art_99.6"]]
+    assert "SME" in small[1].value
+    assert middle[-1].references == ["art_99.6a"]
 
 
 def test_a_negative_turnover_is_refused():
@@ -96,6 +105,7 @@ def test_without_an_infringement_every_ceiling_is_labeled():
         ["A", "breach"],
         ["Wrong", "information"],
         ["An", "infringement"],
+        ["Which", "of"],
     ]
 
 

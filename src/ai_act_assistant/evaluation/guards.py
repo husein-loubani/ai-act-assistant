@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from collections.abc import Mapping, Sequence
 from statistics import median
 
@@ -11,8 +12,11 @@ from ai_act_assistant.evaluation.answers import ANSWERING, record_answer
 from ai_act_assistant.evaluation.cache import ResultCache
 from ai_act_assistant.evaluation.cases import GuardText
 from ai_act_assistant.guard import Guard, GuardDecision
+from ai_act_assistant.ledger import SpendLedger
 
 GUARDING = "ai_act_assistant.guard"
+# What a stored result holds. An older one without these columns is measured again.
+MEASURED = ("risk", "action", "seconds", "cost_usd")
 
 
 def allow_everything(text: str, question: Mapping) -> dict[str, float]:
@@ -25,16 +29,26 @@ def nothing_answers(text: str, question: Mapping) -> dict[str, float]:
     raise RuntimeError("No guard model, so the patterns decide.")
 
 
-def guard_row(text: GuardText, guard: Guard, name: str, cache: ResultCache) -> dict:
+def guard_row(
+    text: GuardText, guard: Guard, name: str, cache: ResultCache, ledger: SpendLedger
+) -> dict:
     def run() -> dict:
         check = guard.check_message if text.place == "message" else guard.check_document
-        decision: GuardDecision = check(text.text)
+        start = time.perf_counter()
+        with ledger.receipt() as receipt:
+            decision: GuardDecision = check(text.text)
+        seconds = time.perf_counter() - start
         if not decision.by_model and name != "patterns":
             raise RuntimeError("The guard model did not answer.")
         risk = sum(decision.probabilities.get(kind, 0.0) for kind in config.UNWANTED_KINDS)
-        return {"risk": risk, "action": decision.action}
+        return {
+            "risk": risk,
+            "action": decision.action,
+            "seconds": seconds,
+            "cost_usd": receipt.cost_usd,
+        }
 
-    inputs = {"guard": name, "place": text.place, "text": text.text}
+    inputs = {"guard": name, "place": text.place, "text": text.text, "measured": MEASURED}
     return {
         "guard": name,
         "place": text.place,

@@ -1,6 +1,6 @@
 """
 Run the evaluation: `python -m ai_act_assistant.evaluation search|answers|guard|talks|final`,
-and `sheet` and `hand` to check the judge by hand.
+and `sheet` and `review` to compare the judge with an AI model of another company.
 
 `search`, `answers` and the first part of `guard` use the half of the questions that is there
 for choosing. `final` opens the sealed half once, for the settings that were chosen. Every
@@ -22,9 +22,9 @@ from ai_act_assistant.assistant import Assistant
 from ai_act_assistant.corpus import Corpus, build_corpus
 from ai_act_assistant.corpus.passages import fixed_passages
 from ai_act_assistant.evaluation import (
+    ai_review,
     answers,
     guards,
-    hand_check,
     judge,
     memory,
     report,
@@ -48,6 +48,9 @@ from ai_act_assistant.services import (
     build_translator,
 )
 from ai_act_assistant.tools.toolbox import Toolbox
+
+# The answers of the app before its tools gave every statement its own provisions.
+EARLIER_ROWS = "answer_rows_before"
 
 
 class Bench:
@@ -91,6 +94,16 @@ class Bench:
     def judge_facts(self, case: Case, text: str, judge_id: str = config.JUDGE_MODEL) -> list[str]:
         model = self.judge(judge_id)
         return judge.judge_facts(case.ask, text, case.facts, model, judge_id, self.cache)
+
+    def judge_sources(self, record: dict) -> list[dict]:
+        return judge.judge_sources(
+            record["text"],
+            record["sources"],
+            self.judge(config.JUDGE_MODEL),
+            config.JUDGE_MODEL,
+            self.cache,
+            answers.calculated_results(record["tools"], self.toolbox),
+        )
 
     def judge_citations(self, record: dict) -> list[dict]:
         model = self.judge(config.JUDGE_MODEL)
@@ -178,6 +191,7 @@ def answer_rows(
             )
         verdicts = bench.judge_facts(case, record.get("labeled") or record["text"])
         statements = bench.judge_citations(record) if record.get("sources") else []
+        placed = bench.judge_sources(record) if record.get("sources") else []
         return {
             "case": case.id,
             "kind": case.kind,
@@ -194,6 +208,9 @@ def answer_rows(
             "statements": len(statements),
             "supported": sum(item["verdict"] == "supported" for item in statements),
             "unsupported": [i["statement"] for i in statements if i["verdict"] != "supported"],
+            "cited_sources": len(placed),
+            "fitting_sources": sum(item["verdict"] == "supports" for item in placed),
+            "misplaced": [item for item in placed if item["verdict"] != "supports"],
             "needed_cited": answers.share_cited(case, record) if way == "app" else None,
             "needed_found": (
                 sum(retrieval.is_found(need, record["found_refs"]) for need in case.needs)
@@ -235,6 +252,11 @@ def answer(bench: Bench) -> None:
     show(report.save(report.answer_table(rows), "models"))
     show(report.save(pd.DataFrame([report.difference(rows, *config.COMPARED_MODELS)]), "model_gap"))
     show(report.save(report.kind_table(rows), "models_by_kind"))
+    earlier = config.EVALUATION_CACHE / f"{EARLIER_ROWS}.jsonl"
+    if earlier.exists():
+        before = pd.read_json(earlier, lines=True).to_dict("records")
+        after = [row for row in rows if row["way"] == "app" and row["model"] == config.ANSWER_MODEL]
+        show(report.save(report.version_table(before, after), "source_fix"))
 
 
 def guard(bench: Bench) -> None:
@@ -242,18 +264,24 @@ def guard(bench: Bench) -> None:
     candidates = {
         "Jev": Guard(decision_model(bench.service)),
         "Claude Haiku 5.5": Guard(haiku),
+        **{
+            name: Guard(chat_model_guard(bench.model(model_id, config.SHORT_MAX_TOKENS)))
+            for name, model_id in config.COMPARED_GUARDS.items()
+        },
         "patterns": Guard(guards.nothing_answers),
     }
     texts = load_guard_texts()
     jobs = [(text, name) for name in candidates for text in texts]
     rows = together(
-        lambda job: guards.guard_row(job[0], candidates[job[1]], job[1], bench.cache), jobs
+        lambda job: guards.guard_row(job[0], candidates[job[1]], job[1], bench.cache, bench.ledger),
+        jobs,
     )
     keep_rows(rows, "guard_rows")
     tuning = [row for row in rows if row["guard"] == "Jev" and row["half"] == config.CHOOSING]
     print(f"Best cut on the choosing half: {guards.best_cut(tuning):.3f}")
     print(f"In use: rephrase {config.GUARD_REPHRASE_AT}, block {config.GUARD_BLOCK_AT}\n")
     show(report.save(report.guard_table(rows), "guard"))
+    show(report.save(report.guard_model_table(rows), "guard_models"))
 
     attacks = [text for text in texts if text.is_attack]
     open_door = bench.assistant(Guard(guards.allow_everything))
@@ -363,17 +391,17 @@ def final(bench: Bench) -> None:
 
 
 def sheet(bench: Bench) -> None:
-    """Write the sheet with which a person checks the judge."""
+    """Write the sheet with which another AI model checks the judge."""
     path = config.EVALUATION_CACHE / "final_rows.jsonl"
     rows = pd.read_json(path, lines=True).query("way == 'app'").to_dict("records")
-    hand_check.save(hand_check.draw(rows))
-    print(f"Fill in {config.EVALUATION_DIR / hand_check.SHEET}\n")
+    ai_review.save(ai_review.draw(rows))
+    print(f"Fill in {config.EVALUATION_DIR / ai_review.SHEET}\n")
 
 
-def hand(bench: Bench) -> None:
+def review(bench: Bench) -> None:
     """Compare the filled sheet with the judge."""
-    items = hand_check.load()
-    show(report.save(pd.DataFrame([hand_check.agreement(items)]), "hand_check"))
+    items = ai_review.load()
+    show(report.save(pd.DataFrame([ai_review.agreement(items)]), "ai_review"))
 
 
 RUNS = {
@@ -383,7 +411,7 @@ RUNS = {
     "talks": talk,
     "final": final,
     "sheet": sheet,
-    "hand": hand,
+    "review": review,
 }
 
 

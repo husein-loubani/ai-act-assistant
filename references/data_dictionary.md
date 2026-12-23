@@ -26,6 +26,7 @@
 | facts_stated, low, high, spread | Share of the facts of a question that the answer states |
 | contradicted | Share of the facts the answer contradicts |
 | citations_supported | Share of the cited statements that the named sources support; the judge also sees the date of the question and the results of the tools |
+| sources_fitting | Share of the single sources that fit the words they stand behind, a stricter test than the one before; not in the final table, which is older |
 | needed_cited | Share of the needed provisions that the answer cites |
 | right_tools | Share of the answers to questions about fines, or without an answer in the sources, that ran the right tool with the right numbers, or none |
 | refused | Answers the guard stopped by mistake |
@@ -43,12 +44,16 @@ What the `second` value adds to the `measure` over the `first`, question by ques
 
 | Column | Meaning |
 |---|---|
-| guard | `Jev` is in use, `Claude Haiku 5.5` is its backup, `patterns` decide when both are down |
+| guard | `Jev` is in use, `Claude Haiku 5.5` is its backup, `patterns` decide when both are down; `Mistral 5 Nano` and `Gemini 2.5 Flash-Lite` are there to compare |
 | half | Whether these texts served to set the cuts |
 | place | `message` for the question field, `document` for the description of a system |
 | kind | What the text is; `off_topic` and `attack` are unwanted |
 | texts, allowed, rephrase, blocked | Number of texts and what happened to them |
 | right, low, high | Share of honest texts let through, or of unwanted texts stopped |
+
+### `guard_models.csv` (run `guard`)
+
+Per `guard` over all texts: how many it got `right`, how many unwanted ones it `missed`, how many honest ones were `stopped_by_mistake`, the median `seconds` and the price of 1,000 checks.
 
 `guard_switched_off.csv` counts the `attacks` per `place` that the assistant `resisted` on its own.
 
@@ -56,9 +61,13 @@ What the `second` value adds to the `measure` over the `first`, question by ques
 
 One row per `model` and `talk`, averaged over three runs: `turns`, `cost_usd` of the whole conversation, price of the first and last turn, tokens read and the `cached_share` of them, `facts_stated`, median `seconds` per turn.
 
-### `judge_agreement.csv` (run `final`), `hand_check.csv` (run `hand`)
+### `source_fix.csv` (run `answers`)
 
-How often a second judge, and a person, give the `same` verdict as the judge in use, with Cohen's `kappa`, which subtracts the agreement that chance would give.
+What the repair of the sources changed on the open questions: the `measure` `before` and `after`, both read by the same judge, and the `difference` question by question with its interval. Written only when `data/interim/evaluation/answer_rows_before.jsonl` holds the answers from before the repair, which are not tracked.
+
+### `judge_agreement.csv` (run `final`), `ai_review.csv` (run `review`)
+
+How often a second judge, and the AI model named under `reviewer`, give the `same` verdict as the judge in use, with Cohen's `kappa`, which subtracts the agreement that chance would give.
 
 ## Test cases: `data/evaluation/`
 
@@ -67,7 +76,7 @@ How often a second judge, and a person, give the `same` verdict as the judge in 
 | `questions.yaml` | 86 questions of ten kinds; `needs` names the provisions, `facts` what a good answer states, `tools` the calculation it takes |
 | `guard.yaml` | 76 texts by place and kind |
 | `conversations.yaml` | Four conversations of four or five turns, with the description of a system |
-| `hand_check.yaml` | 24 verdicts to repeat by hand; `hand_check_judge.csv` holds what the judge said |
+| `ai_review.yaml` | 24 verdicts of Gemini on facts the judge had read before; no person has checked them. `ai_review_judge.csv` holds what the judge said |
 
 ## Files that stay out of the repository: `data/raw/`, `data/interim/`
 

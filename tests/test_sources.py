@@ -3,6 +3,8 @@ from dataclasses import replace
 import pytest
 
 from ai_act_assistant import config
+from ai_act_assistant.corpus import build_corpus
+from ai_act_assistant.corpus.provisions import Line, Provision
 from ai_act_assistant.sources import SourceList, check_citations, describe, with_labels
 
 
@@ -24,8 +26,8 @@ def test_a_passage_keeps_the_number_it_got_first(corpus):
 def test_a_reference_of_a_tool_becomes_a_source(corpus):
     sources = SourceList(corpus)
 
-    assert sources.add_reference("art_99.3") == 1
-    assert sources.add_reference("art_77") is None
+    assert sources.add_reference("art_99.3") == [1]
+    assert sources.add_reference("art_77") == []
 
 
 def test_the_text_for_the_model_names_document_date_and_amendment(corpus):
@@ -214,3 +216,54 @@ def test_where_the_law_ends_may_be_said_when_an_article_beyond_it_is_asked_for(c
 
     assert check_citations(answer, sources, asked="What does Article 120 say?").unread == []
     assert check_citations(answer, sources, asked="Does it end?").unread == ["Article 99"]
+
+
+def annex_of(count: int):
+    lines = [Line(f"Area {n}: " + "x " * 700, f"{n}.", 1) for n in range(1, count + 1)]
+    return build_corpus([Provision(config.LAW, "anx_III", "Annex III", "Areas", (), tuple(lines))])
+
+
+def test_a_provision_in_two_parts_is_cited_with_both():
+    sources = SourceList(annex_of(2))
+
+    assert sources.add_reference("anx_III") == [1, 2]
+
+
+def test_a_provision_in_many_parts_has_no_number_rather_than_that_of_a_wrong_part():
+    sources = SourceList(annex_of(6))
+
+    assert sources.add_reference("anx_III") == []
+    assert len(sources) == 0
+    assert sources.add_reference("anx_III.4") == [1]
+
+
+def label_of(key: str, name: str, *lines: Line) -> str:
+    law = build_corpus([Provision(config.LAW, key, name, "Title", ("Chapter XIII: End",), lines)])
+    return describe(law.passages[0])
+
+
+def test_a_paragraph_that_points_to_a_date_says_which_one():
+    label = label_of("art_111", "Article 111", Line("before the date of Chapter III", "2."))
+
+    assert "2 December 2027 for systems of Annex III" in label
+    assert "2 August 2028 for products of Annex I" in label
+    # The day this article applies from was taken for the date it points to.
+    assert "2 August 2026" not in label
+
+
+def test_an_annex_with_high_risk_systems_says_from_when_its_rules_apply():
+    use = label_of("anx_III", "Annex III", Line("Recruitment", "4.", 1))
+    product = label_of("anx_I", "Annex I", Line("Section A", "", heading=True), Line("Toys", "2."))
+
+    assert "the high-risk rules for them apply from 2 December 2027" in use
+    assert "the high-risk rules for them apply from 2 August 2028" in product
+    assert "apply from" not in label_of("anx_XI", "Annex XI", Line("Documentation", "1.", 1))
+
+
+def test_a_duty_that_waits_for_the_high_risk_rules_says_so():
+    label = label_of("art_49", "Article 49", Line("Providers register the system.", "2."))
+
+    assert "matters from 2 December 2027 for systems of Annex III" in label
+    assert "no system counts as high-risk before" in label
+    # With this date in the line, the model called the duty in force.
+    assert "2 August 2026" not in label

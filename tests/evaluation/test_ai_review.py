@@ -1,6 +1,6 @@
 import pytest
 
-from ai_act_assistant.evaluation.hand_check import agreement, draw, load, save
+from ai_act_assistant.evaluation.ai_review import agreement, draw, load, save
 
 
 def row(case, *verdicts):
@@ -36,18 +36,19 @@ def test_a_sample_is_repeatable_and_has_no_question_twice_among_the_stated():
     assert len(stated) == len(set(stated)) == 10
 
 
-def test_the_person_does_not_see_what_the_judge_said(tmp_path):
+def test_the_reviewer_does_not_see_what_the_judge_said(tmp_path):
     save(draw(ROWS, 4), tmp_path)
 
-    sheet = (tmp_path / "hand_check.yaml").read_text()
+    sheet = (tmp_path / "ai_review.yaml").read_text()
 
     assert "judge" not in sheet
+    assert "No person has checked them" in sheet
     assert "contradicted" not in sheet.split("---")[-1]
 
 
 def test_the_agreement_counts_only_checked_facts(tmp_path):
     save(draw(ROWS, 4), tmp_path)
-    path = tmp_path / "hand_check.yaml"
+    path = tmp_path / "ai_review.yaml"
     assert load(tmp_path) == []
 
     path.write_text(path.read_text().replace("verdict: ''", "verdict: stated"))
@@ -55,11 +56,12 @@ def test_the_agreement_counts_only_checked_facts(tmp_path):
 
     assert result["verdicts"] == 4
     assert result["same"] == 0.5
+    assert "Gemini" in result["reviewer"]
 
 
 def test_a_typing_error_is_named(tmp_path):
     save(draw(ROWS, 4), tmp_path)
-    path = tmp_path / "hand_check.yaml"
+    path = tmp_path / "ai_review.yaml"
     path.write_text(path.read_text().replace("verdict: ''", "verdict: statd", 1))
 
     with pytest.raises(ValueError, match="statd"):

@@ -51,7 +51,7 @@ PROVIDER_HIGH_RISK = (
     Duty("Keep the documentation for 10 years and the logs", ("art_18.1", "art_19.1")),
     Duty(
         "Pass the conformity assessment, sign the declaration and affix the CE marking",
-        ("art_43", "art_47.1", "art_48.1"),
+        ("art_16.f", "art_47.1", "art_48.1"),
     ),
     Duty("Correct, withdraw or recall a system that breaks the rules", ("art_20.1",)),
     Duty("Monitor the system on the market and report serious incidents", ("art_72.1", "art_73.1")),

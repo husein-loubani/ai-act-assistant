@@ -52,6 +52,28 @@ _BY_DIVISION = (
     (re.compile(r"Chapter (V|VII|XII):"), (MODELS_AND_PENALTIES,)),
 )
 
+# What the model has to know about the date of a provision when the usual line would mislead it.
+# Article 111(2) speaks of "the date of application of Chapter III" without naming it, and the
+# model took the date from which Article 111 itself applies.
+_START = " and ".join(f"{format_date(item.day)} for {item.scope}" for item in HIGH_RISK)
+# These articles are about high-risk systems but stand in chapters that begin earlier.
+_WAITS = re.compile(r"art_(43|47|48|49|71|72|73|86)(\.|$)")
+WAITS = f"matters from {_START}, because no system counts as high-risk before"
+_EXPLAINED = (
+    (
+        re.compile(r"art_111\.2(\.|$)"),
+        f"the date of application of Chapter III is {_START}",
+    ),
+    (
+        re.compile(r"anx_III(\.|$)"),
+        f"the high-risk rules for them apply from {format_date(HIGH_RISK[0].day)}",
+    ),
+    (
+        re.compile(r"anx_I(\.|$)"),
+        f"the high-risk rules for them apply from {format_date(HIGH_RISK[1].day)}",
+    ),
+)
+
 
 @dataclass(frozen=True)
 class Stage:
@@ -85,6 +107,20 @@ def application(ref: str, division: tuple[str, ...]) -> tuple[Milestone, ...]:
         if pattern.match(path):
             return milestones
     return (GENERAL,)
+
+
+def waits_for_high_risk(ref: str) -> bool:
+    return bool(_WAITS.match(ref))
+
+
+def explain_dates(ref: str, dates: str) -> str:
+    """The words on dates that go with a provision wherever it is a source; empty without any."""
+    for pattern, text in _EXPLAINED:
+        if pattern.match(ref):
+            return text
+    if waits_for_high_risk(ref):
+        return WAITS
+    return f"applies from {dates}" if dates else ""
 
 
 def check_timeline(article_113: str) -> list[str]:

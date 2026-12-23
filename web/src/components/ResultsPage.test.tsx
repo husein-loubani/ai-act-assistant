@@ -51,3 +51,12 @@ test("the guard table counts only the texts it was not tuned on", async () => {
 
   expect((await screen.findByRole("row", { name: /Attacks/ })).textContent).toBe("Attacks017");
 });
+
+test("the page says who read the verdicts of the judge again, and that no person did", async () => {
+  const row = { ...answers, model: "Haiku", citations_supported: 0.97, cost_usd: 0.002, seconds: 9 };
+  await show({ final_answers: [{ ...row, way: "app" }], ai_review: [{ verdicts: 24, same: 0.875 }] });
+
+  const text = (await screen.findByText(/AI model of another company/)).textContent;
+  expect(text).toContain("read 24 of these verdicts again and agreed on 21");
+  expect(text).toContain("No person has checked");
+});

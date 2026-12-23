@@ -8,6 +8,7 @@ The judge sees the facts a person can check against the law, never a request for
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from collections.abc import Sequence
 from typing import Literal
@@ -20,6 +21,7 @@ from ai_act_assistant.evaluation.cache import ResultCache
 from ai_act_assistant.texts import load_prompt, wrap_untrusted
 
 # An answer says "already applies" or "in 344 days", which nobody can judge without the date.
+RUN_OF_NUMBERS = re.compile(r"(?:\[\d+\])+")
 ASKED_ON = f"The question was asked on {config.EVALUATION_DAY:%d %B %Y}."
 
 
@@ -42,6 +44,15 @@ class CitedStatement(BaseModel):
 
 class CitationVerdicts(BaseModel):
     statements: list[CitedStatement]
+
+
+class SourceVerdict(BaseModel):
+    number: int
+    verdict: Literal["supports", "unrelated"]
+
+
+class SourceVerdicts(BaseModel):
+    checks: list[SourceVerdict]
 
 
 def _ask(judge: BaseChatModel, schema: type[BaseModel], prompt: str, text: str) -> BaseModel:
@@ -91,6 +102,77 @@ def judge_facts(
     return cache.get_or_run("facts", __name__, inputs, run)
 
 
+def cited_passages(answer: str) -> list[tuple[str, int]]:
+    """Every source number with the text it stands behind.
+
+    That is the text since the numbers before it on the same line, because a number at the end
+    of two sentences often covers both.
+    """
+    pairs: list[tuple[str, int]] = []
+    for line in answer.splitlines():
+        start, passage = 0, ""
+        for run in RUN_OF_NUMBERS.finditer(line):
+            passage = line[start : run.start()].strip(" .,;-*") or passage
+            pairs += [(passage, int(number)) for number in re.findall(r"\d+", run[0])]
+            start = run.end()
+    return pairs
+
+
+def _shown(sources: Sequence[dict]) -> str:
+    return "\n\n".join(f"[{s['number']}] {s['label']} ({s['about']})\n{s['text']}" for s in sources)
+
+
+def _results(calculated: Sequence[str]) -> str:
+    return "Results of calculations:\n" + ("\n\n".join(calculated) or "None.")
+
+
+def _identity(sources: Sequence[dict]) -> list[list]:
+    return [[source["number"], source["about"], source["text"]] for source in sources]
+
+
+def judge_sources(
+    answer: str,
+    sources: Sequence[dict],
+    judge: BaseChatModel,
+    judge_id: str,
+    cache: ResultCache,
+    calculated: Sequence[str] = (),
+) -> list[dict]:
+    """A verdict for every single source, so a wrong one next to a right one is noticed."""
+    labels = {source["number"]: source["label"] for source in sources}
+    pairs = [(passage, number) for passage, number in cited_passages(answer) if number in labels]
+    if not pairs:
+        return []
+
+    def run() -> list[dict]:
+        checks = "\n".join(
+            f"{index}. Source [{number}] behind: {passage}"
+            for index, (passage, number) in enumerate(pairs, start=1)
+        )
+        text = "\n\n".join(
+            [
+                ASKED_ON,
+                wrap_untrusted("answer", answer),
+                wrap_untrusted("sources", _shown(sources)),
+                _results(calculated),
+                f"Checks:\n{checks}",
+            ]
+        )
+        report = _ask(judge, SourceVerdicts, load_prompt("evaluate_sources"), text)
+        verdicts = {item.number: item.verdict for item in report.checks}
+        if set(verdicts) != set(range(1, len(pairs) + 1)):
+            raise RuntimeError("The judge skipped a source.")
+        return [
+            {"passage": passage, "label": labels[number], "verdict": verdicts[index]}
+            for index, (passage, number) in enumerate(pairs, start=1)
+        ]
+
+    inputs = {"answer": answer, "sources": _identity(sources), "judge": judge_id}
+    inputs["calculated"] = list(calculated)
+    inputs["effort"] = config.JUDGE_EFFORT
+    return cache.get_or_run("sources", __name__, inputs, run)
+
+
 def judge_citations(
     answer: str,
     sources: Sequence[dict],
@@ -107,23 +189,18 @@ def judge_citations(
         return []
 
     def run() -> list[dict]:
-        shown = "\n\n".join(
-            f"[{s['number']}] {s['label']} ({s['about']})\n{s['text']}" for s in sources
-        )
-        results = "\n\n".join(calculated) or "None."
         text = "\n\n".join(
             [
                 ASKED_ON,
                 wrap_untrusted("answer", answer),
-                wrap_untrusted("sources", shown),
-                f"Results of calculations:\n{results}",
+                wrap_untrusted("sources", _shown(sources)),
+                _results(calculated),
             ]
         )
         report = _ask(judge, CitationVerdicts, load_prompt("evaluate_citations"), text)
         return [item.model_dump() for item in report.statements]
 
-    texts = [[source["number"], source["about"], source["text"]] for source in sources]
-    inputs = {"answer": answer, "sources": texts, "judge": judge_id}
+    inputs = {"answer": answer, "sources": _identity(sources), "judge": judge_id}
     inputs["calculated"] = list(calculated)
     inputs["effort"] = config.JUDGE_EFFORT
     return cache.get_or_run("citations", __name__, inputs, run)

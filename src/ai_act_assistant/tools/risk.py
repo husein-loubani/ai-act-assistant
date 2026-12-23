@@ -5,6 +5,9 @@ The model's part is to read the user's description and fill in the facts. Which 
 from the facts is decided here, in the order the law sets: prohibited, high-risk through
 Annex III, high-risk as a product, transparency. A fact the user did not give becomes a
 question instead of a guess.
+
+Every statement of a result is a fact of its own with its own provisions. When one fact held
+several statements, the model put all of its sources behind each of them.
 """
 
 from __future__ import annotations
@@ -139,11 +142,20 @@ def annex_key(use: str) -> str:
     return "anx_III." + (f"{use[:-1]}.{use[-1]}" if use[-1].isalpha() else use)
 
 
-def _annex_iii(facts: SystemFacts, questions: list[str]) -> Fact | None:
+def _paperwork(who: str) -> Fact:
+    return Fact(
+        label="Still required",
+        value=f"{who} documents the assessment and registers the system before it goes on the "
+        "market.",
+        references=["art_6.4", "art_49.2"],
+    )
+
+
+def _annex_iii(facts: SystemFacts, questions: list[str]) -> list[Fact]:
     if facts.annex_iii_use in ("none", "unknown"):
         if facts.annex_iii_use == "unknown":
             questions.append(QUESTIONS["use"])
-        return None
+        return []
     listed = annex_key(facts.annex_iii_use)
     use = ANNEX_III[facts.annex_iii_use]
     high = Fact(
@@ -155,34 +167,39 @@ def _annex_iii(facts: SystemFacts, questions: list[str]) -> Fact | None:
         if facts.exemption == "unknown" and facts.profiling is None:
             questions += [QUESTIONS["exemption"], QUESTIONS["profiling"]]
         if facts.profiling and facts.exemption not in ("none", "unknown"):
-            high.value += " The exemption does not count, because the system profiles people."
-            high.references.append("art_6.3")
-        return high
+            refused = "The exemption does not count, because the system profiles people."
+            return [high, Fact(label="No exemption", value=refused, references=["art_6.3"])]
+        return [high]
     reference, reason = EXEMPTIONS[facts.exemption]
     if facts.profiling is None:
         questions.append(QUESTIONS["profiling"])
         high.label = "High-risk unless exempted"
-        high.value += (
-            f" It may be exempt because it {reason}, but never if it profiles people. A provider "
-            "who relies on that has to document the assessment and register the system."
+        exemption = Fact(
+            label="Possible exemption",
+            value=f"It may be exempt because it {reason}, but never if it profiles people.",
+            references=[reference],
         )
-        high.references += ["art_6.3", reference, "art_6.4", "art_49.2"]
-        return high
-    return Fact(
+        return [
+            high,
+            exemption,
+            _paperwork("Whoever relies on the exemption"),
+        ]
+    exempt = Fact(
         label="Not high-risk by exemption",
         value=f"Annex III lists this use ({use}), but the system only {reason} and does not "
-        "profile people. The provider documents this assessment and registers the system.",
-        references=[listed, "art_6.3", reference, "art_6.4", "art_49.2"],
+        "profile people.",
+        references=[listed, reference],
     )
+    return [exempt, _paperwork("The provider")]
 
 
-def _product(facts: SystemFacts, questions: list[str]) -> Fact | None:
+def _product(facts: SystemFacts, questions: list[str]) -> list[Fact]:
     conditions = (facts.safety_component, facts.third_party_check)
     if facts.annex_i_section == "unknown":
         questions.append(QUESTIONS["product"])
-        return None
+        return []
     if facts.annex_i_section == "none" or False in conditions:
-        return None
+        return []
     value = "It is a product, or a safety component of one, that a third party has to check."
     label = "High-risk"
     if None in conditions:
@@ -192,17 +209,19 @@ def _product(facts: SystemFacts, questions: list[str]) -> Fact | None:
             "Two conditions: it is the product or a safety component of it, and a third party "
             "has to check that product."
         )
-    references = ["art_6.1", f"anx_I.{facts.annex_i_section}"]
+    found = [
+        Fact(label=label, value=value, references=["art_6.1", f"anx_I.{facts.annex_i_section}"])
+    ]
     if facts.annex_i_section == "B":
-        value += (
-            " For products of Section B, Article 2(2) leaves most requirements to the law of the "
+        own_law = (
+            "For products of Section B, Article 2(2) leaves most requirements to the law of the "
             "product."
         )
-        references.append("art_2.2")
-    return Fact(label=label, value=value, references=references)
+        found.append(Fact(label="Which law", value=own_law, references=["art_2.2"]))
+    return found
 
 
-def _transparency(facts: SystemFacts) -> Fact | None:
+def _transparency(facts: SystemFacts) -> list[Fact]:
     duties = [
         (facts.talks_to_people, "art_50.1", "people are told that they deal with an AI system"),
         (facts.generates_content, "art_50.2", "its content is marked as made by AI"),
@@ -213,34 +232,43 @@ def _transparency(facts: SystemFacts) -> Fact | None:
         ),
         (facts.makes_deep_fakes, "art_50.4", "deep fakes are disclosed"),
     ]
-    found = [(reference, text) for applies, reference, text in duties if applies]
-    if not found:
-        return None
-    texts = "; ".join(text for _, text in found)
-    return Fact(
-        label="Transparency duties",
-        value=f"{texts[0].upper()}{texts[1:]}.",
-        references=[reference for reference, _ in found],
-    )
+    return [
+        Fact(
+            label="Transparency duty",
+            value=f"{text[0].upper()}{text[1:]}.",
+            references=[reference],
+        )
+        for applies, reference, text in duties
+        if applies
+    ]
 
 
-def _model(facts: SystemFacts, questions: list[str]) -> Fact | None:
+def _model(facts: SystemFacts, questions: list[str]) -> list[Fact]:
     if not facts.general_purpose_model:
-        return None
+        return []
     if facts.training_flop is None:
         questions.append(QUESTIONS["compute"])
     if facts.training_flop and facts.training_flop > SYSTEMIC_RISK_FLOP:
-        return Fact(
-            label="General-purpose AI model with systemic risk",
-            value="More than 10^25 operations of training compute: presumed to have high-impact "
-            "capabilities, and to be notified to the Commission.",
-            references=["art_51.1", "art_51.2", "art_52.1", "art_53.1", "art_55.1"],
-        )
-    return Fact(
-        label="General-purpose AI model",
-        value="Its provider has the duties of Article 53.",
-        references=["art_53.1"],
-    )
+        return [
+            Fact(
+                label="General-purpose AI model with systemic risk",
+                value="More than 10^25 operations of training compute: presumed to have "
+                "high-impact capabilities.",
+                references=["art_51.1", "art_51.2"],
+            ),
+            Fact(
+                label="Notice",
+                value="Its provider notifies the Commission.",
+                references=["art_52.1"],
+            ),
+            Fact(
+                label="Duties",
+                value="Its provider has the duties of Articles 53 and 55.",
+                references=["art_53.1", "art_55.1"],
+            ),
+        ]
+    duties = "Its provider has the duties of Article 53."
+    return [Fact(label="General-purpose AI model", value=duties, references=["art_53.1"])]
 
 
 def classify_system(facts: SystemFacts) -> ToolResult:
@@ -259,19 +287,27 @@ def classify_system(facts: SystemFacts) -> ToolResult:
             facts=[prohibited],
         )
     questions = [QUESTIONS["prohibited"]] if facts.prohibited_practice == "unknown" else []
-    risk = [_annex_iii(facts, questions), _product(facts, questions)]
-    others = [_transparency(facts), _model(facts, questions)]
-    found = [fact for fact in (*risk, *others) if fact]
-    if not found:
+    found = [
+        *_annex_iii(facts, questions),
+        *_product(facts, questions),
+        *_transparency(facts),
+        *_model(facts, questions),
+    ]
+    if not found and questions:
+        found = [Fact(label="Not decided yet", value="The answers below decide the class.")]
+    elif not found:
         found = [
-            Fact(label="Not decided yet", value="The answers below decide the class.")
-            if questions
-            else Fact(
+            Fact(
                 label="Minimal risk",
                 value="None of the practices of Article 5, the uses of Annex III and the products "
-                "of Annex I applies. That leaves AI literacy as the only duty.",
-                references=["art_4.1", "art_6.2"],
-            )
+                "of Annex I applies.",
+                references=["art_6.1", "art_6.2"],
+            ),
+            Fact(
+                label="Duty that remains",
+                value="AI literacy of the staff, and nothing else.",
+                references=["art_4.1"],
+            ),
         ]
     summary = "Decided from the facts you gave, in the order of the law. This is not legal advice."
     return ToolResult(

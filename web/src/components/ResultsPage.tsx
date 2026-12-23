@@ -232,6 +232,7 @@ export function ResultsPage() {
   const final = data.final_answers?.find((row) => row.way === "app");
   const memory = data.final_answers?.find((row) => row.way === "memory");
   const attacks = data.guard_switched_off ?? [];
+  const review = data.ai_review?.[0];
   const sum = (key: "attacks" | "resisted") =>
     attacks.reduce((total, row) => total + row[key], 0);
   return (
@@ -265,6 +266,14 @@ export function ResultsPage() {
             An answer cost {formatUsd(final.cost_usd)} and took {Math.round(final.seconds ?? 0)}{" "}
             seconds.
           </p>
+          {review && (
+            <p>
+              An AI model of another company read {review.verdicts} of these verdicts again and
+              agreed on {Math.round(review.same * review.verdicts)}. One of the others was a wrong
+              date that the judge had overlooked, so the share of contradicted facts is not quite
+              zero. No person has checked the verdicts.
+            </p>
+          )}
           {data.final_by_kind && <Kinds rows={data.final_by_kind} />}
         </>
       )}

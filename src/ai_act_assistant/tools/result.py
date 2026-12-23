@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 
 from pydantic import BaseModel, Field
 
@@ -27,12 +27,12 @@ class ToolResult(BaseModel):
         """Every provision behind the result, in order and once."""
         return list(dict.fromkeys(ref for fact in self.facts for ref in fact.references))
 
-    def to_text(self, numbers: Mapping[str, int | None] | None = None) -> str:
+    def to_text(self, numbers: Mapping[str, Sequence[int]] | None = None) -> str:
         """The result as the model reads it, with the source number of every provision."""
 
         def name(reference: str) -> str:
-            number = (numbers or {}).get(reference)
-            return provision_name(reference) + (f" [{number}]" if number else "")
+            found = "".join(f"[{number}]" for number in (numbers or {}).get(reference, ()))
+            return f"{provision_name(reference)} {found}".strip()
 
         lines = [f"{self.title}: {self.summary}"]
         for fact in self.facts:

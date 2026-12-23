@@ -1,0 +1,4 @@
+measure,before,after,questions,difference,low,high
+sources_fitting,0.949,0.985,43,0.036,0.018,0.055
+facts_stated,0.992,0.977,43,-0.016,-0.036,0.0
+contradicted,0.008,0.008,43,0.0,0.0,0.0

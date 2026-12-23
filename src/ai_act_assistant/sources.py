@@ -17,6 +17,7 @@ from ai_act_assistant import config
 from ai_act_assistant.corpus import Corpus
 from ai_act_assistant.corpus.names import provision_name
 from ai_act_assistant.corpus.passages import Passage, covers
+from ai_act_assistant.corpus.timeline import explain_dates
 from ai_act_assistant.search.references import ARTICLE, OTHER_LAW, find_references
 
 NUMBERS = r"\d+(?:\s*[-–]\s*\d+)?"
@@ -45,8 +46,9 @@ def describe(passage: Passage) -> str:
     parts = [document["title"]]
     if document["rank"] != config.RANK_LAW:
         parts.append(document["rank"])
-    if passage.applies:
-        parts.append(f"applies from {passage.applies}")
+    dates = explain_dates(passage.refs[0].partition("/")[2], passage.applies)
+    if dates and document["rank"] == config.RANK_LAW:
+        parts.append(dates)
     if passage.amended:
         parts.append("changed or added in July 2026")
     return ", ".join(parts)
@@ -69,10 +71,16 @@ class SourceList:
             self._items[passage.id] = Source(number, passage, tuple(found_by))
         return self._items[passage.id].number
 
-    def add_reference(self, reference: str, found_by: Sequence[str] = ()) -> int | None:
-        """The number of the passage that holds a provision of the law."""
+    def add_reference(self, reference: str, found_by: Sequence[str] = ()) -> list[int]:
+        """The numbers of the passages that hold a provision of the law.
+
+        A provision in many parts gets none: "Annex III" is no reason to cite its first point,
+        which is about biometrics, behind a sentence on recruitment.
+        """
         passages = self.corpus.holding(reference)
-        return self.add(passages[0], found_by) if passages else None
+        if len(passages) > config.MAX_CITED_PARTS:
+            return []
+        return [self.add(passage, found_by) for passage in passages]
 
     def get(self, number: int) -> Source | None:
         return next((item for item in self if item.number == number), None)

@@ -57,6 +57,10 @@ FINE_RULES: dict[str, FineRule] = {
         {},
     ),
 }
+LOWER_VALUE = {
+    SMALL: "The lower one is the limit of a fine under Article 99 for an SME or start-up.",
+    MIDDLE: "The lower one is the limit of a fine under Article 99(4) or (5) for a small mid-cap.",
+}
 SIZE_NAMES = {"sme": "an SME or start-up", "smc": "a small mid-cap", "large": "a larger company"}
 TURNOVER_QUESTION = "What was the worldwide annual turnover in the last financial year?"
 SIZE_QUESTION = "Is the company an SME, a small mid-cap or larger?"
@@ -75,7 +79,7 @@ class _Ceiling:
 
 def _ceiling(rule: FineRule, size: CompanySize, turnover: float | None) -> _Ceiling:
     special = rule.lower_for.get(size)
-    references = [rule.reference, *([special] if special else [])]
+    references = [rule.reference]
     which = "lower" if special else "higher"
     if size == "not_a_company":
         why = "The share of the turnover applies to companies only."
@@ -111,6 +115,16 @@ def calculate_fine(
         labels = [rule.name[0].upper() + rule.name[1:] for rule in rules]
     if infringement and rules[0].lower_for.get(company_size) == SMALL:
         summary += " For an SME the lower value is the limit of every fine under Article 99."
+    facts = [
+        Fact(label=label, value=ceiling.value, references=ceiling.references)
+        for label, ceiling in zip(labels, ceilings, strict=True)
+    ]
+    # The amount and the rule for small companies stand in different paragraphs.
+    lower = {rule.lower_for[company_size] for rule in rules if company_size in rule.lower_for}
+    facts += [
+        Fact(label="Which of the two values", value=LOWER_VALUE[reference], references=[reference])
+        for reference in sorted(lower)
+    ]
     questions = []
     if annual_turnover_eur is None and company_size != "not_a_company":
         questions.append(TURNOVER_QUESTION)
@@ -120,9 +134,6 @@ def calculate_fine(
     return ToolResult(
         title="Highest possible fine",
         summary=f"{summary} An authority sets the actual fine case by case.",
-        facts=[
-            Fact(label=label, value=ceiling.value, references=ceiling.references)
-            for label, ceiling in zip(labels, ceilings, strict=True)
-        ],
+        facts=facts,
         questions=questions,
     )

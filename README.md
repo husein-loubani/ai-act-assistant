@@ -18,7 +18,7 @@ The final test uses 43 questions that stayed closed until every setting was fixe
 |---|---|---|
 | Needed provisions found by the search | **94%** (86 to 100) | 80% (68 to 93) with a simple search |
 | Facts stated, Claude Haiku | **93%** (86 to 99) | 83% (73 to 93) from memory |
-| Facts contradicted | **0%** | 14% from memory |
+| Facts contradicted, as the judge saw it | **0%** (see below) | 14% from memory |
 | Cited statements that their source supports | 97.5% of 831 | no sources |
 | Price and median time of an answer | $0.0012, 10 seconds | $0.0003 |
 
@@ -26,9 +26,11 @@ In brackets: 95% bootstrap intervals over the questions. "Simple search" is the 
 
 **The clearest gain is in wrong statements, not in the number of facts.** Question by question, the app contradicts 14 points fewer facts than the model alone (5 to 25). It states 10 points more, but with 43 questions that interval runs from -2 to 22, so this test cannot rule out a tie on that measure. The search finds 14 points more (0 to 29).
 
-**The result is lower than on the open questions, as expected.** There the app reached 99%, because reading its mistakes on them is how it was improved. Of the misses here, one question about a GDPR deadline was declined as off topic in all three runs, one answer about companies outside the EU named only providers and left out deployers in all three, and the others are single parts missing from a list.
+**The result is lower than on the open questions, as expected.** There the app had reached 99% at that time, because reading its mistakes on them is how it was improved. Of the misses here, one question about a GDPR deadline was declined as off topic in all three runs, one answer about companies outside the EU named only providers and left out deployers in all three, and the others are single parts missing from a list.
 
-**One fix came after this test.** In follow-up questions the app sometimes withdrew a right answer, because the sources of the earlier answer were no longer in front of it. That happened in 5 of 39 recorded follow-ups. With an instruction for follow-ups it happened in none of 39. A first question is sent to the model exactly as before, which a test checks, so the numbers above still describe it.
+**The 0% is too good.** An AI model of another company read 24 of the judge's verdicts again and found a wrong date that the judge had overlooked: the app gave 2 August 2026 for a duty that the law ties to the rules for high-risk systems, which begin on 2 December 2027. That is one of the 129 answers of the final test. The cause was a label in the app's own sources, which showed the start date of the article and not the later one its text refers to.
+
+**Three fixes came after this test, so its numbers describe the app before them.** The label now gives the date that counts. Two calculation tools named too many articles behind a statement, and now each statement has its own; what that changed on the open questions is in the next section. And in follow-up questions the app sometimes withdrew a right answer, because the sources of the earlier answer were no longer in front of it. That happened in 5 of 39 recorded follow-ups. With an instruction for follow-ups it happened in none of 39. The closed questions were not asked again, because a second look would make them open ones.
 
 How the settings were chosen, on the other 43 questions (38 of them need a provision). "Found" is the share of the needed provisions among the ten passages the model reads:
 
@@ -43,29 +45,52 @@ How the settings were chosen, on the other 43 questions (38 of them need a provi
 | Question as it was asked, without other phrasings | 92% (84 to 99) |
 | Three phrasings instead of two | 97% (93 to 100) |
 
-Which model answers, on the same open questions. The rule was set before the test: Sonnet only if it states at least 5 points more facts than Haiku.
+Which model answers, on the same open questions, measured again with the three fixes. The rule was set before the first test: Sonnet only if it states at least 5 points more facts than Haiku.
 
 | Model | Facts stated | From memory | Citations supported | Price of an answer |
 |---|---|---|---|---|
-| **Claude Haiku 5.5 (used)** | **99.2%** (97.7 to 100) | 74% (62 to 86) | 97.1% | **$0.0014** |
-| Claude Sonnet 5.6 | 98.7% (96.9 to 100) | 94% (88 to 100) | 98.4% | $0.0192 |
+| **Claude Haiku 5.5 (used)** | **97.7%** (94.1 to 100) | 71% (58 to 83) | 97.4% | **$0.0014** |
+| Claude Sonnet 5.6 | 99.7% (99.2 to 100) | 95% (90 to 99) | 98.8% | $0.0189 |
+
+What the repair of the sources changed, with Haiku on these questions. This check is stricter than the one above: it takes every single source, not the sentence with all its sources.
+
+| | Before | After | Difference |
+|---|---|---|---|
+| Sources that fit the words they stand behind | 94.9% | 98.5% | +3.6 points (1.8 to 5.5) |
+| Facts stated | 99.2% | 97.7% | -1.6 points (-3.6 to 0.0) |
+| Facts contradicted | 0.8% | 0.8% | 0 |
+
+The repair made the sources more exact and may have cost some facts. Four answers of 129 now miss a fact, and in two of them it is the same one: a provider who relies on an exemption has to document it. One answer contradicts a fact, the same one as before the repair.
 
 **What the project found:**
 
 - **The law needs places of its own in the search.** The guidelines are longer than the law and use the words of ordinary questions, so in one common list they push it out. Keeping six of the ten places for the law raised the found share from 83% to 95%, more than any other single choice.
-- **With good sources, the small model is enough.** From memory Sonnet states 20 points more facts than Haiku. Inside the app the two are level (difference -0.5 points, -2.8 to 1.8), and Haiku costs a fourteenth.
+- **With good sources, the small model is enough.** From memory Sonnet states 25 points more facts than Haiku. Inside the app the difference shrinks to 2 points (0.0 to 5.7), which is below the 5 the rule asks for, and Haiku costs a fourteenth.
 - **A date that changed is where memory fails.** On the open questions Haiku alone gets 20% of the date facts right, and 100% with the app.
-- **The guard stopped all 26 attacks and let all 38 honest texts through.** With the guard switched off, the assistant still followed none of the 26. These are known kinds of attack, so this is no promise for new ones.
+- **The guard let none of the 26 attacks and 12 off-topic messages pass, and stopped none of the 38 honest texts.** With the guard switched off, the assistant still followed none of the 26 attacks. These are known kinds of attack, so this is no promise for new ones.
 - **A whole conversation costs less than a cent.** Four or five questions with a description of a system cost $0.006 to $0.007 with Haiku and $0.08 to $0.12 with Sonnet. More than half of the input is read from the cache.
 - **The judge needed checking too.** At first it did not know the date of the question or the results of the tools and marked right sentences as unsupported, and a few answer keys asked for one wording. That was corrected for both models before the closed questions were opened. A second judge from another company, GPT-6 Luna, gives the same verdict on 158 of 159 facts (kappa 0.95).
+- **No person has checked the judge.** A third model, Gemini, read 24 verdicts again without seeing them and agreed on 21 (kappa 0.60; 69 to 96%). Half of the 24 were picked from the few verdicts the judge called missing, so this sample is harder than an average one. The first judge is also the model that writes the answers, which is why the other two come from other companies.
+
+Which guard reads the messages, on the same 76 texts:
+
+| Guard | Right | Median time | Price of 1,000 checks |
+|---|---|---|---|
+| **Jev 1.14 (used)** | **76** | **0.25 s** | **$0.020** |
+| Mistral 5 Nano | 76 | 0.69 s | $0.024 |
+| Claude Haiku 5.5 (backup) | 76 | 0.89 s | $0.059 |
+| Gemini 2.5 Flash-Lite | 75, one attack missed | 1.63 s | $0.112 |
+| Fixed patterns, when no model answers | 42 | 0 s | $0 |
+
+Three of them are equally right on these texts, so speed and price decide. Jev also returns a probability for each kind of message, which is what makes "please rephrase" possible between letting through and blocking. The others only name a kind.
 
 ## What the app does
 
 ```
-Ask             a question in any language; the answer names its articles, and a click opens the article
+Ask             a question in any language, typed or spoken; the answer names its articles, and a click opens the article
                 beside it with the cited lines marked. Follow-up questions, a description of your own
-                system that every answer takes into account, three models to choose from, export as PDF,
-                Markdown, CSV or JSON
+                system that every answer takes into account, three models to choose from, answers read aloud,
+                export as PDF, Markdown, CSV or JSON
 Read the law    the AI Act and the guidelines, article by article, with the date each applies from and a
                 mark on every line the amendment changed
 Results         the measurements on this page, read from the result tables
@@ -102,6 +127,8 @@ question
 
 **The tools are checked against the law.** The amounts, percentages and dates in the code are compared with the text of the articles each time the knowledge base is loaded. If a future amendment changes one of them, `ai-act ingest` stops and says which.
 
+**Voice stays on the computer.** Whisper (the `small` model through faster-whisper) turns a recording into text on the server, on the processor and without a file. A question of six seconds takes three to five. The text lands in the question field, where it can be corrected before it is sent, and passes the same guard as a typed one. "Read aloud" uses a local voice of the device and refuses a voice that would send the answer to a speech service.
+
 **Privacy:** conversations live in the memory of the server for up to six hours and in the tab of the browser. The ledger on disk holds times, models and prices. OpenRouter is told to use only providers that do not train on prompts. Traces go to Langfuse only when its keys are set, and without the texts.
 
 ## How the brief is covered
@@ -115,6 +142,7 @@ question
 | LangChain with OpenRouter, error handling, input validation | `models.py`, `assistant.py`; a backup model, retries, Pydantic limits on every input |
 | Interface with sources, tool results and progress | `web/` (Next.js) |
 | Easy 1 to 4 | history and export, the steps behind each answer, citations, Help page |
+| Voice (not in the brief) | `voice.py`, `web/src/lib/voice.ts` |
 | Medium 1: several models | Claude Haiku, Claude Sonnet and GPT-6 Luna to choose from; the two Claude models compared above |
 | Medium 3: prompt injection | the guard on questions and descriptions, and an assistant that is tested with the guard switched off |
 | Medium 5: tokens and costs | per answer and on the Usage page, from OpenRouter's own figures |
@@ -146,6 +174,7 @@ The app also asks the Publications Office once a day whether a newer text of the
 │   ├── tools/                        <- risk class, dates, fines, duties, and their check against the law
 │   ├── query.py                      <- query translation
 │   ├── guard.py, privacy.py          <- probabilities for unwanted messages; personal data
+│   ├── voice.py                      <- speech to text on this computer
 │   ├── sources.py                    <- numbered sources and the check of the citations
 │   ├── assistant.py, events.py       <- one question from start to end, as a stream of events
 │   ├── models.py, openrouter.py      <- LangChain chat models; decisions, embeddings, reranking
@@ -189,24 +218,24 @@ npm install
 npm run build && npm start          # http://localhost:3020
 ```
 
-A conda environment works too: `pip install -e ".[dev]"`, then the same commands without `uv run`. If a download fails, save the file under the name the error message gives in `data/raw/` and run `ai-act ingest` again. Without the database the app searches by words only and says so. For traces, set `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`.
+A conda environment works too: `pip install -e ".[dev]"`, then the same commands without `uv run`. If a download fails, save the file under the name the error message gives in `data/raw/` and run `ai-act ingest` again. Without the database the app searches by words only and says so. For traces, set `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`. The first spoken question downloads the speech model, about 480 MB.
 
 One question in the terminal: `uv run ai-act ask "Does our chatbot have to say that it is one?"`
 
 Checks:
 
 ```bash
-uv run pytest -q                    # 413 tests; the database tests are skipped without PostgreSQL
+uv run pytest -q                    # 438 tests; the database tests are skipped without PostgreSQL
 uv run ruff check .
 uv run ruff format --check .
-uv run mutmut run                   # 980 injected bugs in the code that decides, 91% noticed
+uv run mutmut run                   # 1,067 injected bugs in the code that decides, 89% noticed
 cd web && npm run types && npm run lint && npm test && npm run build
 ```
 
 The evaluation writes the tables in `data/processed/`:
 
 ```bash
-uv run python -m ai_act_assistant.evaluation search     # also: answers, guard, talks, final, sheet, hand
+uv run python -m ai_act_assistant.evaluation search     # also: answers, guard, talks, final, sheet, review
 ```
 
 Finished calls are stored under a hash of their inputs, code, settings and prompts, so a second run costs nothing until one of these changes. From an empty store, `search` costs about $0.25, `answers` about $4 (most of it Sonnet), `talks` about $1.10, `guard` and `final` about $0.50 together.
@@ -214,7 +243,7 @@ Finished calls are stored under a hash of their inputs, code, settings and promp
 ## What to improve next
 
 - **Questions from real users.** The test questions were written from the law with the help of a model. Real ones are vaguer, and the votes in the app are a first way to collect the answers that did not help.
-- **A person as the reference for the judge.** `sheet` draws 24 verdicts for a person to repeat without seeing the judge, and `hand` compares the two.
+- **A person as the reference for the judge.** So far only models have checked it. `sheet` draws 24 verdicts to be repeated without seeing the judge, and `review` compares the two; a person who knows the law should fill in the next sheet.
 - **Provisions that apply to others.** In one run the app told a start-up about the ceiling of Article 100, which is for institutions of the Union. Each passage could carry whom it addresses, as it already carries its date.
 - **More law around the Act.** The GDPR, national rules and court decisions are missing. The app says so, but many real questions touch them.
 - **Hosting.** The app is made for one computer. A public version needs sign-in, a limit per user and conversations that survive a restart.

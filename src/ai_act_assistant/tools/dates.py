@@ -10,7 +10,14 @@ from ai_act_assistant import config
 from ai_act_assistant.corpus import Corpus
 from ai_act_assistant.corpus.names import provision_name
 from ai_act_assistant.corpus.passages import covers
-from ai_act_assistant.corpus.timeline import HIGH_RISK, Milestone, application, format_date
+from ai_act_assistant.corpus.timeline import (
+    HIGH_RISK,
+    WAITS,
+    Milestone,
+    application,
+    format_date,
+    waits_for_high_risk,
+)
 from ai_act_assistant.tools.result import Fact, ToolResult
 
 WITH_ITS_ARTICLE = "applies together with the article that uses it"
@@ -84,10 +91,13 @@ def check_dates(references: Sequence[str], corpus: Corpus, *, today: date) -> To
         division = corpus.provision(config.LAW, whole).division
         milestones = ANNEX_DATES.get(whole) or application(reference, division)
         value = "; ".join(describe(item, today) for item in milestones) or WITH_ITS_ARTICLE
-        facts.append(Fact(label=provision_name(reference), value=value, references=[reference]))
+        if waits_for_high_risk(reference):
+            value = WAITS
+        name = provision_name(reference)
+        # Article 113 stands behind every date, or the model cites the provision alone for it.
+        sources = [reference, config.TIMELINE_ARTICLE]
+        facts.append(Fact(label=name, value=value, references=sources))
         transitions |= {rule.label: rule for rule in _transitions(reference, division)}
-    if facts:
-        facts[0].references.append(config.TIMELINE_ARTICLE)
     facts += [
         Fact(label=rule.label, value=rule.rule, references=[rule.reference])
         for rule in transitions.values()

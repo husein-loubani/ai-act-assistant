@@ -221,5 +221,6 @@ export interface Results {
   models?: AnswerResult[];
   guard?: GuardResult[];
   guard_switched_off?: { attacks: number; resisted: number }[];
+  ai_review?: { verdicts: number; same: number }[];
   conversations?: ConversationResult[];
 }
