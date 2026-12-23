@@ -1,9 +1,7 @@
 import pytest
-from fakes import ScriptedChat
 
 from ai_act_assistant.evaluation.answers import (
     ask_app,
-    ask_from_memory,
     record_answer,
     right_tools,
     share_cited,
@@ -11,11 +9,11 @@ from ai_act_assistant.evaluation.answers import (
 from ai_act_assistant.evaluation.cache import ResultCache
 from ai_act_assistant.evaluation.cases import Case
 from ai_act_assistant.events import Done, Refused, SourceCard, SourcesFound, ToolUse
-from ai_act_assistant.ledger import SpendLedger
 
 
 def card(number, ref):
-    known = {"number": number, "label": ref, "text": f"Text of {ref}", "refs": [ref]}
+    known = {"number": number, "label": ref, "about": "AI Act"}
+    known |= {"text": f"Text of {ref}", "refs": [ref]}
     return SourceCard.model_construct(**known)
 
 
@@ -102,18 +100,6 @@ def test_every_repeat_asks_again_and_a_second_run_does_not(corpus, tmp_path):
             ask_app(case(), assistant, "main", repeat, cache)
 
     assert assistant.calls == 3
-
-
-def test_the_baseline_sees_the_question_and_no_sources(tmp_path):
-    model = ScriptedChat(script=["From memory."], seen=[])
-
-    record = ask_from_memory(
-        case(), lambda _: model, SpendLedger(), "main", 0, ResultCache(tmp_path)
-    )
-
-    assert record["text"] == "From memory."
-    assert "Must it?" in model.seen[0][-1].text
-    assert "<sources>" not in model.seen[0][-1].text
 
 
 def test_a_tool_has_to_run_with_the_arguments_that_decide():

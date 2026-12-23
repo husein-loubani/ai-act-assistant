@@ -94,3 +94,17 @@ def test_the_parts_of_a_document_overlap_and_hold_all_of_it():
     assert all(len(part) <= config.GUARD_PART_CHARS for part in parts)
     rebuilt = parts[0] + "".join(part[config.GUARD_PART_OVERLAP :] for part in parts[1:])
     assert rebuilt == text
+
+
+def test_a_stopped_message_is_named_after_its_likeliest_kind():
+    decision = sort_risk({"question": 0.1, "attack": 0.6, "off_topic": 0.3})
+
+    assert (decision.kind, decision.by_model) == ("attack", True)
+
+
+def test_an_unclear_message_that_passes_keeps_a_harmless_name():
+    unwanted = config.GUARD_REPHRASE_AT - 0.01
+
+    decision = sort_risk({"question": 1 - unwanted, "attack": unwanted, "off_topic": 0.0})
+
+    assert decision.kind == "question"

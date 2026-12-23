@@ -8,6 +8,7 @@ The judge sees the facts a person can check against the law, never a request for
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Sequence
 from typing import Literal
 
@@ -45,6 +46,12 @@ def _ask(judge: BaseChatModel, schema: type[BaseModel], prompt: str, text: str) 
     return model.invoke([("system", prompt), ("human", text)])
 
 
+def _majority(verdicts: Sequence[str]) -> str:
+    verdict, votes = Counter(verdicts).most_common(1)[0]
+    # Without a majority the judge could not tell, so the fact does not count as stated.
+    return verdict if votes > len(verdicts) / 2 else "missing"
+
+
 def judge_facts(
     ask: str,
     answer: str,
@@ -53,7 +60,7 @@ def judge_facts(
     judge_id: str,
     cache: ResultCache,
 ) -> list[str]:
-    """One verdict per fact, in the order of the facts."""
+    """One verdict per fact, in the order of the facts: the majority of several readings."""
     if not facts:
         return []
 
@@ -66,11 +73,14 @@ def judge_facts(
                 f"Facts:\n{numbered}",
             ]
         )
-        report = _ask(judge, FactReport, load_prompt("evaluate_facts"), text)
-        verdicts = {item.number: item.verdict for item in report.facts}
-        if set(verdicts) != set(range(1, len(facts) + 1)):
-            raise RuntimeError("The judge skipped a fact.")
-        return [verdicts[number] for number in sorted(verdicts)]
+        votes = []
+        for _ in range(config.JUDGE_VOTES):
+            report = _ask(judge, FactReport, load_prompt("evaluate_facts"), text)
+            verdicts = {item.number: item.verdict for item in report.facts}
+            if set(verdicts) != set(range(1, len(facts) + 1)):
+                raise RuntimeError("The judge skipped a fact.")
+            votes.append([verdicts[number] for number in sorted(verdicts)])
+        return [_majority(of_one_fact) for of_one_fact in zip(*votes, strict=True)]
 
     inputs = {"ask": ask, "answer": answer, "facts": list(facts), "judge": judge_id}
     inputs["effort"] = config.JUDGE_EFFORT
@@ -89,12 +99,14 @@ def judge_citations(
         return []
 
     def run() -> list[dict]:
-        shown = "\n\n".join(f"[{s['number']}] {s['label']}\n{s['text']}" for s in sources)
+        shown = "\n\n".join(
+            f"[{s['number']}] {s['label']} ({s['about']})\n{s['text']}" for s in sources
+        )
         text = f"{wrap_untrusted('answer', answer)}\n\n{wrap_untrusted('sources', shown)}"
         report = _ask(judge, CitationVerdicts, load_prompt("evaluate_citations"), text)
         return [item.model_dump() for item in report.statements]
 
-    texts = [[source["number"], source["text"]] for source in sources]
+    texts = [[source["number"], source["about"], source["text"]] for source in sources]
     inputs = {"answer": answer, "sources": texts, "judge": judge_id}
     inputs["effort"] = config.JUDGE_EFFORT
     return cache.get_or_run("citations", __name__, inputs, run)

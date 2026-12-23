@@ -296,7 +296,7 @@ class Assistant:
                 yield _cards(turn.sources)
 
     def _finish(self, question: str, turn: _Turn, receipt: Receipt, seconds: float) -> Done:
-        report = check_citations(turn.answer.strip(), turn.sources)
+        report = check_citations(turn.answer.strip(), turn.sources, asked=question)
         usage = [entry["usage"] for entry in receipt.entries]
         cached = [(item.get("input_token_details") or {}).get("cache_read") or 0 for item in usage]
         return Done(

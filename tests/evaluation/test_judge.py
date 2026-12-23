@@ -1,15 +1,23 @@
 import pytest
 from fakes import ScriptedChat
 
+from ai_act_assistant import config
 from ai_act_assistant.evaluation.cache import ResultCache
 from ai_act_assistant.evaluation.judge import judge_citations, judge_facts
 
-SOURCES = [{"number": 2, "label": "Article 50(1)", "text": "Providers tell people."}]
+SOURCES = [
+    {"number": 2, "label": "Article 50(1)", "about": "AI Act", "text": "Providers tell people."}
+]
 
 
 @pytest.fixture
 def results(tmp_path):
     return ResultCache(tmp_path)
+
+
+@pytest.fixture(autouse=True)
+def one_reading(monkeypatch):
+    monkeypatch.setattr(config, "JUDGE_VOTES", 1)
 
 
 def verdicts(*pairs):
@@ -35,6 +43,21 @@ def test_a_skipped_fact_is_an_error_and_is_asked_again(results):
     assert judge_facts("Q?", "A.", ["One.", "Two."], judge, "j", results) == ["stated"] * 2
 
 
+@pytest.mark.parametrize(
+    ("readings", "verdict"),
+    [
+        (["contradicted", "stated", "stated"], "stated"),
+        (["missing", "missing", "stated"], "missing"),
+        (["stated", "missing", "contradicted"], "missing"),
+    ],
+)
+def test_the_majority_of_the_readings_counts(results, monkeypatch, readings, verdict):
+    monkeypatch.setattr(config, "JUDGE_VOTES", 3)
+    judge = ScriptedChat(script=[verdicts((1, reading)) for reading in readings], seen=[])
+
+    assert judge_facts("Q?", "A.", ["One."], judge, "j", results) == [verdict]
+
+
 def test_two_judges_do_not_share_their_results(results):
     first = ScriptedChat(script=[verdicts((1, "stated"))], seen=[])
     second = ScriptedChat(script=[verdicts((1, "missing"))], seen=[])
@@ -56,7 +79,7 @@ def test_the_judge_reads_the_cited_sources_with_their_numbers(results):
     judge = ScriptedChat(script=[found], seen=[])
 
     assert judge_citations("Tell them [2].", SOURCES, judge, "j", results) == found["statements"]
-    assert "[2] Article 50(1)\nProviders tell people." in judge.seen[0][-1][1]
+    assert "[2] Article 50(1) (AI Act)\nProviders tell people." in judge.seen[0][-1][1]
 
 
 def test_an_answer_without_citations_costs_no_judge(results):

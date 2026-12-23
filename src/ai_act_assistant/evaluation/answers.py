@@ -2,20 +2,15 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
-
-from langchain_core.language_models import BaseChatModel
+from collections.abc import Mapping, Sequence
 
 from ai_act_assistant import config
 from ai_act_assistant.assistant import Assistant
-from ai_act_assistant.corpus.timeline import format_date
 from ai_act_assistant.evaluation.cache import ResultCache
 from ai_act_assistant.evaluation.cases import Case
 from ai_act_assistant.evaluation.retrieval import is_found
 from ai_act_assistant.events import Done, Refused, SourcesFound, ToolUse
-from ai_act_assistant.ledger import SpendLedger
 from ai_act_assistant.query import Exchange
-from ai_act_assistant.texts import load_prompt, wrap_untrusted
 
 ANSWERING = "ai_act_assistant.assistant"
 
@@ -39,8 +34,14 @@ def record_answer(
     for event in assistant.answer(ask, history=history, description=description, model_id=model_id):
         if isinstance(event, SourcesFound):
             sources = [
-                {"number": s.number, "label": s.label, "text": s.text, "refs": s.refs}
-                for s in event.sources
+                {
+                    "number": card.number,
+                    "label": card.label,
+                    "about": card.about,
+                    "text": card.text,
+                    "refs": card.refs,
+                }
+                for card in event.sources
             ]
         elif isinstance(event, ToolUse) and (event.result or event.error):
             tools.append({"name": event.name, "arguments": event.arguments, "error": event.error})
@@ -80,34 +81,6 @@ def ask_app(
     return cache.get_or_run(
         "answers", ANSWERING, inputs, lambda: record_answer(assistant, case.ask, model_id)
     )
-
-
-def ask_from_memory(
-    case: Case,
-    build_model: Callable[[str], BaseChatModel],
-    ledger: SpendLedger,
-    model_id: str,
-    repeat: int,
-    cache: ResultCache,
-) -> dict:
-    """The same model without search and tools: the baseline that the sources have to beat."""
-
-    def run() -> dict:
-        today = f"Today is {format_date(config.EVALUATION_DAY)}."
-        question = f"{today}\n\n{wrap_untrusted('question', case.ask)}"
-        with ledger.receipt() as receipt:
-            message = build_model(model_id).invoke(
-                [("system", load_prompt("evaluate_memory")), ("human", question)]
-            )
-        return {
-            "refused": "",
-            "text": message.text,
-            "labeled": message.text,
-            "cost_usd": receipt.cost_usd,
-        }
-
-    inputs = {"ask": case.ask, "model": model_id, "repeat": repeat, "day": config.EVALUATION_DAY}
-    return cache.get_or_run("memory", __name__, inputs, run)
 
 
 def _matches(given: Mapping, expected: Mapping) -> bool:

@@ -1,4 +1,4 @@
-from ai_act_assistant.sources import SourceList, check_citations
+from ai_act_assistant.sources import SourceList, check_citations, with_labels
 
 
 def passage(corpus, reference):
@@ -86,3 +86,29 @@ def test_a_quote_has_to_stand_in_a_source_word_for_word(corpus):
 def test_a_long_answer_without_any_source_is_reported(corpus):
     assert check(corpus, "Providers have to do many things. " * 10, "art_50.1").uncited
     assert not check(corpus, "I can only help with the AI Act.", "art_50.1").uncited
+
+
+def test_an_article_the_law_does_not_have_is_reported_as_invented(corpus):
+    report = check(corpus, "Article 50(1) and Article 120 apply [1].", "art_50.1")
+
+    assert report.invented == ["Article 120"]
+    assert report.problems == ["The AI Act has no Article 120."]
+
+
+def test_an_article_the_user_asked_about_is_not_an_invention(corpus):
+    report = check_citations(
+        "The AI Act has no Article 120.", SourceList(corpus), asked="What does Article 120 say?"
+    )
+
+    assert report.invented == []
+
+
+def test_a_high_article_of_another_law_is_left_alone(corpus):
+    assert check(corpus, "See Article 267 TFEU [1].", "art_50.1").invented == []
+
+
+def test_the_later_turns_see_names_instead_of_numbers(corpus):
+    sources = SourceList(corpus)
+    sources.add(passage(corpus, "art_50.1"))
+
+    assert with_labels("People are told [1].", sources) == "People are told (Article 50(1))."

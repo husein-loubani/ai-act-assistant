@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from ai_act_assistant.tools.risk import SystemFacts, classify_system
+from ai_act_assistant.tools.risk import ANNEX_III, SystemFacts, annex_key, classify_system
 
 NOTHING = {
     "prohibited_practice": "none",
@@ -27,7 +27,7 @@ def test_a_system_no_rule_names_is_minimal_risk():
     result = classify()
 
     assert classes(result) == ["Minimal risk"]
-    assert result.references == ["art_4.1"]
+    assert result.references == ["art_4.1", "art_6.2"]
 
 
 def test_a_prohibited_practice_decides_alone():
@@ -106,3 +106,55 @@ def test_a_missing_fact_is_a_question_and_not_a_guess():
 def test_an_invented_use_is_refused():
     with pytest.raises(ValidationError):
         classify(annex_iii_use="9z")
+
+
+def test_an_unknown_exemption_and_profiling_are_both_asked():
+    open_case = classify(annex_iii_use="4a", talks_to_people=True)
+    decided = classify(annex_iii_use="4a", exemption="none")
+
+    assert classes(open_case)[0] == "High-risk"
+    assert [("narrow" in q, "profile" in q) for q in open_case.questions] == [
+        (True, False),
+        (False, True),
+    ]
+    assert decided.questions == []
+
+
+def test_a_refused_exemption_says_why():
+    refused = classify(annex_iii_use="4a", exemption="narrow_task", profiling=True)
+    plain = classify(annex_iii_use="4a", exemption="none", profiling=True)
+
+    assert refused.facts[0].value.startswith("Annex III lists this use")
+    assert refused.facts[0].value.endswith("because the system profiles people.")
+    assert "art_6.3" in refused.references
+    assert "exemption" not in plain.facts[0].value
+
+
+@pytest.mark.parametrize(
+    ("fact", "reference", "text"),
+    [
+        ("talks_to_people", "art_50.1", "People are told that they deal with an AI system."),
+        ("generates_content", "art_50.2", "Its content is marked as made by AI."),
+        ("senses_emotions_or_categories", "art_50.3", "People are told that it recognizes"),
+        ("makes_deep_fakes", "art_50.4", "Deep fakes are disclosed."),
+    ],
+)
+def test_each_kind_of_transparency_names_its_paragraph(fact, reference, text):
+    duties = classify(**{fact: True}).facts[-1]
+
+    assert duties.references == [reference]
+    assert duties.value.startswith(text)
+
+
+def test_systemic_risk_starts_above_the_threshold():
+    assert classes(classify(general_purpose_model=True, training_flop=1e25)) == [
+        "General-purpose AI model"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("use", "key"), [("4a", "anx_III.4.a"), ("2", "anx_III.2"), ("5c", "anx_III.5.c")]
+)
+def test_the_short_name_of_a_use_becomes_its_reference(use, key):
+    assert annex_key(use) == key
+    assert use in ANNEX_III

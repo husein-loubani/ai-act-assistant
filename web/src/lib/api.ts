@@ -13,7 +13,7 @@ export class ApiError extends Error {
   }
 }
 
-export const OFFLINE = "The connection to the server was lost. Your question is kept.";
+export const OFFLINE = "The connection to the server was lost. What you wrote is kept.";
 const SILENT = "The server is not answering. Start it with: ai-act serve";
 const KINDS: Record<number, ErrorKind> = { 409: "busy", 410: "gone", 422: "invalid" };
 

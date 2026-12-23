@@ -213,9 +213,10 @@ def _transparency(facts: SystemFacts) -> Fact | None:
     found = [(reference, text) for applies, reference, text in duties if applies]
     if not found:
         return None
+    texts = "; ".join(text for _, text in found)
     return Fact(
         label="Transparency duties",
-        value="; ".join(text for _, text in found).capitalize() + ".",
+        value=f"{texts[0].upper()}{texts[1:]}.",
         references=[reference for reference, _ in found],
     )
 
@@ -264,8 +265,9 @@ def classify_system(facts: SystemFacts) -> ToolResult:
             if questions
             else Fact(
                 label="Minimal risk",
-                value="No duties beyond AI literacy.",
-                references=["art_4.1"],
+                value="None of the practices of Article 5, the uses of Annex III and the products "
+                "of Annex I applies. That leaves AI literacy as the only duty.",
+                references=["art_4.1", "art_6.2"],
             )
         ]
     summary = "Decided from the facts you gave, in the order of the law. This is not legal advice."

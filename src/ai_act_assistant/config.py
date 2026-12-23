@@ -333,6 +333,8 @@ MODEL_MARGIN = 0.05
 JUDGE_MODEL = "anthropic/claude-haiku-5.5"
 # With low effort the judge called correct answers in French or with several amounts wrong.
 JUDGE_EFFORT = "medium"
+# One reading is wrong now and then; the majority of three is seldom.
+JUDGE_VOTES = 3
 # Verdicts a person repeats to check the judge, and the line length of their sheet.
 HAND_CHECK_COUNT = 24
 SHEET_WIDTH = 96

@@ -173,7 +173,7 @@ fines:
 definitions:
   - ask: Is a plain linear regression that forecasts our sales an AI system under the Act?
     needs: [definition/para_42 or definition/para_49]
-    facts: ["According to the guidelines, basic data processing and traditional methods such as linear regression can fall outside the definition."]
+    facts: ["According to the guidelines, a traditional method such as linear regression can fall outside the definition."]
   - ask: We use ChatGPT to answer customer mail. Are we a provider or a deployer?
     needs: [art_3.4]
     facts: ["They are a deployer, because they use the system under their authority and did not develop it."]

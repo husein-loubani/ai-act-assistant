@@ -9,8 +9,8 @@ import { Menu } from "./ui";
 const MODEL_KEY = "ai-act-model";
 
 function SystemDescription({ limit, close }: { limit: number; close: () => void }) {
-  const { current, describe } = useChat();
-  const [text, setText] = useState(current.description);
+  const { current, describe, typeDescription } = useChat();
+  const text = current.typedDescription ?? current.description;
   const [state, setState] = useState<{ saving?: boolean; error?: string }>({});
   const save = async (value: string) => {
     setState({ saving: true });
@@ -40,7 +40,7 @@ function SystemDescription({ limit, close }: { limit: number; close: () => void 
         maxLength={limit}
         value={text}
         aria-describedby="description-help"
-        onChange={(event) => setText(event.target.value)}
+        onChange={(event) => typeDescription(event.target.value)}
         placeholder="We are a bank with 300 employees. We bought a tool that scores loan applications…"
       />
       {state.error && (

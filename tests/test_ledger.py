@@ -25,7 +25,7 @@ def test_a_used_up_budget_stops_only_its_own_payer():
     ledger.record("a", 0.2, byok=False)
 
     ledger.check(byok=True)
-    with pytest.raises(BudgetError, match=r"\$0\.20"):
+    with pytest.raises(BudgetError, match=r"OpenRouter spending limit of \$0\.20"):
         ledger.check(byok=False)
 
 

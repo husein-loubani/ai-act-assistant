@@ -24,6 +24,8 @@ export interface Conversation {
   /** The id the server gave; empty until the first question, or after the server forgot it. */
   serverId: string;
   description: string;
+  /** What the user typed about the system and has not saved yet. */
+  typedDescription?: string;
   /** The server starts to remember at this turn; the ones before it are only shown. */
   rememberedFrom: number;
   turns: Turn[];

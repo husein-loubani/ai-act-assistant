@@ -163,6 +163,7 @@ button {
   background: var(--sheet);
   font-weight: 550;
   cursor: pointer;
+  touch-action: manipulation;
   transition:
     background-color 150ms var(--ease),
     border-color 150ms var(--ease);
@@ -286,6 +287,7 @@ input[type="checkbox"] {
   width: min(24rem, calc(100vw - 2rem));
   max-height: min(32rem, 70vh);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0.75rem;
   border-radius: 12px;
   background: var(--sheet);
@@ -481,6 +483,7 @@ input[type="checkbox"] {
 }
 .beside .provision {
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 1.5rem 2rem 2rem;
 }
 .conversation-bar > div {

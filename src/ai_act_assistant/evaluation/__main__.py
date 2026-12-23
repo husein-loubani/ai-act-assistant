@@ -21,7 +21,16 @@ from ai_act_assistant import config
 from ai_act_assistant.assistant import Assistant
 from ai_act_assistant.corpus import Corpus, build_corpus
 from ai_act_assistant.corpus.passages import fixed_passages
-from ai_act_assistant.evaluation import answers, guards, hand_check, judge, report, retrieval, talks
+from ai_act_assistant.evaluation import (
+    answers,
+    guards,
+    hand_check,
+    judge,
+    memory,
+    report,
+    retrieval,
+    talks,
+)
 from ai_act_assistant.evaluation.cache import ResultCache
 from ai_act_assistant.evaluation.cases import (
     Case,
@@ -155,7 +164,7 @@ def answer_rows(
         if way == "app":
             record = answers.ask_app(case, assistant, model, repeat, bench.cache)
         else:
-            record = answers.ask_from_memory(
+            record = memory.ask_from_memory(
                 case, bench.model, bench.ledger, model, repeat, bench.cache
             )
         verdicts = bench.judge_facts(case, record.get("labeled") or record["text"])

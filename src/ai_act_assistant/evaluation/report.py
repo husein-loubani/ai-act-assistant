@@ -62,7 +62,8 @@ def answer_table(rows: Sequence[Mapping]) -> pd.DataFrame:
         facts = _by_question(group, "facts_stated")
         low, high = mean_interval(facts)
         statements, supported = group["statements"].sum(), group["supported"].sum()
-        tools = group["right_tools"].dropna()
+        tools, cited = group["right_tools"].dropna(), group["needed_cited"].dropna()
+        seconds = group["seconds"].dropna()
         lines.append(
             {
                 "model": config.CHAT_MODELS[model]["name"],
@@ -76,11 +77,11 @@ def answer_table(rows: Sequence[Mapping]) -> pd.DataFrame:
                 "citations_supported": round(supported / statements, DIGITS)
                 if statements
                 else None,
-                "needed_cited": round(group["needed_cited"].astype(float).mean(), DIGITS),
+                "needed_cited": round(cited.astype(float).mean(), DIGITS) if len(cited) else None,
                 "right_tools": round(tools.astype(float).mean(), DIGITS) if len(tools) else None,
                 "refused": int(group["refused"].astype(bool).sum()),
                 "cost_usd": round(group["cost_usd"].mean(), MONEY_DIGITS),
-                "seconds": round(group["seconds"].astype(float).median(), 1),
+                "seconds": round(seconds.astype(float).median(), 1) if len(seconds) else None,
             }
         )
     return pd.DataFrame(lines)

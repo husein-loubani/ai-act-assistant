@@ -17,7 +17,7 @@ from ai_act_assistant import config
 from ai_act_assistant.corpus import Corpus
 from ai_act_assistant.corpus.names import provision_name
 from ai_act_assistant.corpus.passages import Passage, covers
-from ai_act_assistant.search.references import find_references
+from ai_act_assistant.search.references import ARTICLE, OTHER_LAW, find_references
 
 CITATION = re.compile(r"\[\s*\d+(?:\s*[,;]\s*\d+)*\s*\]")
 SPACE_BEFORE_STOP = re.compile(r"\s+([.,;:!?])")
@@ -123,7 +123,21 @@ def _misquoted(text: str, sources: SourceList) -> list[str]:
     return wrong
 
 
-def check_citations(text: str, sources: SourceList) -> CitationReport:
+def _beyond_the_law(text: str) -> list[str]:
+    """Articles with a number above the last one, which a search has no use for."""
+    return [
+        f"Article {match['number']}"
+        for match in ARTICLE.finditer(text)
+        if int(match["number"]) > config.LAST_ARTICLE and not OTHER_LAW.match(text, match.end())
+    ]
+
+
+def check_citations(text: str, sources: SourceList, *, asked: str = "") -> CitationReport:
+    """Compare an answer with its sources.
+
+    `asked` is the question. An article that it names is not an invention of the model: "the AI
+    Act has no Article 120" is the right answer to a question about Article 120.
+    """
     known = {item.number for item in sources}
     cited: list[int] = []
     unknown: list[int] = []
@@ -141,13 +155,17 @@ def check_citations(text: str, sources: SourceList) -> CitationReport:
     for item in sources:
         read.update(find_references(item.passage.content))
     named = find_references(text)
+    invented = [provision_name(ref) for ref in named if not sources.corpus.has(ref)]
+    invented += _beyond_the_law(text)
+    in_question = {provision_name(ref) for ref in find_references(asked)}
+    in_question.update(_beyond_the_law(asked))
     unread = [ref for ref in named if not any(covers(ref, other) for other in read)]
     return CitationReport(
         text=checked,
         cited=list(dict.fromkeys(cited)),
         unknown=list(dict.fromkeys(unknown)),
         unread=[provision_name(ref) for ref in unread if sources.corpus.has(ref)],
-        invented=[provision_name(ref) for ref in named if not sources.corpus.has(ref)],
+        invented=[name for name in dict.fromkeys(invented) if name not in in_question],
         misquoted=_misquoted(text, sources),
         uncited=not cited and len(text) >= config.UNCITED_MIN_CHARS,
     )

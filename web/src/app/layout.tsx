@@ -10,10 +10,11 @@ export const metadata: Metadata = {
   description: "Questions about the EU AI Act, answered with the article beside the answer.",
 };
 
+// The colors of --bar in globals.css.
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#12191c" },
+    { media: "(prefers-color-scheme: light)", color: "#005767" },
+    { media: "(prefers-color-scheme: dark)", color: "#063c47" },
   ],
 };
 

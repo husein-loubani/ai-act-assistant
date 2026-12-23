@@ -36,7 +36,9 @@ interface Chat {
   ask: (question: string, model: string) => void;
   retry: (turn: Turn) => void;
   judge: (turn: Turn, helpful: boolean) => void;
-  describe: (text: string) => Promise<string>;
+  describe: (text: string) => Promise<void>;
+  /** Keep what is typed about the system until it is saved, also when the panel closes. */
+  typeDescription: (text: string) => void;
   open: (id: string) => void;
   startNew: () => void;
   remove: (id: string) => void;
@@ -98,33 +100,39 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     [update],
   );
 
+  /** Do something on the server, once more in a new conversation if it forgot the old one. */
+  const onServer = useCallback(
+    async (id: string, from: number, work: (server: string) => Promise<void>) => {
+      try {
+        await work(await connect(id, from));
+      } catch (error) {
+        if (!(error instanceof ApiError && error.kind === "gone")) throw error;
+        update(id, (item) => ({ ...item, serverId: "" }));
+        await work(await connect(id, from));
+      }
+    },
+    [connect, update],
+  );
+
   const run = useCallback(
     async (id: string, turn: Turn) => {
       const position = latest.current
         .find((item) => item.id === id)!
         .turns.findIndex((item) => item.id === turn.id);
-      const send = async () => {
-        const server = await connect(id, position);
-        const body = { turn_id: turn.id, question: turn.question, model: turn.model };
-        changeTurn(id, turn.id, started);
-        await readTurn(server, body, (event: TurnEvent) =>
-          changeTurn(id, turn.id, (item) => applyEvent(item, event)),
-        );
-      };
       try {
-        try {
-          await send();
-        } catch (error) {
-          if (!(error instanceof ApiError && error.kind === "gone")) throw error;
-          update(id, (item) => ({ ...item, serverId: "" }));
-          await send();
-        }
+        await onServer(id, position, async (server) => {
+          const body = { turn_id: turn.id, question: turn.question, model: turn.model };
+          changeTurn(id, turn.id, started);
+          await readTurn(server, body, (event: TurnEvent) =>
+            changeTurn(id, turn.id, (item) => applyEvent(item, event)),
+          );
+        });
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         changeTurn(id, turn.id, (item) => ({ ...item, status: "failed", error: message }));
       }
     },
-    [changeTurn, connect, update],
+    [changeTurn, onServer],
   );
 
   useEffect(() => {
@@ -175,16 +183,22 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         // A vote that does not arrive is not worth an error message.
         request(path, "POST", { helpful }).catch(() => undefined);
       },
+      typeDescription(text) {
+        update(current.id, (item) => ({ ...item, typedDescription: text }));
+      },
       async describe(text) {
-        const server = await connect(current.id, current.turns.length);
-        const path = `/conversations/${server}/description`;
-        const kept = (await (await request(path, "PUT", { text })).json()).text as string;
-        update(current.id, (item) => ({ ...item, description: kept }));
-        return kept;
+        const { id, turns } = current;
+        await onServer(id, turns.length, async (server) => {
+          const answer = await request(`/conversations/${server}/description`, "PUT", { text });
+          const kept = (await answer.json()).text as string;
+          update(id, (item) => ({ ...item, description: kept, typedDescription: undefined }));
+        });
       },
       open: setActive,
       startNew() {
-        const empty = latest.current.find((item) => item.turns.length === 0 && !item.description);
+        const empty = latest.current.find(
+          (item) => !item.turns.length && !item.description && !item.typedDescription,
+        );
         const next = empty ?? newConversation();
         if (!empty) {
           latest.current = [next, ...latest.current];
@@ -203,7 +217,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         if (id === active) setActive(latest.current[0]!.id);
       },
     }),
-    [ready, conversations, current, draft, busy, active, update, run, changeTurn, connect],
+    [ready, conversations, current, draft, busy, active, update, run, changeTurn, onServer],
   );
 
   return <Context value={chat}>{children}</Context>;
