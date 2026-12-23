@@ -235,6 +235,13 @@ def test_the_law_is_listed_and_read_provision_by_provision(client):
     assert client.get("/api/documents/ai_act/art_999").status_code == 404
 
 
+def test_the_stages_say_which_have_begun(client):
+    stages = client.get("/api/stages").json()
+
+    assert stages[0]["day"] == "2025-02-02"
+    assert stages[0]["has_begun"] is True
+
+
 def test_the_status_says_whether_the_law_is_current(client, setup):
     assert client.get("/api/knowledge").json()["law"]["is_current"] is True
 

@@ -16,7 +16,7 @@ CORPUS_PATH = INTERIM_DIR / "corpus.json"
 # Sources (corpus/sources.py). The law comes from the EU Publications Office, the guidelines
 # from the Commission's document server.
 LAW = "ai_act"
-LAW_BASE_CELEX = "02024R1689"
+LAW_ACT_CELEX = "32024R1689"
 LAW_CELEX = "02024R1689-20260727"
 LAW_AMENDED_BY = "32026R1744"
 LAW_URL = "https://publications.europa.eu/resource/celex/{celex}"

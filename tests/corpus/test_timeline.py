@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from ai_act_assistant.corpus.timeline import application, check_timeline, format_date
+from ai_act_assistant.corpus.timeline import STAGES, application, check_timeline, format_date
 
 CHAPTER_3 = ("Chapter III: High-risk AI systems",)
 SECTION_2 = (*CHAPTER_3, "Section 2: Requirements for high-risk AI systems")
@@ -41,3 +41,9 @@ def test_a_date_that_left_article_113_is_reported():
 
 def test_dates_are_written_like_the_law_writes_them():
     assert format_date(date(2027, 12, 2)) == "2 December 2027"
+
+
+def test_the_stages_stand_in_the_order_of_their_days():
+    days = [stage.day for stage in STAGES]
+
+    assert days == sorted(set(days))

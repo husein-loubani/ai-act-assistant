@@ -53,6 +53,26 @@ _BY_DIVISION = (
 )
 
 
+@dataclass(frozen=True)
+class Stage:
+    """One of the days on which another part of the law begins to apply."""
+
+    day: date
+    title: str
+    # The provision to read about it.
+    ref: str
+
+
+STAGES = (
+    Stage(FIRST_CHAPTERS.day, "The first prohibitions, and AI literacy", "art_5"),
+    Stage(MODELS_AND_PENALTIES.day, "General-purpose AI models, and most fines", "art_53"),
+    Stage(GENERAL.day, "Most other rules, such as telling people they talk to an AI", "art_50"),
+    Stage(NEW_PROHIBITIONS.day, "Two prohibitions added in July 2026", "art_5"),
+    Stage(HIGH_RISK[0].day, "High-risk systems, such as those for hiring or credit", "anx_III"),
+    Stage(HIGH_RISK[1].day, "High-risk AI in products such as machines and toys", "anx_I"),
+)
+
+
 def application(ref: str, division: tuple[str, ...]) -> tuple[Milestone, ...]:
     """The dates for a reference such as "art_5.1.ba"; an annex has none of its own."""
     if not ref.startswith("art_"):

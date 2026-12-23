@@ -153,3 +153,9 @@ def test_a_number_written_in_the_text_of_an_annex_becomes_its_label():
     assert [(line.label, line.text) for line in provision.lines] == [
         ("3.1.", "The application shall include:")
     ]
+
+
+def test_a_stray_quotation_mark_after_a_title_is_left_out():
+    (provision,) = read_law(law(article("1", "Subject matter'", paragraph("1.", "Text."))))
+
+    assert provision.title == "Subject matter"

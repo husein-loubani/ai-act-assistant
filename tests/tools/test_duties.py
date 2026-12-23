@@ -12,6 +12,15 @@ def test_an_employer_who_uses_recruitment_software_tells_the_workers():
     assert "2 December 2027" in result.facts[0].value
 
 
+def test_the_one_date_of_high_risk_duties_is_explained():
+    """Article 86 applies from August 2026, but only high-risk systems fall under it."""
+    result = list_duties("deployer", "high_risk", employer=True)
+
+    assert result.facts[-1].label == "Why this date"
+    assert result.facts[-1].references == ["art_113"]
+    assert f"{len(result.facts) - 1} duties" in result.summary
+
+
 def test_only_public_bodies_and_the_named_services_assess_fundamental_rights():
     private = list_duties("deployer", "high_risk")
     public = list_duties("deployer", "high_risk", public_body=True)

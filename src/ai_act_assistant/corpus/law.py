@@ -122,7 +122,8 @@ def _titles(element: HtmlElement) -> tuple[str, str]:
     if element.get("id").startswith("art_"):
         name = _text(element.xpath("./p[@class='title-article-norm']")[0])
         titles = element.xpath("./div[@class='eli-title']/p")
-        return name, _text(titles[0]) if titles else ""
+        # The published text has a stray quotation mark at the end of the title of Article 1.
+        return name, _text(titles[0]).removesuffix("'") if titles else ""
     first = [_text(item) for item in element.xpath("./p[@class='title-annex-1']")]
     rest = first[1:] + [_text(item) for item in element.xpath("./p[@class='title-annex-2']")]
     return first[0].replace("ANNEX", "Annex"), " ".join(rest)

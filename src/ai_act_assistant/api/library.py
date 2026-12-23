@@ -12,7 +12,7 @@ from ai_act_assistant import config
 from ai_act_assistant.api.services import SharedDep
 from ai_act_assistant.corpus.names import line_keys
 from ai_act_assistant.corpus.provisions import Provision
-from ai_act_assistant.corpus.timeline import application
+from ai_act_assistant.corpus.timeline import STAGES, application
 
 router = APIRouter(prefix="/api", tags=["library"])
 
@@ -58,6 +58,14 @@ class ProvisionText(BaseModel):
     url: str
     previous: str | None
     next: str | None
+
+
+class StageOfLaw(BaseModel):
+    day: date
+    title: str
+    document: str
+    provision: str
+    has_begun: bool
 
 
 class LawVersions(BaseModel):
@@ -141,6 +149,21 @@ def read_provision(
         previous=keys[position - 1] if position else None,
         next=keys[position + 1] if position + 1 < len(keys) else None,
     )
+
+
+@router.get("/stages")
+def list_stages() -> list[StageOfLaw]:
+    """The days on which the parts of the law begin to apply."""
+    return [
+        StageOfLaw(
+            day=stage.day,
+            title=stage.title,
+            document=config.LAW,
+            provision=stage.ref,
+            has_begun=stage.day <= date.today(),
+        )
+        for stage in STAGES
+    ]
 
 
 @router.get("/knowledge")

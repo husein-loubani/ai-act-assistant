@@ -10,11 +10,15 @@ import httpx
 
 from ai_act_assistant import config
 
+# Asked through the link from a consolidated text to its act: a search over all CELEX numbers
+# gives the same answer, but takes half a minute.
 VERSIONS_QUERY = """
 PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 SELECT DISTINCT ?celex WHERE {{
-  ?work cdm:resource_legal_id_celex ?celex .
-  FILTER(STRSTARTS(STR(?celex), "{base}-"))
+  ?act cdm:resource_legal_id_celex "{act}"^^xsd:string .
+  ?text cdm:act_consolidated_based_on_resource_legal ?act ;
+        cdm:resource_legal_id_celex ?celex .
 }}
 """
 
@@ -87,7 +91,7 @@ def fetch(document: str, folder: Path, client: httpx.Client) -> list[bytes]:
 
 def law_versions(client: httpx.Client) -> list[str]:
     """The CELEX numbers of all consolidated texts of the AI Act, oldest first."""
-    query = VERSIONS_QUERY.format(base=config.LAW_BASE_CELEX)
+    query = VERSIONS_QUERY.format(act=config.LAW_ACT_CELEX)
     try:
         response = client.get(
             config.SPARQL_URL,

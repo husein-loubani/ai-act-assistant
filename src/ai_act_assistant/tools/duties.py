@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
+from ai_act_assistant import config
 from ai_act_assistant.corpus.timeline import (
     FIRST_CHAPTERS,
     GENERAL,
@@ -167,6 +168,16 @@ def list_duties(
                 references=list(LITERACY.references),
             )
         )
+    count = len(facts)
+    if duties and risk_class.startswith("high_risk"):
+        facts.append(
+            Fact(
+                label="Why this date",
+                value="the rules that make a system high-risk begin on this day, so an article "
+                "that applies earlier has no high-risk system to cover before it",
+                references=[config.TIMELINE_ARTICLE],
+            )
+        )
     who = f"The {role.replace('_', ' ')} of {CLASS_NAMES[risk_class]}"
-    summary = f"{who} has {len(facts)} duties." if facts else f"{who} has no duties of its own."
+    summary = f"{who} has {count} duties." if count else f"{who} has no duties of its own."
     return ToolResult(title="Duties", summary=summary, facts=facts, questions=questions)
