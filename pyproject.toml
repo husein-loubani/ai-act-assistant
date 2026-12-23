@@ -9,6 +9,7 @@ dependencies = [
     "langchain>=1.4",
     "langchain-openrouter>=0.2.9",
     "langchain-text-splitters>=1.1",
+    "langfuse>=4.18",
     "lxml>=6.0",
     "mcp>=2.3",
     "numpy>=2.0",

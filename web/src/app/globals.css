@@ -300,6 +300,21 @@ input[type="checkbox"] {
 .choices {
   display: grid;
 }
+.undo {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding-inline: 0.5rem;
+  font-size: 0.9375rem;
+}
+.undo:empty {
+  display: none;
+}
+.undo span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .choices button,
 .past li button:first-child {
   justify-content: start;
@@ -1263,7 +1278,22 @@ meter::-moz-meter-bar {
     opacity: 0;
   }
 }
+.narrow-only {
+  display: none;
+}
 @media (max-width: 34rem) {
+  .wide-only {
+    display: none;
+  }
+  .narrow-only {
+    display: inline;
+  }
+  .model select {
+    padding-inline: 0.3rem 0;
+  }
+  .composer-bar .quiet svg {
+    display: none;
+  }
   .tool dl > div {
     grid-template-columns: minmax(0, 1fr);
   }

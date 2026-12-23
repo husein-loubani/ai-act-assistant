@@ -15,6 +15,7 @@ from ai_act_assistant.assistant import AssistantError, InputError
 from ai_act_assistant.events import Done, Event, Failed, Refused, ToolUse, Waiting
 from ai_act_assistant.ledger import BudgetError
 from ai_act_assistant.query import Exchange
+from ai_act_assistant.tracing import trace
 
 router = APIRouter(prefix="/api/conversations", tags=["conversations"])
 ModelId = Literal[tuple(config.CHAT_MODELS)]
@@ -43,6 +44,11 @@ def conversation(conversation_id: str, shared: SharedDep) -> Conversation:
 
 
 def _answer(shared: Services, talk: Conversation, asked: Question) -> Iterator[Event]:
+    with trace(talk.id):
+        yield from _events(shared, talk, asked)
+
+
+def _events(shared: Services, talk: Conversation, asked: Question) -> Iterator[Event]:
     tools = []
     for event in shared.assistant.answer(
         asked.question,

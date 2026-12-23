@@ -42,6 +42,7 @@ interface Chat {
   open: (id: string) => void;
   startNew: () => void;
   remove: (id: string) => void;
+  restore: (conversation: Conversation) => void;
 }
 
 const Context = createContext<Chat | null>(null);
@@ -215,6 +216,12 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         latest.current = rest.length ? rest : [newConversation()];
         setConversations(latest.current);
         if (id === active) setActive(latest.current[0]!.id);
+      },
+      restore(conversation) {
+        // The server has deleted its copy, so it starts anew with the next question.
+        latest.current = [{ ...conversation, serverId: "" }, ...latest.current];
+        setConversations(latest.current);
+        setActive(conversation.id);
       },
     }),
     [ready, conversations, current, draft, busy, active, update, run, changeTurn, onServer],

@@ -109,7 +109,16 @@ export function Composer({
         <Menu
           up
           icon={current.description ? <FileCheck aria-hidden /> : <FilePlus aria-hidden />}
-          label={current.description ? "System described" : "Describe your system"}
+          label={
+            <>
+              <span className="wide-only">
+                {current.description ? "System described" : "Describe your system"}
+              </span>
+              <span className="narrow-only">
+                {current.description ? "System saved" : "Your system"}
+              </span>
+            </>
+          }
         >
           {(close) => (
             <SystemDescription limit={options?.max_description_chars ?? 4000} close={close} />

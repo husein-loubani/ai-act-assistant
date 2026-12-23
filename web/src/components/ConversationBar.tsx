@@ -4,7 +4,7 @@ import { Download, History, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { request } from "@/lib/api";
 import { useChat } from "@/lib/ChatProvider";
-import { titleOf } from "@/lib/chat";
+import { type Conversation, titleOf } from "@/lib/chat";
 import {
   download,
   type ExportFormat,
@@ -61,7 +61,8 @@ function ExportList({ close }: { close: () => void }) {
 }
 
 function PastConversations({ close }: { close: () => void }) {
-  const { conversations, current, open, remove } = useChat();
+  const { conversations, current, open, remove, restore } = useChat();
+  const [deleted, setDeleted] = useState<Conversation | null>(null);
   const [keep, setKeep] = useState(keepsOnDevice);
   const past = conversations
     .filter((item) => item.turns.length > 0)
@@ -86,13 +87,33 @@ function PastConversations({ close }: { close: () => void }) {
               type="button"
               className="icon"
               aria-label={`Delete: ${titleOf(item)}`}
-              onClick={() => remove(item.id)}
+              onClick={() => {
+                remove(item.id);
+                setDeleted(item);
+              }}
             >
               <Trash2 aria-hidden />
             </button>
           </li>
         ))}
       </ul>
+      <p className="undo" role="status">
+        {deleted && (
+          <>
+            <span>Deleted “{titleOf(deleted)}”</span>
+            <button
+              type="button"
+              className="link"
+              onClick={() => {
+                restore(deleted);
+                setDeleted(null);
+              }}
+            >
+              Undo
+            </button>
+          </>
+        )}
+      </p>
       <label className="check-row">
         <input
           type="checkbox"
@@ -123,7 +144,10 @@ export function ConversationBar() {
         disabled={current.turns.length === 0}
         onClick={startNew}
       >
-        <Plus aria-hidden /> New conversation
+        <Plus aria-hidden />
+        <span>
+          New<span className="wide-only"> conversation</span>
+        </span>
       </button>
       <Menu icon={<History aria-hidden />} label="Conversations">
         {(close) => <PastConversations close={close} />}

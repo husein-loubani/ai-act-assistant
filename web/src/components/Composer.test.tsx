@@ -40,7 +40,7 @@ function show() {
   );
 }
 
-const open = () => userEvent.click(screen.getByRole("button", { name: "Describe your system" }));
+const open = () => userEvent.click(screen.getByRole("button", { name: /Describe your system/ }));
 const system = () => screen.getByLabelText<HTMLTextAreaElement>("Your AI system");
 
 test("closing the panel does not lose what was typed about the system", async () => {
@@ -76,7 +76,7 @@ test("a server that forgot the conversation gets a new one and the description",
   await userEvent.type(system(), "A chatbot");
   await userEvent.click(screen.getByRole("button", { name: "Save description" }));
 
-  expect(await screen.findByRole("button", { name: "System described" })).toBeDefined();
+  expect(await screen.findByRole("button", { name: /System described/ })).toBeDefined();
   expect(calls.at(-1)).toBe("PUT /api/conversations/c2/description");
 });
 
