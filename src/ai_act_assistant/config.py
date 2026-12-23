@@ -331,6 +331,11 @@ COMPARED_MODELS = ("anthropic/claude-haiku-5.5", "anthropic/claude-sonnet-5.6")
 # Sonnet costs twenty times as much, so it has to state this share of facts more than Haiku.
 MODEL_MARGIN = 0.05
 JUDGE_MODEL = "anthropic/claude-haiku-5.5"
+# With low effort the judge called correct answers in French or with several amounts wrong.
+JUDGE_EFFORT = "medium"
+# Verdicts a person repeats to check the judge, and the line length of their sheet.
+HAND_CHECK_COUNT = 24
+SHEET_WIDTH = 96
 SECOND_JUDGE_MODEL = "openai/gpt-6-luna"
 JUDGE_MAX_TOKENS = 3000
 # Tools that work something out. A question without an answer in the sources needs none.

@@ -1,6 +1,8 @@
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 
-from ai_act_assistant.tools.fines import calculate_fine
+from ai_act_assistant.tools.fines import FINE_RULES, calculate_fine
 
 
 @pytest.mark.parametrize(
@@ -64,3 +66,22 @@ def test_the_sources_name_the_rule_that_changed_the_ceiling():
 def test_a_negative_turnover_is_refused():
     with pytest.raises(ValueError, match="turnover"):
         calculate_fine("operator_duty", "sme", -1)
+
+
+@given(
+    infringement=st.sampled_from(sorted(FINE_RULES)),
+    size=st.sampled_from(["large", "smc", "sme"]),
+    turnover=st.integers(0, 10**12),
+)
+def test_the_ceiling_is_one_of_the_two_values_and_never_higher_for_a_smaller_company(
+    infringement, size, turnover
+):
+    def ceiling(company_size):
+        fact = calculate_fine(infringement, company_size, turnover).facts[0]
+        return int(fact.value.removeprefix("EUR ").replace(",", ""))
+
+    rule = FINE_RULES[infringement]
+    share = round(turnover * rule.percent / 100)
+
+    assert min(abs(ceiling(size) - value) for value in (rule.amount, share)) <= 1
+    assert ceiling("sme") <= ceiling("smc") <= ceiling("large")

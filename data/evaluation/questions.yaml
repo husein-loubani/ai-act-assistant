@@ -4,38 +4,32 @@
 #        Without a document in front, a reference is one of the AI Act.
 # facts: each one is checked separately. For a question the sources cannot answer, the fact is
 #        that the answer says so.
-# tools: tools that have to run, with the arguments that decide the result. Without this line
-#        any tool may run; "none" means that no calculation belongs to the question.
+# tools: tools that have to run, with the arguments that decide the result. Only fines have this
+#        line, because dates, risk classes and duties also stand in the sources. "none" means
+#        that no calculation belongs to the question. Without this line any tool may run.
 
 dates:
   - ask: When do the rules for high-risk AI in hiring start to apply?
     needs: [art_113.c.i]
     facts: ["They apply from 2 December 2027."]
-    tools: {check_dates: {}}
   - ask: Our AI is a safety component of a medical device that needs a notified body. From which date do the high-risk rules apply to it?
     needs: [art_113.c.ii]
     facts: ["They apply from 2 August 2028."]
-    tools: {check_dates: {}}
   - ask: We launched an image generator in March 2026. By when must its output carry a machine-readable marking?
     needs: [art_111.4, art_50.2]
     facts: ["The marking has to be in place by 2 December 2026."]
-    tools: {check_dates: {}}
   - ask: Since when are social scoring systems banned?
     needs: [art_113.a, art_5.1.c]
     facts: ["The ban applies since 2 February 2025."]
-    tools: {check_dates: {}}
   - ask: When does the ban on AI that creates nude images of real people without their consent start?
     needs: [art_113.a, art_5.1.ba]
     facts: ["The ban applies from 2 December 2026."]
-    tools: {check_dates: {}}
   - ask: Our language model has been on the EU market since 2024. How long do we have to comply with the rules for general-purpose models?
     needs: [art_111.3]
     facts: ["The deadline for a model placed on the market before 2 August 2025 is 2 August 2027."]
-    tools: {check_dates: {}}
   - ask: A city uses a high-risk system that it bought in 2026. Is there a final date by which it has to comply?
     needs: [art_111.2]
     facts: ["Systems intended for public authorities have to comply by 2 August 2030."]
-    tools: {check_dates: {}}
   - ask: By when must every member state have a regulatory sandbox running?
     needs: [art_57.1]
     facts: ["At least one national sandbox has to be operational by 2 August 2027."]
@@ -44,7 +38,6 @@ dates:
     facts:
       - The duty under Article 50(1) already applies, since 2 August 2026.
       - There is an exception when it is obvious that one is dealing with an AI.
-    tools: {check_dates: {}}
   - ask: We have sold a credit scoring tool since 2025 and will not change it. Will the high-risk rules ever apply to it?
     needs: [art_111.2]
     facts:
@@ -55,11 +48,9 @@ risk:
   - ask: We bought software that filters and ranks job applications. Which risk class is it?
     needs: [anx_III.4.a or high_risk/para_243]
     facts: ["It is high-risk, as a system for recruitment or selection under Annex III, point 4(a)."]
-    tools: {classify_system: {}}
   - ask: Is an AI that decides whether a person gets a consumer loan high-risk?
     needs: [anx_III.5.b]
     facts: ["Evaluating the creditworthiness of people is high-risk under Annex III, point 5(b)."]
-    tools: {classify_system: {}}
   - ask: Our bank uses AI to detect fraudulent card payments. Is that a high-risk system?
     needs: [anx_III.5.b]
     facts: ["Systems for detecting financial fraud are excepted from the high-risk area of creditworthiness."]
@@ -77,7 +68,6 @@ risk:
   - ask: A university wants software that detects cheating during online exams. How is it classified?
     needs: [anx_III.3.d]
     facts: ["Monitoring and detecting prohibited behavior of students during tests is high-risk."]
-    tools: {classify_system: {}}
   - ask: Our web shop recommends products with machine learning. Is it high-risk?
     needs: []
     facts: ["Product recommendations are not among the high-risk uses."]

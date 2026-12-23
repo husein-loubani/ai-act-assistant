@@ -1,5 +1,6 @@
 """
-Run the evaluation: `python -m ai_act_assistant.evaluation search|answers|guard|talks|final`.
+Run the evaluation: `python -m ai_act_assistant.evaluation search|answers|guard|talks|final`,
+and `sheet` and `hand` to check the judge by hand.
 
 `search`, `answers` and the first part of `guard` use the half of the questions that is there
 for choosing. `final` opens the sealed half once, for the settings that were chosen. Every
@@ -20,7 +21,7 @@ from ai_act_assistant import config
 from ai_act_assistant.assistant import Assistant
 from ai_act_assistant.corpus import Corpus, build_corpus
 from ai_act_assistant.corpus.passages import fixed_passages
-from ai_act_assistant.evaluation import answers, guards, judge, report, retrieval, talks
+from ai_act_assistant.evaluation import answers, guards, hand_check, judge, report, retrieval, talks
 from ai_act_assistant.evaluation.cache import ResultCache
 from ai_act_assistant.evaluation.cases import (
     Case,
@@ -52,6 +53,14 @@ class Bench:
     def model(self, model_id: str, max_tokens: int = config.ANSWER_MAX_TOKENS):
         return build_chat_model(model_id, self.ledger, max_tokens=max_tokens)
 
+    def judge(self, model_id: str):
+        return build_chat_model(
+            model_id,
+            self.ledger,
+            max_tokens=config.JUDGE_MAX_TOKENS,
+            effort=config.JUDGE_EFFORT,
+        )
+
     @cached_property
     def searcher(self):
         return build_searcher(self.corpus, self.service)
@@ -67,11 +76,11 @@ class Bench:
         )
 
     def judge_facts(self, case: Case, text: str, judge_id: str = config.JUDGE_MODEL) -> list[str]:
-        model = self.model(judge_id, config.JUDGE_MAX_TOKENS)
+        model = self.judge(judge_id)
         return judge.judge_facts(case.ask, text, case.facts, model, judge_id, self.cache)
 
     def judge_citations(self, record: dict) -> list[dict]:
-        model = self.model(config.JUDGE_MODEL, config.JUDGE_MAX_TOKENS)
+        model = self.judge(config.JUDGE_MODEL)
         return judge.judge_citations(
             record["text"], record["sources"], model, config.JUDGE_MODEL, self.cache
         )
@@ -160,6 +169,7 @@ def answer_rows(
             "repeat": repeat,
             "ask": case.ask,
             "answer": record.get("labeled") or record["text"],
+            "facts": case.facts,
             "verdicts": verdicts,
             "facts_stated": verdicts.count("stated") / len(verdicts),
             "contradicted": verdicts.count("contradicted") / len(verdicts),
@@ -323,7 +333,29 @@ def final(bench: Bench) -> None:
     show(report.save(pd.DataFrame([report.agreement(first, second)]), "judge_agreement"))
 
 
-RUNS = {"search": search, "answers": answer, "guard": guard, "talks": talk, "final": final}
+def sheet(bench: Bench) -> None:
+    """Write the sheet with which a person checks the judge."""
+    path = config.EVALUATION_CACHE / "final_rows.jsonl"
+    rows = pd.read_json(path, lines=True).query("way == 'app'").to_dict("records")
+    hand_check.save(hand_check.draw(rows))
+    print(f"Fill in {config.EVALUATION_DIR / hand_check.SHEET}\n")
+
+
+def hand(bench: Bench) -> None:
+    """Compare the filled sheet with the judge."""
+    items = hand_check.load()
+    show(report.save(pd.DataFrame([hand_check.agreement(items)]), "hand_check"))
+
+
+RUNS = {
+    "search": search,
+    "answers": answer,
+    "guard": guard,
+    "talks": talk,
+    "final": final,
+    "sheet": sheet,
+    "hand": hand,
+}
 
 
 def main(argv: Sequence[str] | None = None) -> int:

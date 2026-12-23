@@ -13,7 +13,9 @@ def results(tmp_path):
 
 
 def verdicts(*pairs):
-    return {"facts": [{"number": number, "verdict": verdict} for number, verdict in pairs]}
+    return {
+        "facts": [{"number": number, "quote": "", "verdict": verdict} for number, verdict in pairs]
+    }
 
 
 def test_the_verdicts_come_back_in_the_order_of_the_facts(results):

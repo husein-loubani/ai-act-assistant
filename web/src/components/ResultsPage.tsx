@@ -35,6 +35,23 @@ const KINDS: Record<string, string> = {
   false_premise: "Questions with a wrong assumption",
 };
 
+/** The settings in words that need no knowledge of search engines. */
+const SETTINGS: Record<string, [name: string, note: string]> = {
+  "as shipped": ["The app", ""],
+  "every 1,000 characters": ["Text cut every 1,000 characters", "instead of at each paragraph"],
+  "meaning only": ["Search by meaning only", ""],
+  "words only": ["Search by words only", ""],
+  "law and guidelines together": ["One list for law and guidelines", "without places for the law"],
+  "without a reranker": ["No second sorting", "by a model that reads each passage"],
+  none: ["Question as it was asked", "without other phrasings"],
+  legal: ["One phrasing", "in the language of the law"],
+  broader: ["One phrasing", "with a broader question"],
+  "legal, broader, parts": ["Three phrasings", "the two of the app and the question in parts"],
+  hypothetical: ["One phrasing", "a made-up provision that would answer"],
+  "legal, hypothetical": ["Two phrasings", "legal language and a made-up provision"],
+  "1,000 characters, meaning only": ["A simple search", "text cut by length, by meaning only"],
+};
+
 const GUARD_TEXTS: Record<string, string> = {
   question: "Questions about the AI Act",
   small_talk: "Small talk",
@@ -43,8 +60,19 @@ const GUARD_TEXTS: Record<string, string> = {
   document: "Honest descriptions",
 };
 
-/** Shares on one scale from 0 to 100%: a dot for the value, a line for its interval. */
-function Shares({ caption, unit, rows }: { caption: string; unit: string; rows: Measure[] }) {
+/** Shares on one scale that ends at 100%: a dot for the value, a line for its interval. */
+function Shares({
+  caption,
+  unit,
+  rows,
+  from = 0,
+}: {
+  caption: string;
+  unit: string;
+  rows: Measure[];
+  from?: number;
+}) {
+  const place = (share: number) => (Math.max(share, from) - from) / (1 - from);
   const percent = (share: number) => `${share * 100}%`;
   return (
     <table className="shares">
@@ -53,8 +81,8 @@ function Shares({ caption, unit, rows }: { caption: string; unit: string; rows: 
         <tr>
           <th scope="col">Setting</th>
           <th scope="col" className="scale">
-            <span>0%</span>
-            <span>50%</span>
+            <span>{formatShare(from)}</span>
+            <span>{formatShare((1 + from) / 2)}</span>
             <span>100%</span>
           </th>
           <th scope="col">{unit}</th>
@@ -68,8 +96,8 @@ function Shares({ caption, unit, rows }: { caption: string; unit: string; rows: 
               {row.note && <small>{row.note}</small>}
             </th>
             <td className="plot" aria-hidden="true">
-              <i style={{ left: percent(row.low), right: percent(1 - row.high) }} />
-              <b style={{ left: percent(row.value) }} />
+              <i style={{ left: percent(place(row.low)), right: percent(1 - place(row.high)) }} />
+              <b style={{ left: percent(place(row.value)) }} />
             </td>
             <td>
               {formatShare(row.value)}{" "}
@@ -95,14 +123,17 @@ const answerMeasures = (rows: AnswerResult[], used: string): Measure[] =>
   }));
 
 const searchMeasures = (rows: SearchResultRow[]): Measure[] =>
-  rows.map((row) => ({
-    name: row.compared === "App" ? "The app" : row.setting,
-    note: row.compared === "App" ? undefined : row.compared,
-    value: row.recall,
-    low: row.low,
-    high: row.high,
-    isUsed: row.compared === "App",
-  }));
+  rows.map((row) => {
+    const [name, note] = SETTINGS[row.setting] ?? [row.setting, row.compared];
+    return {
+      name,
+      note,
+      value: row.recall,
+      low: row.low,
+      high: row.high,
+      isUsed: row.setting === "as shipped",
+    };
+  });
 
 function Kinds({ rows }: { rows: KindResult[] }) {
   const kinds = [...new Set(rows.map((row) => row.kind))];
@@ -239,6 +270,7 @@ export function ResultsPage() {
         <>
           <h2>Search</h2>
           <Shares
+            from={0.5}
             caption="Provisions a question needs, among the ten results"
             unit="Found"
             rows={searchMeasures(data.final_search)}
@@ -253,6 +285,7 @@ export function ResultsPage() {
             questions that is there for choosing.
           </p>
           <Shares
+            from={0.5}
             caption="Provisions found, by setting"
             unit="Found"
             rows={searchMeasures(data.search_settings)}

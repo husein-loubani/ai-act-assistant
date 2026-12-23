@@ -60,3 +60,22 @@ select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "FAST"]
 testpaths = ["tests"]
 pythonpath = ["tests"]
 addopts = "--import-mode=importlib"
+
+# The code that decides what is refused, calculated, cited and billed. Run by hand: `mutmut run`.
+[tool.mutmut]
+source_paths = ["src/ai_act_assistant"]
+only_mutate = [
+    "src/ai_act_assistant/guard.py",
+    "src/ai_act_assistant/ledger.py",
+    "src/ai_act_assistant/sources.py",
+    "src/ai_act_assistant/tools/fines.py",
+    "src/ai_act_assistant/tools/risk.py",
+]
+pytest_add_cli_args_test_selection = [
+    "tests/test_guard.py",
+    "tests/test_ledger.py",
+    "tests/test_sources.py",
+    "tests/tools/test_fines.py",
+    "tests/tools/test_risk.py",
+]
+also_copy = ["src", "tests"]

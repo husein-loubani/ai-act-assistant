@@ -14,12 +14,15 @@ from typing import Literal
 from langchain_core.language_models import BaseChatModel
 from pydantic import BaseModel, Field
 
+from ai_act_assistant import config
 from ai_act_assistant.evaluation.cache import ResultCache
 from ai_act_assistant.texts import load_prompt, wrap_untrusted
 
 
 class FactVerdict(BaseModel):
     number: int
+    # Written before the verdict, so the verdict rests on words that are there.
+    quote: str = Field(description="The words of the answer that come closest to the fact.")
     verdict: Literal["stated", "missing", "contradicted"]
 
 
@@ -70,6 +73,7 @@ def judge_facts(
         return [verdicts[number] for number in sorted(verdicts)]
 
     inputs = {"ask": ask, "answer": answer, "facts": list(facts), "judge": judge_id}
+    inputs["effort"] = config.JUDGE_EFFORT
     return cache.get_or_run("facts", __name__, inputs, run)
 
 
@@ -92,4 +96,5 @@ def judge_citations(
 
     texts = [[source["number"], source["text"]] for source in sources]
     inputs = {"answer": answer, "sources": texts, "judge": judge_id}
+    inputs["effort"] = config.JUDGE_EFFORT
     return cache.get_or_run("citations", __name__, inputs, run)
