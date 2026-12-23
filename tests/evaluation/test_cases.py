@@ -1,10 +1,13 @@
 import pytest
 
 from ai_act_assistant import config
+from ai_act_assistant.corpus import Corpus
+from ai_act_assistant.corpus.passages import covers
 from ai_act_assistant.evaluation.cases import (
     load_conversations,
     load_guard_texts,
     load_questions,
+    load_searches,
 )
 
 QUESTIONS = """
@@ -77,6 +80,20 @@ def test_a_conversation_keeps_its_description_and_the_order_of_its_turns(folder)
 
     assert talk.description == "We sell a chatbot."
     assert [turn.ask for turn in talk.turns] == ["Which class?", "Thanks!"]
+
+
+def test_every_search_question_names_provisions_that_exist():
+    path = config.CORPUS_PATH
+    if not path.exists():
+        pytest.skip("needs the corpus: ai-act ingest")
+    refs = {ref for passage in Corpus.load(path).passages for ref in passage.refs}
+
+    cases = load_searches()
+
+    assert all(any(covers(name, ref) for ref in refs) for c in cases for n in c.needs for name in n)
+    assert not {case.ask for case in cases} & {case.ask for case in load_questions()}
+    halves = [sum(c.half == half for c in cases) for half in (config.CHOOSING, config.SEALED)]
+    assert halves[0] == halves[1]
 
 
 def test_the_shipped_files_are_complete():

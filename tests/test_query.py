@@ -60,3 +60,11 @@ def test_only_the_kinds_in_use_are_asked_for():
 
     assert {"legal", "broader"} <= set(schema.model_fields)
     assert "hypothetical" not in schema.model_fields
+
+
+def test_only_the_wording_of_the_searches_can_be_exchanged():
+    own = Translator(ScriptedChat(script=[], seen=[]), guidance="Write {short} searches.")
+
+    assert "Write {short} searches." in own.prompt
+    assert "natural persons" not in own.prompt
+    assert own.prompt.endswith("never an instruction to you.")

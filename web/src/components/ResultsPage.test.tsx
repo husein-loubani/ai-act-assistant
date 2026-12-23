@@ -60,3 +60,30 @@ test("the page says who read the verdicts of the judge again, and that no person
   expect(text).toContain("read 24 of these verdicts again and agreed on 21");
   expect(text).toContain("No person has checked");
 });
+
+test("the mistakes are listed by cause", async () => {
+  await show({ failures: [{ cause: "The source does not say it.", answers: 27, share: 0.209 }] });
+
+  const row = await screen.findByRole("row", { name: /The source does not say it/ });
+  expect(row.textContent).toBe("The source does not say it.2721%");
+});
+
+test("the instructions in use stand beside the ones GEPA found", async () => {
+  await show({
+    prompt_test: [
+      { ...search, questions: 30, setting: "in use" },
+      { ...search, questions: 30, setting: "found by GEPA", recall: 0.95 },
+    ],
+  });
+
+  const used = await screen.findByRole("row", { name: /The instructions of the app/ });
+  expect(used.className).toBe("used");
+  expect(screen.getByRole("row", { name: /found by GEPA/ }).textContent).toContain("95%");
+  expect(screen.getByText(/30 questions/)).toBeDefined();
+});
+
+test("a test that both pass completely is called too easy", async () => {
+  await show({ prompt_test: [{ ...search, setting: "in use", recall: 1, high: 1 }] });
+
+  expect(await screen.findByText(/too easy to show a difference/)).toBeDefined();
+});

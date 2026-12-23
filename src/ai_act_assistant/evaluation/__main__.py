@@ -1,6 +1,8 @@
 """
 Run the evaluation: `python -m ai_act_assistant.evaluation search|answers|guard|talks|final`,
-and `sheet` and `review` to compare the judge with an AI model of another company.
+`sheet` and `review` to compare the judge with an AI model of another company, `failures` to
+sort the mistakes by cause, and `prompt` and `prompt-test` to look for better instructions for
+the search and to test them.
 
 `search`, `answers` and the first part of `guard` use the half of the questions that is there
 for choosing. `final` opens the sealed half once, for the settings that were chosen. Every
@@ -24,9 +26,11 @@ from ai_act_assistant.corpus.passages import fixed_passages
 from ai_act_assistant.evaluation import (
     ai_review,
     answers,
+    failures,
     guards,
     judge,
     memory,
+    prompt_search,
     report,
     retrieval,
     talks,
@@ -37,9 +41,11 @@ from ai_act_assistant.evaluation.cases import (
     load_conversations,
     load_guard_texts,
     load_questions,
+    load_searches,
 )
 from ai_act_assistant.guard import Guard, chat_model_guard, decision_model
 from ai_act_assistant.models import build_chat_model
+from ai_act_assistant.query import Translator
 from ai_act_assistant.services import (
     build_guard,
     build_ledger,
@@ -47,10 +53,13 @@ from ai_act_assistant.services import (
     build_service,
     build_translator,
 )
+from ai_act_assistant.texts import load_prompt
 from ai_act_assistant.tools.toolbox import Toolbox
 
 # The answers of the app before its tools gave every statement its own provisions.
 EARLIER_ROWS = "answer_rows_before"
+# The best instructions of the last prompt search.
+FOUND_GUIDANCE = "guidance_found.md"
 
 
 class Bench:
@@ -404,6 +413,58 @@ def review(bench: Bench) -> None:
     show(report.save(pd.DataFrame([ai_review.agreement(items)]), "ai_review"))
 
 
+def failure(bench: Bench) -> None:
+    """Sort the mistakes in the answers to the open questions by cause. Needs no model."""
+    rows = pd.read_json(config.EVALUATION_CACHE / "answer_rows.jsonl", lines=True)
+    show(report.save(failures.failure_table(rows.to_dict("records")), "failures"))
+
+
+def _search_adapter(bench: Bench) -> prompt_search.SearchAdapter:
+    def translator(guidance: str) -> Translator:
+        model = bench.model(config.TRANSLATE_MODEL, config.SHORT_MAX_TOKENS)
+        return Translator(model, guidance=guidance)
+
+    return prompt_search.SearchAdapter(bench.searcher, translator, bench.cache)
+
+
+def prompt(bench: Bench) -> None:
+    """Look for better instructions with the open questions of both files."""
+    model = build_chat_model(
+        config.PROMPT_WRITER,
+        bench.ledger,
+        max_tokens=config.PROMPT_WRITER_TOKENS,
+        effort=config.JUDGE_EFFORT,
+        public=True,
+    )
+    result = prompt_search.search(
+        [*load_searches(), *load_questions()],
+        _search_adapter(bench),
+        prompt_search.writer(model, bench.cache),
+        seed=load_prompt("translate_guidance"),
+        stop=prompt_search.SpendingStop(bench.ledger),
+    )
+    show(report.save(prompt_search.candidates_table(result), "prompt_search"))
+    found = result.best_candidate[prompt_search.COMPONENT]
+    (config.EVALUATION_DIR / FOUND_GUIDANCE).write_text(f"{found}\n", encoding="utf-8")
+    print(found, "\n")
+
+
+def prompt_test(bench: Bench) -> None:
+    """Ask the sealed search questions once, with the present instructions and the found ones."""
+    found = (config.EVALUATION_DIR / FOUND_GUIDANCE).read_text(encoding="utf-8").strip()
+    names = ("in use", "found by GEPA")
+    prompts = dict(zip(names, (load_prompt("translate_guidance"), found), strict=True))
+    cases = _half(load_searches(), config.SEALED)
+    rows = prompt_search.compare(cases, _search_adapter(bench), prompts)
+    keep_rows(rows, "prompt_rows")
+    show(report.save(report.search_table(rows), "prompt_test"))
+    show(
+        report.save(
+            pd.DataFrame([report.paired_gap(rows, "recall", "variant", *names)]), "prompt_gap"
+        )
+    )
+
+
 RUNS = {
     "search": search,
     "answers": answer,
@@ -412,6 +473,9 @@ RUNS = {
     "final": final,
     "sheet": sheet,
     "review": review,
+    "failures": failure,
+    "prompt": prompt,
+    "prompt-test": prompt_test,
 }
 
 

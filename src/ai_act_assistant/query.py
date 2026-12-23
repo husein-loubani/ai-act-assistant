@@ -56,7 +56,15 @@ def translation_schema(kinds: Sequence[str]) -> type[BaseModel]:
 
 
 class Translator:
-    def __init__(self, model: BaseChatModel, kinds: Sequence[str] = config.TRANSLATIONS) -> None:
+    def __init__(
+        self,
+        model: BaseChatModel,
+        kinds: Sequence[str] = config.TRANSLATIONS,
+        guidance: str | None = None,
+    ) -> None:
+        """`guidance` is how to word the searches; what is data and what is not stays fixed."""
+        guidance = guidance or load_prompt("translate_guidance")
+        self.prompt = load_prompt("translate").format(guidance=guidance)
         self.kinds = tuple(kinds)
         self.schema = translation_schema(self.kinds)
         self._model = model.with_structured_output(self.schema, method="json_schema")
@@ -67,7 +75,7 @@ class Translator:
         parts = [wrap_untrusted("earlier", earlier)] if earlier else []
         text = "\n\n".join([*parts, wrap_untrusted("question", question)])
         try:
-            found = self._model.invoke([("system", load_prompt("translate")), ("human", text)])
+            found = self._model.invoke([("system", self.prompt), ("human", text)])
         except BudgetError:
             raise
         # Whatever went wrong, the question itself can still be searched for.

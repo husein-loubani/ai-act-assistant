@@ -1,0 +1,154 @@
+# Questions only for the search, with the provisions that answer them. They were written before
+# the search for a better translation prompt began, about provisions that questions.yaml leaves
+# out, and in the words of people who do not know the law.
+#
+# As in questions.yaml, odd entries of a kind are for choosing and even ones stay sealed. The
+# sealed ones are used once, to compare the prompt that was found with the one in use.
+
+oversight:
+  - ask: Who in our company may keep an eye on the hiring software? Is any intern good enough?
+    needs: [art_26.2]
+  - ask: Does a high-risk AI need something like an off switch?
+    needs: [art_14.4.e]
+  - ask: Our staff simply accept whatever the computer proposes. Does the law say anything about that habit?
+    needs: [art_14.4.b]
+  - ask: The face recognition of the police reports a match. Is it enough when one officer confirms it?
+    needs: [art_14.5]
+  - ask: We bought a high-risk system and notice that it has become dangerous. What do we have to do as its users?
+    needs: [art_26.5]
+  - ask: We feed the bought scoring tool with our own customer list. Is the quality of that list our problem?
+    needs: [art_26.4]
+
+building:
+  - ask: How good do the examples have to be from which a system for selecting students learns?
+    needs: [art_10.3]
+  - ask: May we look at the ethnic origin of people to find out whether our hiring model is unfair?
+    needs: [art_4a.1]
+  - ask: Do we have to say somewhere how often our high-risk system gets it wrong?
+    needs: [art_15.3 or art_13.3.b]
+  - ask: Someone could slip manipulated examples into what our high-risk model learns from. Does the law ask us to prevent that?
+    needs: [art_15.5]
+  - ask: Does high-risk software have to write down by itself what it did?
+    needs: [art_12.1]
+  - ask: What has to be in the manual that comes with a high-risk system?
+    needs: [art_13.3]
+  - ask: We are eight people. Do we really need the full paperwork for managing quality?
+    needs: [art_63.1 or art_17.2]
+  - ask: Is it enough to think about the dangers of our high-risk system once, before the launch?
+    needs: [art_9.2]
+  - ask: Do we have to consider children especially when we work out what could go wrong with our high-risk system?
+    needs: [art_9.9]
+  - ask: May a small company hand in a shorter description of how its high-risk system was built?
+    needs: [art_11.1]
+  - ask: We sell software, so there is no box for a sticker. Where does the CE mark go?
+    needs: [art_48.2 or art_48.3]
+  - ask: For how long is the approval of the testing body good, and can we extend it?
+    needs: [art_44.2]
+
+after_the_sale:
+  - ask: We found out that the high-risk system we sold does not follow the rules. What now?
+    needs: [art_20.1]
+  - ask: Do we have to go on collecting information about our high-risk product once customers have it?
+    needs: [art_72.1 or art_72.2]
+  - ask: Can officials demand to see the program code of our high-risk system?
+    needs: [art_74.13]
+  - ask: We decided that our product is harmless, and the authority disagrees. What happens then?
+    needs: [art_80.1 or art_80.2]
+  - ask: An authority says our AI is a danger to people. How much time do we get to repair it?
+    needs: [art_79.2]
+  - ask: Who checks the AI of a bank, the financial watchdog or somebody else?
+    needs: [art_74.6]
+
+suppliers:
+  - ask: We rebuilt a bought high-risk system so much that it is hardly the same. Who answers for it now?
+    needs: [art_25.1.b]
+  - ask: We took a general chatbot and now let it pick job candidates. Does that make us responsible like its maker?
+    needs: [art_25.1.c]
+  - ask: Another firm delivers only the model inside our high-risk product. Do we need something in writing from them?
+    needs: [art_25.4]
+  - ask: We are only a shop that sells a high-risk product somebody else made. What do we have to look at first?
+    needs: [art_24.1]
+  - ask: We are a dealer, and a high-risk product in our warehouse seems to break the rules. May we still sell it?
+    needs: [art_24.2]
+  - ask: We made the original system and a customer turned it into something high-risk. Do we still have to help them?
+    needs: [art_25.2]
+
+people:
+  - ask: Where can I complain when I think that a company ignores the AI Act?
+    needs: [art_85]
+  - ask: My employer builds AI and ignores the rules. Am I safe if I tell somebody?
+    needs: [art_87]
+  - ask: My hospital asks me to take part in a trial of a new AI. What do they have to tell me first?
+    needs: [art_61.1]
+  - ask: I take part in a trial of an AI in real life. Can I drop out whenever I want?
+    needs: [art_60.5 or art_61.1.c]
+  - ask: The cameras in a shop guess what mood I am in. Do they have to tell me?
+    needs: [art_50.3]
+  - ask: Does anybody have to tell me that a computer helped decide about my benefits?
+    needs: [art_26.11]
+
+trying_out:
+  - ask: Does it cost a start-up anything to join a sandbox?
+    needs: [art_58.2.d]
+  - ask: We follow the advice we get in the sandbox and still break a rule. Will we be fined?
+    needs: [art_57.12]
+  - ask: For how many months may we try our high-risk product on real people before we sell it?
+    needs: [art_60.4.f]
+  - ask: Who pays when our trial with real people hurts somebody?
+    needs: [art_60.9]
+  - ask: What help does a small firm get from its country with all these rules?
+    needs: [art_62.1]
+  - ask: Lives are in danger and the only AI that helps has not been checked yet. May it be used?
+    needs: [art_46.1 or art_46.2]
+
+areas:
+  - ask: Our software decides which emergency call gets an ambulance first. Is it high-risk?
+    needs: [anx_III.5.d]
+  - ask: Is an AI that runs the traffic lights of a city high-risk?
+    needs: [anx_III.2]
+  - ask: A party wants an AI that finds out how to change the vote of people. In which class is that?
+    needs: [anx_III.8.b]
+  - ask: Is a lie detector for asylum seekers high-risk?
+    needs: [anx_III.7.a]
+  - ask: Can a judge let an AI look up the law and apply it to the case?
+    needs: [anx_III.8.a]
+  - ask: A school lets software decide which pupils get a place. In which class is that?
+    needs: [anx_III.3.a]
+  - ask: We sell health insurance and an AI sets the price for each customer. Is that high-risk?
+    needs: [anx_III.5.c]
+  - ask: An AI controls the brakes of a lift. Is it high-risk although lifts are not on the list of areas?
+    needs: [art_6.1]
+
+bans:
+  - ask: A talking toy pushes small children to do dangerous things. Is that forbidden?
+    needs: [art_5.1.b]
+  - ask: May the police work out from somebody's character whether they will commit a crime?
+    needs: [art_5.1.d]
+  - ask: May the police scan every face in a football stadium during the match?
+    needs: [art_5.1.h or art_5.2]
+  - ask: Is it allowed to guess from a face which religion somebody has?
+    needs: [art_5.1.g]
+
+models_and_bodies:
+  - ask: We are an American maker of a large language model without an office in Europe. Do we need somebody there?
+    needs: [art_54.1]
+  - ask: Does it help the maker of a language model to sign the code of practice?
+    needs: [art_53.4 or art_55.2]
+  - ask: Can Brussels test our language model itself?
+    needs: [art_92.1 or art_92.3]
+  - ask: We build on the language model of another firm, and they break the rules. Where can we complain as their customer?
+    needs: [art_89.2]
+  - ask: Can the independent scientists raise an alarm about a dangerous model?
+    needs: [art_90.1]
+  - ask: If we follow a European standard, does the law assume that we did it right?
+    needs: [art_40.1]
+
+register:
+  - ask: Can anybody look into the register of high-risk systems?
+    needs: [art_71.4]
+  - ask: A city hall wants to use a high-risk system. Does it have to sign up somewhere first?
+    needs: [art_49.3 or art_26.8]
+  - ask: Our AI is a safety part of a power grid. In which register does it belong?
+    needs: [art_49.5]
+  - ask: Our AI is not risky at all, but we want to follow the rules anyway. Is there something for that?
+    needs: [art_95.1 or art_95.2]

@@ -39,6 +39,7 @@ ai-act-mcp = "ai_act_assistant.mcp_server:main"
 
 [project.optional-dependencies]
 dev = [
+    "gepa>=0.1.4",
     "hypothesis>=6.168",
     "mutmut>=3.10",
     "pytest>=9.0",

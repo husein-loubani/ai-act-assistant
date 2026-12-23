@@ -62,6 +62,26 @@ What the repair of the sources changed, with Haiku on these questions. This chec
 
 The repair made the sources more exact and may have cost some facts. Four answers of 129 now miss a fact, and in two of them it is the same one: a provider who relies on an exemption has to document it. One answer contradicts a fact, the same one as before the repair.
 
+Whether a program can write better instructions for the search. A small model turns every question into searches, and GEPA (Agrawal et al., 2025) looks for better instructions: a stronger model reads which provisions were missed and proposes new ones. For this, 64 questions about other parts of the law were added, half of them kept for one final test. The rule was set before the run: the app changes only if the gain is above zero over its whole interval.
+
+| Instructions | 35 questions GEPA chose with | 32 questions kept for the test |
+|---|---|---|
+| **In use, 347 characters** | 94.3% | **100%** |
+| Best of three found by GEPA, 2,147 characters | 97.1% | 100% |
+
+The instructions in use stay. The gain on the first set is a single question, and on the second both find every provision in all three runs, so this test shows no difference. It could not show a gain either, because its questions turned out too easy: each needs only one provision, and a model wrote them from the law. The two other proposals were worse than the present instructions, at 90%.
+
+Where the mistakes come from, for Haiku on the same questions. Code sorted all 129 answers with the verdicts of the judge, so this shows where to look and is not a reading by a person:
+
+| Cause | Answers |
+|---|---|
+| A statement or a citation is not fully supported by its source | 27 (21%) |
+| A fact is missing, because the search missed its provision | 3 |
+| A fact is missing, although its provision was found | 1 |
+| A statement is wrong | 1 |
+
+Typical cases among the 27 are a sentence that says a little more than its source, and a citation of a provision nearby instead of the right one. The next improvement therefore belongs to the way answers cite, not to the search.
+
 **What the project found:**
 
 - **The law needs places of its own in the search.** The guidelines are longer than the law and use the words of ordinary questions, so in one common list they push it out. Keeping six of the ten places for the law raised the found share from 83% to 95%, more than any other single choice.
@@ -87,14 +107,18 @@ Three of them are equally right on these texts, so speed and price decide. Jev a
 ## What the app does
 
 ```
-Ask             a question in any language, typed or spoken; the answer names its articles, and a click opens the article
-                beside it with the cited lines marked. Follow-up questions, a description of your own
+Ask             a question in any language, typed or dictated; the answer names its articles, and a click opens the
+                article beside it with the cited lines marked. Follow-up questions, a description of your own
                 system that every answer takes into account, three models to choose from, answers read aloud,
                 export as PDF, Markdown, CSV or JSON
+Talk            a spoken conversation: the app listens, writes down the question, answers and reads the answer
+                aloud. Talking interrupts it, and the next question can follow at once
 Read the law    the AI Act and the guidelines, article by article, with the date each applies from and a
                 mark on every line the amendment changed
 Results         the measurements on this page, read from the result tables
 Usage           spending against the limits, speed, tokens read from the cache, warnings, votes
+Kept answers    answers a user marked as not helpful and chose to keep, with a note and a cause, counted by
+                cause and exported as new test questions
 Help            how to ask, how to read an answer, what happens to your text
 ```
 
@@ -123,13 +147,13 @@ question
 
 **Passages follow the law, not a length.** One passage is one paragraph of an article or one numbered paragraph of a guideline, because that is what a lawyer cites. A long one is divided between its points, with the opening sentence repeated. Each carries its document, its rank (law, guideline, draft), whether the amendment changed it, and the date from which it applies, which the code reads from Article 113.
 
-**Methods used:** retrieval-augmented generation (Lewis et al., 2020), BM25 (Robertson and Zaragoza, 2009), reciprocal rank fusion (Cormack et al., 2009), rewriting the question before the search (Ma et al., 2023) and step-back questions (Zheng et al., 2023). Searching with a hypothetical answer (HyDE, Gao et al., 2022) was tried and did not help here.
+**Methods used:** retrieval-augmented generation (Lewis et al., 2020), BM25 (Robertson and Zaragoza, 2009), reciprocal rank fusion (Cormack et al., 2009), rewriting the question before the search (Ma et al., 2023) and step-back questions (Zheng et al., 2023). Searching with a hypothetical answer (HyDE, Gao et al., 2022) and prompts found by GEPA (Agrawal et al., 2025) were tried and did not help here.
 
 **The tools are checked against the law.** The amounts, percentages and dates in the code are compared with the text of the articles each time the knowledge base is loaded. If a future amendment changes one of them, `ai-act ingest` stops and says which.
 
-**Voice stays on the computer.** Whisper (the `small` model through faster-whisper) turns a recording into text on the server, on the processor and without a file. A question of six seconds takes three to five. The text lands in the question field, where it can be corrected before it is sent, and passes the same guard as a typed one. "Read aloud" uses a local voice of the device and refuses a voice that would send the answer to a speech service.
+**Voice stays on the computer.** Whisper (the `small` model through faster-whisper) turns a recording into text on the server, on the processor and without a file. A question of six seconds takes three to five. "Dictate" puts the text into the question field, where it can be corrected before it is sent. "Talk" shows what it understood and sends it after four seconds unless the user stops it or goes on talking. Both pass the same guard as a typed question. The answer is read by a local voice of the device, and the app refuses a voice that would send it to a speech service. This is speech to text and back, not a model that listens and speaks by itself, because an answer about the law has to go through the search and the check of its sources.
 
-**Privacy:** conversations live in the memory of the server for up to six hours and in the tab of the browser. The ledger on disk holds times, models and prices. OpenRouter is told to use only providers that do not train on prompts. Traces go to Langfuse only when its keys are set, and without the texts.
+**Privacy:** conversations live in the memory of the server for up to six hours and in the tab of the browser. The ledger on disk holds times, models and prices. The one text that is stored is an answer the user chooses to keep, with personal data masked, until the user deletes it. Every call that OpenRouter bills goes only to providers that keep nothing (zero data retention) and do not train on prompts. Claude is billed to an Anthropic key, and Anthropic may keep a request for a limited time to find abuse. With `CLAUDE_ZERO_RETENTION=1` Claude runs at providers that keep nothing as well, and OpenRouter bills it. Traces go to Langfuse only when its keys are set, and without the texts.
 
 ## How the brief is covered
 
@@ -142,14 +166,14 @@ question
 | LangChain with OpenRouter, error handling, input validation | `models.py`, `assistant.py`; a backup model, retries, Pydantic limits on every input |
 | Interface with sources, tool results and progress | `web/` (Next.js) |
 | Easy 1 to 4 | history and export, the steps behind each answer, citations, Help page |
-| Voice (not in the brief) | `voice.py`, `web/src/lib/voice.ts` |
+| Voice (not in the brief) | `voice.py`, `web/src/lib/voice.ts`, and `talk.ts` for the spoken conversation |
 | Medium 1: several models | Claude Haiku, Claude Sonnet and GPT-6 Luna to choose from; the two Claude models compared above |
 | Medium 3: prompt injection | the guard on questions and descriptions, and an assistant that is tested with the guard switched off |
 | Medium 5: tokens and costs | per answer and on the Usage page, from OpenRouter's own figures |
 | Medium 6: tool results shown | a card per tool with the articles it rests on |
 | Medium 7: export | PDF, Markdown, CSV, JSON |
 | Medium 9: limits | a spending limit per payer stops all calls |
-| Medium 10: logging and monitoring | Usage page, optional Langfuse traces |
+| Medium 10: logging and monitoring | Usage page, kept answers by cause, optional Langfuse traces |
 | Hard 1: hybrid search | meaning, words and article numbers, joined by rank fusion and a reranker |
 | Hard 2: comparing RAG strategies | twelve searches on the same questions, and the final one against a simple search |
 | Hard 4: several languages | answers in the language of the question; six languages in the test |
@@ -166,7 +190,7 @@ The app also asks the Publications Office once a day whether a newer text of the
 │   └── src/
 │       ├── app/                      <- one folder per page
 │       ├── components/               <- conversation, answer, reader, tool cards, results
-│       └── lib/                      <- API calls, conversations kept in the browser, export
+│       └── lib/                      <- API calls, conversations kept in the browser, voice, export
 ├── src/ai_act_assistant/
 │   ├── config.py                     <- every constant: sources, models, limits, thresholds, wording
 │   ├── corpus/                       <- download, parse the law and the PDFs, start dates, passages
@@ -175,13 +199,14 @@ The app also asks the Publications Office once a day whether a newer text of the
 │   ├── query.py                      <- query translation
 │   ├── guard.py, privacy.py          <- probabilities for unwanted messages; personal data
 │   ├── voice.py                      <- speech to text on this computer
+│   ├── kept.py                       <- answers a user keeps, their causes, and their export as questions
 │   ├── sources.py                    <- numbered sources and the check of the citations
 │   ├── assistant.py, events.py       <- one question from start to end, as a stream of events
 │   ├── models.py, openrouter.py      <- LangChain chat models; decisions, embeddings, reranking
 │   ├── ledger.py, monitor.py         <- the price of every call and its limit; numbers per answer
 │   ├── tracing.py                    <- Langfuse, when its keys are set
 │   ├── services.py                   <- builds the parts of the app from the settings
-│   ├── api/                          <- FastAPI: conversations, the law, usage, PDF export
+│   ├── api/                          <- FastAPI: conversations, the law, usage, kept answers, PDF export
 │   ├── cli.py, mcp_server.py         <- `ai-act` and `ai-act-mcp`
 │   ├── prompts/                      <- every prompt as a text file
 │   └── evaluation/                   <- the test: search, answers, guard, conversations, judges
@@ -225,7 +250,7 @@ One question in the terminal: `uv run ai-act ask "Does our chatbot have to say t
 Checks:
 
 ```bash
-uv run pytest -q                    # 438 tests; the database tests are skipped without PostgreSQL
+uv run pytest -q                    # 473 tests; the database tests are skipped without PostgreSQL
 uv run ruff check .
 uv run ruff format --check .
 uv run mutmut run                   # 1,067 injected bugs in the code that decides, 89% noticed
@@ -235,15 +260,17 @@ cd web && npm run types && npm run lint && npm test && npm run build
 The evaluation writes the tables in `data/processed/`:
 
 ```bash
-uv run python -m ai_act_assistant.evaluation search     # also: answers, guard, talks, final, sheet, review
+uv run python -m ai_act_assistant.evaluation search     # also: answers, guard, talks, final, sheet,
+                                                        # review, failures, prompt, prompt-test
 ```
 
-Finished calls are stored under a hash of their inputs, code, settings and prompts, so a second run costs nothing until one of these changes. From an empty store, `search` costs about $0.25, `answers` about $4 (most of it Sonnet), `talks` about $1.10, `guard` and `final` about $0.50 together.
+Finished calls are stored under a hash of their inputs, code, settings and prompts, so a second run costs nothing until one of these changes. From an empty store, `search` costs about $0.25, `answers` about $4 (most of it Sonnet), `talks` about $1.10, `guard` and `final` about $0.50 together, `prompt` and `prompt-test` about $0.37 together.
 
 ## What to improve next
 
-- **Questions from real users.** The test questions were written from the law with the help of a model. Real ones are vaguer, and the votes in the app are a first way to collect the answers that did not help.
+- **Questions from real users.** The test questions were written from the law with the help of a model. Real ones are vaguer. The page of kept answers can collect the ones that went wrong and turn them into test questions, but nobody has used it for that yet.
 - **A person as the reference for the judge.** So far only models have checked it. `sheet` draws 24 verdicts to be repeated without seeing the judge, and `review` compares the two; a person who knows the law should fill in the next sheet.
 - **Provisions that apply to others.** In one run the app told a start-up about the ceiling of Article 100, which is for institutions of the Union. Each passage could carry whom it addresses, as it already carries its date.
+- **Harder questions for the search.** The app finds everything on the 32 newest questions, so they cannot show whether a change helps. Questions that need several provisions at once would.
 - **More law around the Act.** The GDPR, national rules and court decisions are missing. The app says so, but many real questions touch them.
 - **Hosting.** The app is made for one computer. A public version needs sign-in, a limit per user and conversations that survive a restart.

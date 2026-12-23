@@ -71,18 +71,27 @@ def _case(entry: Mapping, *, case_id: str, kind: str, half: str) -> Case:
         kind=kind,
         ask=entry["ask"],
         needs=tuple(_need(item) for item in entry["needs"]),
-        facts=tuple(entry["facts"]),
+        facts=tuple(entry.get("facts", ())),
         half=half,
         tools={} if tools == "none" else tools,
     )
 
 
-def load_questions(folder: Path = config.EVALUATION_DIR) -> list[Case]:
+def _by_kind(path: Path, prefix: str = "") -> list[Case]:
     return [
-        _case(entry, case_id=f"{kind}-{position + 1}", kind=kind, half=_half(position))
-        for kind, entries in _read(folder / "questions.yaml").items()
+        _case(entry, case_id=f"{prefix}{kind}-{position + 1}", kind=kind, half=_half(position))
+        for kind, entries in _read(path).items()
         for position, entry in enumerate(entries)
     ]
+
+
+def load_questions(folder: Path = config.EVALUATION_DIR) -> list[Case]:
+    return _by_kind(folder / "questions.yaml")
+
+
+def load_searches(folder: Path = config.EVALUATION_DIR) -> list[Case]:
+    """Questions with provisions to find and no facts to state."""
+    return _by_kind(folder / "searches.yaml", "search-")
 
 
 def load_guard_texts(folder: Path = config.EVALUATION_DIR) -> list[GuardText]:

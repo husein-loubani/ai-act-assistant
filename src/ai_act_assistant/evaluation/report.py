@@ -49,7 +49,11 @@ def search_table(rows: Sequence[Mapping]) -> pd.DataFrame:
                 "high": round(high, DIGITS),
                 "spread": round(_spread(group, "recall"), DIGITS),
                 "all_found": round((values == 1).mean(), DIGITS),
-                "characters": round(group["characters"].mean()),
+                **(
+                    {"characters": round(group["characters"].mean())}
+                    if "characters" in group
+                    else {}
+                ),
             }
         )
     return pd.DataFrame(lines)

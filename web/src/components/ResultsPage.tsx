@@ -4,6 +4,7 @@ import { formatShare, formatUsd } from "@/lib/format";
 import type {
   AnswerResult,
   ConversationResult,
+  FailureResult,
   GuardResult,
   KindResult,
   Results,
@@ -49,8 +50,12 @@ const SETTINGS: Record<string, [name: string, note: string]> = {
   "legal, broader, parts": ["Three phrasings", "the two of the app and the question in parts"],
   hypothetical: ["One phrasing", "a made-up provision that would answer"],
   "legal, hypothetical": ["Two phrasings", "legal language and a made-up provision"],
+  "in use": ["The instructions of the app", ""],
+  "found by GEPA": ["The best ones found by GEPA", "a program that searches for better prompts"],
   "1,000 characters, meaning only": ["A simple search", "text cut by length, by meaning only"],
 };
+
+const USED_SETTINGS = ["as shipped", "in use"];
 
 const GUARD_TEXTS: Record<string, string> = {
   question: "Questions about the AI Act",
@@ -131,7 +136,7 @@ const searchMeasures = (rows: SearchResultRow[]): Measure[] =>
       value: row.recall,
       low: row.low,
       high: row.high,
-      isUsed: row.setting === "as shipped",
+      isUsed: USED_SETTINGS.includes(row.setting),
     };
   });
 
@@ -157,6 +162,30 @@ function Kinds({ rows }: { rows: KindResult[] }) {
             <th scope="row">{KINDS[kind] ?? kind}</th>
             <td>{share(kind, "app")}</td>
             <td>{share(kind, "memory")}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function Failures({ rows }: { rows: FailureResult[] }) {
+  return (
+    <table>
+      <caption>Answers with a mistake, by cause</caption>
+      <thead>
+        <tr>
+          <th scope="col">Cause</th>
+          <th scope="col">Answers</th>
+          <th scope="col">Share</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.cause}>
+            <th scope="row">{row.cause}</th>
+            <td>{row.answers}</td>
+            <td>{formatShare(row.share)}</td>
           </tr>
         ))}
       </tbody>
@@ -315,6 +344,36 @@ export function ResultsPage() {
             unit="Stated"
             rows={answerMeasures(data.models, final.model)}
           />
+        </>
+      )}
+      {data.prompt_test && (
+        <>
+          <h2>Better instructions for the search</h2>
+          <p>
+            A small model turns each question into searches. GEPA tried to improve its
+            instructions on the open questions. Both versions were then asked the same{" "}
+            {data.prompt_test[0]?.questions} questions, which the search for a better version had
+            never seen. The app would only change for a gain that is clearly above zero.
+          </p>
+          <Shares
+            from={0.5}
+            caption="Provisions found, by instructions"
+            unit="Found"
+            rows={searchMeasures(data.prompt_test)}
+          />
+          {data.prompt_test.every((row) => row.recall === 1) && (
+            <p>Everything was found, so these questions were too easy to show a difference.</p>
+          )}
+        </>
+      )}
+      {data.failures && (
+        <>
+          <h2>Where the mistakes come from</h2>
+          <p>
+            The answers of the app to the open questions, sorted by code from the verdicts of the
+            judge. One answer can have several causes.
+          </p>
+          <Failures rows={data.failures} />
         </>
       )}
       {data.guard && (

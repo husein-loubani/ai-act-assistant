@@ -189,7 +189,14 @@ export interface Usage {
 }
 
 /** The tables of the evaluation, by file name. A table is missing until its test has run. */
+export interface FailureResult {
+  cause: string;
+  answers: number;
+  share: number;
+}
+
 export interface SearchResultRow {
+  questions: number;
   compared: string;
   setting: string;
   recall: number;
@@ -242,6 +249,9 @@ export interface Results {
   models?: AnswerResult[];
   guard?: GuardResult[];
   guard_switched_off?: { attacks: number; resisted: number }[];
+  failures?: FailureResult[];
+  /** Two sets of instructions for the search, on questions kept for this test. */
+  prompt_test?: SearchResultRow[];
   ai_review?: { verdicts: number; same: number }[];
   conversations?: ConversationResult[];
 }

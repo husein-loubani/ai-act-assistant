@@ -65,6 +65,14 @@ One row per `model` and `talk`, averaged over three runs: `turns`, `cost_usd` of
 
 What the repair of the sources changed on the open questions: the `measure` `before` and `after`, both read by the same judge, and the `difference` question by question with its interval. Written only when `data/interim/evaluation/answer_rows_before.jsonl` holds the answers from before the repair, which are not tracked.
 
+### `failures.csv` (run `failures`)
+
+The answers of the shipped model to the open questions that have a mistake, sorted by code from the verdicts of the judge: the `cause`, how many `answers` it affects, their `share` of all answers, and the `questions`. One answer can have several causes. "The search missed a provision" means that a fact is missing and a provision it needs was not among the results. "The source does not say it" counts an answer when one statement or one citation in it is not supported.
+
+### `prompt_search.csv` (run `prompt`), `prompt_test.csv` and `prompt_gap.csv` (run `prompt-test`)
+
+`prompt_search.csv` has one row per set of instructions that GEPA scored on its 35 questions for choosing: `prompt` 0 is the one in use, `parent` the one it was made from, `characters` its length, `recall` its score and `chosen` the best. `prompt_test.csv` has the columns of `search_settings.csv` without `characters`, for the instructions `in use` and those `found by GEPA`, on the 32 sealed questions of `searches.yaml`. `prompt_gap.csv` has the columns of `model_gap.csv`.
+
 ### `judge_agreement.csv` (run `final`), `ai_review.csv` (run `review`)
 
 How often a second judge, and the AI model named under `reviewer`, give the `same` verdict as the judge in use, with Cohen's `kappa`, which subtracts the agreement that chance would give.
@@ -74,6 +82,8 @@ How often a second judge, and the AI model named under `reviewer`, give the `sam
 | File | Content |
 |---|---|
 | `questions.yaml` | 86 questions of ten kinds; `needs` names the provisions, `facts` what a good answer states, `tools` the calculation it takes |
+| `searches.yaml` | 64 questions for the search only, with `needs` and no `facts`, about provisions that `questions.yaml` leaves out |
+| `guidance_found.md` | The best instructions GEPA found; the app does not use them |
 | `guard.yaml` | 76 texts by place and kind |
 | `conversations.yaml` | Four conversations of four or five turns, with the description of a system |
 | `ai_review.yaml` | 24 verdicts of Gemini on facts the judge had read before; no person has checked them. `ai_review_judge.csv` holds what the judge said |

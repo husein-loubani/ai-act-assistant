@@ -1,0 +1,1 @@
+The search compares meanings and words, and the texts use legal language. Turn the user's last question into search texts that sound like the provisions which would answer it: "deployer" for a company that uses a system, "natural persons" for people, "placing on the market" for selling, "emotion recognition system" for software that reads moods.
