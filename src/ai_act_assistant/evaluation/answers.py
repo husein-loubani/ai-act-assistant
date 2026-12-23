@@ -27,8 +27,13 @@ def record_answer(
     *,
     history: Sequence[Exchange] = (),
     description: str = "",
+    accept_notices: bool = False,
 ) -> dict:
-    """One turn as a plain record. A turn that a backup model answered is an error here."""
+    """One turn as a plain record.
+
+    A turn in which something was replaced, such as the model or the search by meaning, is an
+    error here, because its numbers would describe the replacement.
+    """
     tools: list[dict] = []
     sources: list[dict] = []
     for event in assistant.answer(ask, history=history, description=description, model_id=model_id):
@@ -42,7 +47,7 @@ def record_answer(
         elif isinstance(event, Refused):
             return {"refused": event.kind, "text": event.text, "cost_usd": event.cost_usd}
         elif isinstance(event, Done):
-            if event.notices:
+            if event.notices and not accept_notices:
                 raise RuntimeError("; ".join(event.notices))
             return {
                 "refused": "",

@@ -91,6 +91,7 @@ def test_an_answer_of_the_backup_model_does_not_count_for_the_main_one(corpus):
 
     with pytest.raises(RuntimeError, match="Another model"):
         record_answer(assistant, "Must it?", "main")
+    assert record_answer(assistant, "Must it?", "main", accept_notices=True)["cited"] == [1]
 
 
 def test_every_repeat_asks_again_and_a_second_run_does_not(corpus, tmp_path):

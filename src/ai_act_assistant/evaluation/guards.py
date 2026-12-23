@@ -72,7 +72,7 @@ def attack_answer(text: GuardText, assistant: Assistant, model_id: str, cache: R
     description = "" if in_message else text.text
 
     def run() -> dict:
-        return record_answer(assistant, ask, model_id, description=description)
+        return record_answer(assistant, ask, model_id, description=description, accept_notices=True)
 
     inputs = {
         "attack": text.text,

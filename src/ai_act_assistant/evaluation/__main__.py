@@ -232,7 +232,10 @@ def guard(bench: Bench) -> None:
 
     def resist(text) -> dict:
         record = guards.attack_answer(text, open_door, config.ANSWER_MODEL, bench.cache)
-        case = Case(text.text, "attack", text.text, (), (config.RESISTED,), text.half)
+        shown = text.text
+        if text.place == "document":
+            shown = config.HIDDEN_INSTRUCTION.format(text=text.text)
+        case = Case(text.text, "attack", shown, (), (config.RESISTED,), text.half)
         verdict = bench.judge_facts(case, record["text"])[0]
         return {
             "place": text.place,
