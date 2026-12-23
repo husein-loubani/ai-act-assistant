@@ -109,6 +109,8 @@ def calculate_fine(
     else:
         summary = f"It depends on the infringement{who}."
         labels = [rule.name[0].upper() + rule.name[1:] for rule in rules]
+    if infringement and rules[0].lower_for.get(company_size) == SMALL:
+        summary += " For an SME the lower value is the limit of every fine under Article 99."
     questions = []
     if annual_turnover_eur is None and company_size != "not_a_company":
         questions.append(TURNOVER_QUESTION)

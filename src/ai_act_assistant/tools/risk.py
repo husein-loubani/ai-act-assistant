@@ -162,8 +162,11 @@ def _annex_iii(facts: SystemFacts, questions: list[str]) -> Fact | None:
     if facts.profiling is None:
         questions.append(QUESTIONS["profiling"])
         high.label = "High-risk unless exempted"
-        high.value += f" It may be exempt because it {reason}, but never if it profiles people."
-        high.references += ["art_6.3", reference]
+        high.value += (
+            f" It may be exempt because it {reason}, but never if it profiles people. A provider "
+            "who relies on that has to document the assessment and register the system."
+        )
+        high.references += ["art_6.3", reference, "art_6.4", "art_49.2"]
         return high
     return Fact(
         label="Not high-risk by exemption",

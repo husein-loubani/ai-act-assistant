@@ -1,5 +1,7 @@
 from dataclasses import replace
 
+import pytest
+
 from ai_act_assistant import config
 from ai_act_assistant.sources import SourceList, check_citations, describe, with_labels
 
@@ -177,3 +179,38 @@ def test_a_number_without_a_source_leaves_nothing_for_later_turns(corpus):
 
     assert with_labels("So[7].", sources) == "So."
     assert with_labels("Both [1, 2].", sources) == "Both (Article 50(1); Article 99(3))."
+
+
+@pytest.mark.parametrize(
+    ("written", "shown", "cited"),
+    [
+        ("A draft says so [2, draft].", "A draft says so [2].", [2]),
+        ("See [1, 2 for examples; the rest].", "See [1][2].", [1, 2]),
+        ("The duties [1-3] apply.", "The duties [1][2][3] apply.", [1, 2, 3]),
+        ("The duties [1\u20132, 3] apply.", "The duties [1][2][3] apply.", [1, 2, 3]),
+        ("It starts [2 December 2027].", "It starts [2 December 2027].", []),
+        ("As written [Article 27].", "As written [Article 27].", []),
+    ],
+)
+def test_numbers_are_found_however_the_model_writes_them(corpus, written, shown, cited):
+    report = check(corpus, written, "art_50.1", "art_99.3", "art_4.1")
+
+    assert (report.text, report.cited, report.unknown) == (shown, cited, [])
+
+
+def test_a_range_beyond_the_sources_is_reported_and_a_senseless_one_stays_short(corpus):
+    beyond = check(corpus, "The duties [1-3] apply.", "art_50.1", "art_99.3")
+    endless = check(corpus, "The duties [1-999999999] apply.", "art_50.1")
+
+    assert (beyond.text, beyond.unknown) == ("The duties [1][2] apply.", [3])
+    assert (endless.text, endless.unknown) == ("The duties [1] apply.", [999999999])
+
+
+def test_where_the_law_ends_may_be_said_when_an_article_beyond_it_is_asked_for(corpus, monkeypatch):
+    monkeypatch.setattr(config, "LAST_ARTICLE", 99)
+    sources = SourceList(corpus)
+    sources.add_reference("art_50.1")
+    answer = "There is no Article 120. The law ends at Article 99 [1]."
+
+    assert check_citations(answer, sources, asked="What does Article 120 say?").unread == []
+    assert check_citations(answer, sources, asked="Does it end?").unread == ["Article 99"]

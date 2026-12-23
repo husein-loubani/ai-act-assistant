@@ -19,7 +19,13 @@ from ai_act_assistant.corpus.names import provision_name
 from ai_act_assistant.corpus.passages import Passage, covers
 from ai_act_assistant.search.references import ARTICLE, OTHER_LAW, find_references
 
-CITATION = re.compile(r"\[\s*\d+(?:\s*[,;]\s*\d+)*\s*\]")
+NUMBERS = r"\d+(?:\s*[-–]\s*\d+)?"
+# Models also write "[3, draft]" or "[4-6]". Words behind the numbers are dropped, unless they
+# hold a digit: "[2 December 2027]" is a date.
+CITATION = re.compile(
+    rf"\[\s*(?P<numbers>{NUMBERS}(?:\s*[,;]\s*{NUMBERS})*)(?:[,;:\s][^\[\]\d]*)?\]"
+)
+NUMBER_OR_RANGE = re.compile(r"(\d+)(?:\s*[-–]\s*(\d+))?")
 SPACE_BEFORE_STOP = re.compile(r"\s+([.,;:!?])")
 QUOTE = re.compile(r"[\"“]([^\"“”]+)[\"”]")
 ELLIPSIS = re.compile(r"\s*(?:\[?\.\.\.\]?|\[?…\]?)\s*")
@@ -138,14 +144,16 @@ def check_citations(text: str, sources: SourceList, *, asked: str = "") -> Citat
     `asked` is the question. An article that it names is not an invention of the model: "the AI
     Act has no Article 120" is the right answer to a question about Article 120.
     """
-    known = {item.number for item in sources}
+    known = [item.number for item in sources]
     cited: list[int] = []
     unknown: list[int] = []
 
     def separate(match: re.Match) -> str:
-        numbers = [int(number) for number in re.findall(r"\d+", match[0])]
-        unknown.extend(number for number in numbers if number not in known)
-        kept = [number for number in numbers if number in known]
+        kept = []
+        for first, last in NUMBER_OR_RANGE.findall(match["numbers"]):
+            start, end = int(first), int(last or first)
+            kept.extend(number for number in known if start <= number <= end)
+            unknown.extend(number for number in (start, end) if number not in known)
         cited.extend(kept)
         return "".join(f"[{number}]" for number in kept)
 
@@ -157,6 +165,9 @@ def check_citations(text: str, sources: SourceList, *, asked: str = "") -> Citat
     named = find_references(text)
     invented = [provision_name(ref) for ref in named if not sources.corpus.has(ref)]
     invented += _beyond_the_law(text)
+    if _beyond_the_law(asked):
+        # "The law ends at Article 113" is part of the right answer then.
+        read.add(f"art_{config.LAST_ARTICLE}")
     in_question = {provision_name(ref) for ref in find_references(asked)}
     in_question.update(_beyond_the_law(asked))
     unread = [ref for ref in named if not any(covers(ref, other) for other in read)]

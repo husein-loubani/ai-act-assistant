@@ -165,9 +165,17 @@ def test_an_open_exemption_keeps_the_use_and_adds_its_condition():
 
     assert fact.value == (
         "Annex III lists this use: recruitment and selection of people. It may be exempt because "
-        "it performs a narrow procedural task, but never if it profiles people."
+        "it performs a narrow procedural task, but never if it profiles people. A provider who "
+        "relies on that has to document the assessment and register the system."
     )
-    assert fact.references == ["art_6.2", "anx_III.4.a", "art_6.3", "art_6.3.a"]
+    assert fact.references == [
+        "art_6.2",
+        "anx_III.4.a",
+        "art_6.3",
+        "art_6.3.a",
+        "art_6.4",
+        "art_49.2",
+    ]
 
 
 def test_an_exemption_names_the_use_and_the_paperwork():

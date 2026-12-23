@@ -77,7 +77,8 @@ def test_the_calculation_is_shown_in_words():
     assert small == (
         "For a breach of the duties of providers, deployers and other operators, or of the "
         "transparency rules for an SME or start-up. 3% of EUR 2,000,000 is EUR 60,000; the fixed "
-        "amount is EUR 15,000,000; the lower of the two is the limit." + ending
+        "amount is EUR 15,000,000; the lower of the two is the limit. For an SME the lower value "
+        "is the limit of every fine under Article 99." + ending
     )
     assert "7% of EUR 1,000,000,000 is EUR 70,000,000" in large
     assert "the higher of the two is the limit." in large
@@ -124,3 +125,11 @@ def test_the_ceiling_is_one_of_the_two_values_and_never_higher_for_a_smaller_com
 
     assert min(abs(ceiling(size) - value) for value in (rule.amount, share)) <= 1
     assert ceiling("sme") <= ceiling("smc") <= ceiling("large")
+
+
+def test_a_small_company_hears_that_the_lower_value_counts_for_the_other_fines_too():
+    rule = "For an SME the lower value is the limit of every fine under Article 99."
+
+    assert rule in calculate_fine("operator_duty", "sme", 2_000_000).summary
+    assert rule not in calculate_fine("operator_duty", "smc", 2_000_000).summary
+    assert rule not in calculate_fine("model_provider", "sme", 2_000_000).summary
