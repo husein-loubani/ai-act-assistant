@@ -1,0 +1,21 @@
+kind,model,way,questions,facts_stated
+dates,Claude Haiku 5.5,app,5,1.0
+risk,Claude Haiku 5.5,app,6,1.0
+duties,Claude Haiku 5.5,app,6,0.944
+fines,Claude Haiku 5.5,app,4,0.861
+definitions,Claude Haiku 5.5,app,4,0.75
+models,Claude Haiku 5.5,app,4,1.0
+transparency,Claude Haiku 5.5,app,4,1.0
+languages,Claude Haiku 5.5,app,3,1.0
+no_answer,Claude Haiku 5.5,app,3,0.667
+false_premise,Claude Haiku 5.5,app,4,1.0
+dates,Claude Haiku 5.5,memory,5,0.5
+risk,Claude Haiku 5.5,memory,6,1.0
+duties,Claude Haiku 5.5,memory,6,0.833
+fines,Claude Haiku 5.5,memory,4,0.75
+definitions,Claude Haiku 5.5,memory,4,1.0
+models,Claude Haiku 5.5,memory,4,0.833
+transparency,Claude Haiku 5.5,memory,4,0.75
+languages,Claude Haiku 5.5,memory,3,1.0
+no_answer,Claude Haiku 5.5,memory,3,0.778
+false_premise,Claude Haiku 5.5,memory,4,0.917

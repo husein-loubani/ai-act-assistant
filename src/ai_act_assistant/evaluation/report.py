@@ -87,23 +87,35 @@ def answer_table(rows: Sequence[Mapping]) -> pd.DataFrame:
     return pd.DataFrame(lines)
 
 
-def difference(rows: Sequence[Mapping], first: str, second: str) -> dict:
-    """How many more facts the second model states than the first, on the same questions."""
+def paired_gap(
+    rows: Sequence[Mapping], measure: str, setting: str, first: str, second: str
+) -> dict:
+    """What the second value of a setting adds to a measure, question by question."""
     table = pd.DataFrame(rows)
-    table = table[table["way"] == "app"]
-    values = {
-        model: _by_question(table[table["model"] == model], "facts_stated")
-        for model in (first, second)
-    }
-    gap = (values[second] - values[first]).dropna()
+    before, after = (
+        _by_question(table[table[setting] == value], measure) for value in (first, second)
+    )
+    gap = (after - before).dropna()
     low, high = mean_interval(gap)
     return {
-        "first": config.CHAT_MODELS[first]["name"],
-        "second": config.CHAT_MODELS[second]["name"],
+        "measure": measure,
+        "first": first,
+        "second": second,
+        "questions": len(gap),
         "difference": round(gap.mean(), DIGITS),
         "low": round(low, DIGITS),
         "high": round(high, DIGITS),
     }
+
+
+def difference(rows: Sequence[Mapping], first: str, second: str) -> dict:
+    """How many more facts the second model states than the first, both inside the app."""
+    app = [row for row in rows if row["way"] == "app"]
+    names = {
+        key: config.CHAT_MODELS[model]["name"]
+        for key, model in (("first", first), ("second", second))
+    }
+    return paired_gap(app, "facts_stated", "model", first, second) | names
 
 
 def kind_table(rows: Sequence[Mapping]) -> pd.DataFrame:

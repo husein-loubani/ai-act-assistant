@@ -339,6 +339,8 @@ JUDGE_VOTES = 3
 HAND_CHECK_COUNT = 24
 SHEET_WIDTH = 96
 SECOND_JUDGE_MODEL = "openai/gpt-6-luna"
+# OpenRouter allows a new account 20 calls a minute to this model.
+SECOND_JUDGE_WORKERS = 1
 JUDGE_MAX_TOKENS = 3000
 # Tools that work something out. A question without an answer in the sources needs none.
 CALCULATING_TOOLS = ("classify_system", "check_dates", "calculate_fine", "list_duties")

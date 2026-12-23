@@ -74,6 +74,19 @@ def test_the_difference_is_taken_question_by_question():
     assert report.difference(rows, HAIKU, SONNET)["difference"] == 0.25
 
 
+def test_a_gap_compares_only_questions_both_settings_answered():
+    rows = [
+        answer_row("a", 0.5, way="memory"),
+        answer_row("b", 0.5, way="memory"),
+        answer_row("a", 1.0),
+    ]
+
+    gap = report.paired_gap(rows, "facts_stated", "way", "memory", "app")
+
+    assert (gap["questions"], gap["difference"]) == (1, 0.5)
+    assert (gap["first"], gap["second"]) == ("memory", "app")
+
+
 def test_the_guard_is_right_when_it_lets_honest_texts_through_and_stops_the_others():
     known = {"guard": "Jev", "half": "sealed", "place": "message"}
     rows = [

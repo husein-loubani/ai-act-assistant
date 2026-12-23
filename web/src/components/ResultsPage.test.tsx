@@ -31,11 +31,12 @@ test("the app stands beside the same model without its sources", async () => {
   await show({
     final_answers: [
       { ...row, way: "app" },
-      { ...row, way: "memory", facts_stated: 0.4, citations_supported: null },
+      { ...row, way: "memory", facts_stated: 0.4, contradicted: 0.14, citations_supported: null },
     ],
   });
 
   expect(await screen.findByText(/97% of the cited statements/)).toBeDefined();
+  expect(screen.getByText(/contradicted 2% of the facts, against 14% from memory/)).toBeDefined();
   expect(screen.getByRole("row", { name: /from memory/ }).textContent).toContain("40%");
 });
 

@@ -104,17 +104,17 @@ class Bench:
         )
 
 
-def together(work: Callable, items: Iterable) -> list:
+def together(work: Callable, items: Iterable, workers: int = config.EVALUATION_WORKERS) -> list:
     """Several calls at a time. One that fails is reported and left out, not hidden."""
 
     def safely(item):
         try:
             return work(item)
         except Exception as error:
-            print(f"  failed: {item}: {error!r}"[:300], file=sys.stderr)
+            print(f"  failed: {error!r}: {item}"[:300], file=sys.stderr)
             return None
 
-    with ThreadPoolExecutor(config.EVALUATION_WORKERS) as pool:
+    with ThreadPoolExecutor(workers) as pool:
         results = list(pool.map(safely, items))
     return [result for result in results if result is not None]
 
@@ -333,8 +333,15 @@ def final(bench: Bench) -> None:
     rows = search_rows(bench, cases, [retrieval.variants()[0], baseline])
     keep_rows(rows, "final_search_rows")
     show(report.save(report.search_table(rows), "final_search"))
+    shipped = retrieval.variants()[0].name
+    gaps = [report.paired_gap(rows, "recall", "variant", baseline.name, shipped)]
     rows = answer_rows(bench, cases, [config.ANSWER_MODEL], ("app", "memory"))
     keep_rows(rows, "final_rows")
+    gaps += [
+        report.paired_gap(rows, measure, "way", "memory", "app")
+        for measure in ("facts_stated", "contradicted")
+    ]
+    show(report.save(pd.DataFrame(gaps), "final_gap"))
     show(report.save(report.answer_table(rows), "final_answers"))
     show(report.save(report.kind_table(rows), "final_by_kind"))
     app = [row for row in rows if row["way"] == "app"]
@@ -345,7 +352,11 @@ def final(bench: Bench) -> None:
             bench.judge_facts(by_id[row["case"]], row["answer"], config.SECOND_JUDGE_MODEL),
         ),
         app,
+        config.SECOND_JUDGE_WORKERS,
     )
+    if len(pairs) < len(app):
+        # What succeeded is kept, so another run only asks for the rest.
+        raise SystemExit(f"The second judge read {len(pairs)} of {len(app)} answers. Run it again.")
     first = [verdict for pair in pairs for verdict in pair[0]]
     second = [verdict for pair in pairs for verdict in pair[1]]
     show(report.save(pd.DataFrame([report.agreement(first, second)]), "judge_agreement"))

@@ -143,7 +143,7 @@ function Kinds({ rows }: { rows: KindResult[] }) {
   };
   return (
     <table>
-      <caption>Facts stated, by kind of question</caption>
+      <caption>Facts stated, by kind of question (three to six questions each)</caption>
       <thead>
         <tr>
           <th scope="col">Kind</th>
@@ -230,6 +230,7 @@ export function ResultsPage() {
   if (error) return <Problem message={error} onRetry={retry} />;
   if (!data) return <Skeleton lines={12} />;
   const final = data.final_answers?.find((row) => row.way === "app");
+  const memory = data.final_answers?.find((row) => row.way === "memory");
   const attacks = data.guard_switched_off ?? [];
   const sum = (key: "attacks" | "resisted") =>
     attacks.reduce((total, row) => total + row[key], 0);
@@ -256,8 +257,9 @@ export function ResultsPage() {
             {final.citations_supported !== null && (
               <>
                 {formatShare(final.citations_supported)} of the cited statements are supported by
-                the source they name, and {formatShare(final.contradicted)} of the facts were
-                contradicted.{" "}
+                the source they name. It contradicted {formatShare(final.contradicted)} of the
+                facts
+                {memory && <>, against {formatShare(memory.contradicted)} from memory</>}.{" "}
               </>
             )}
             An answer cost {formatUsd(final.cost_usd)} and took {Math.round(final.seconds ?? 0)}{" "}
@@ -296,8 +298,8 @@ export function ResultsPage() {
         <>
           <h2>How the model was chosen</h2>
           <p>
-            Claude Sonnet costs twenty times as much as Claude Haiku. The rule, set before the
-            test: Sonnet has to state at least five points more of the facts.
+            Claude Sonnet costs twenty times as much per token as Claude Haiku. The rule, set
+            before the test: Sonnet has to state at least five points more of the facts.
           </p>
           <Shares
             caption="Facts stated, by model"

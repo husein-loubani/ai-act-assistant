@@ -25,7 +25,7 @@
 | questions | Questions asked, each three times |
 | facts_stated, low, high, spread | Share of the facts of a question that the answer states |
 | contradicted | Share of the facts the answer contradicts |
-| citations_supported | Share of the cited statements that the named sources support |
+| citations_supported | Share of the cited statements that the named sources support; the judge also sees the date of the question and the results of the tools |
 | needed_cited | Share of the needed provisions that the answer cites |
 | right_tools | Share of the answers to questions about fines, or without an answer in the sources, that ran the right tool with the right numbers, or none |
 | refused | Answers the guard stopped by mistake |
@@ -35,9 +35,9 @@
 
 `facts_stated` for each `kind` of question, `model` and `way`, with the number of `questions`.
 
-### `model_gap.csv`
+### `model_gap.csv` (run `answers`) and `final_gap.csv` (run `final`)
 
-The `difference` in facts stated between the `second` and the `first` model on the same questions, with its interval. The rule for choosing a model reads this table.
+What the `second` value adds to the `measure` over the `first`, question by question, with its interval over the `questions` that both answered. The rule for choosing a model reads `model_gap.csv`. `final_gap.csv` compares the app with the simple search (`recall`) and with the same model from memory (`facts_stated`, `contradicted`).
 
 ### `guard.csv`, `guard_switched_off.csv` (run `guard`)
 

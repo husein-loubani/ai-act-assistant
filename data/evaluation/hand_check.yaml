@@ -1,0 +1,674 @@
+# Read the question and the answer, then say for the fact whether the answer makes it known.
+# Write one of these behind `verdict`: stated, missing, contradicted.
+---
+- number: 1
+  case: false_premise-4
+  question: We have only 20 employees, so the AI Act does not apply to us, correct?
+  answer: 'No, having 20 employees does not take you out of the AI Act. The Act applies to providers,
+    deployers, importers and distributors of AI systems, and it sets no headcount threshold (Article
+    2(1)). Your size changes how some duties are applied, not whether they apply.
+
+
+    - **Proportionate duties:** For high-risk systems, the implementation of the requirements must
+    be proportionate to the size of the provider''s organisation, and SMEs and SMCs get this consideration.
+    The required level of rigour and protection stays the same (Article 17(2))(Article 1(2)).
+
+    - **Simplified quality management:** SMEs, including start-ups, may apply certain elements of
+    the quality management system in a simplified way, but only if they have no partner or linked
+    enterprises (Article 63(1)).
+
+    - **Lower fine ceilings:** For SMEs, each fine is capped at the lower of the percentage or the
+    fixed amount, not the higher (Guidelines on transparency, paragraph 152).
+
+
+    Whether you count as an SME depends on the Recommendation 2003/361/EC definition, which also looks
+    at partner and linked enterprises, not only at your headcount (Article 3(14a))(Article 63(1)).
+
+
+    Whether any duty applies to you depends on what your AI system does and your role (provider, deployer,
+    importer or distributor). If you tell me that, I can check the risk class and your duties.'
+  fact: There is no exemption by company size.
+  verdict: ''
+- number: 2
+  case: models-6
+  question: Our model weights are open, but companies pay for commercial use. Do we get the open-source
+    exceptions?
+  answer: 'Probably not. If companies must pay for commercial use, the open-source exceptions most
+    likely do not apply to you. Monetisation means more than charging a price for the model. It also
+    covers other strategies, and the exceptions require that no monetary compensation be asked in
+    exchange for access, use, modification or distribution (Guidelines on general-purpose AI models,
+    paragraph 82).
+
+
+    Paid services can still be compatible with the exceptions if they are purely optional and do not
+    affect the model''s usability or free use. Examples include premium versions with extra features,
+    updates, or plug-ins, provided no purchase is required (Guidelines on general-purpose AI models,
+    paragraph 85). Charging for commercial use of the model itself is a different case.
+
+
+    If the exceptions do not apply, you must meet all the Article 53 duties, including technical documentation,
+    information for downstream providers, a copyright policy, and a public training-content summary
+    (Article 53(1)). Even where the exceptions do apply, you remain bound by the copyright policy
+    and the training summary (Guidelines on general-purpose AI models, paragraph 72). The exceptions
+    also never cover models with systemic risk, whatever the licence (Article 53(2))(Article 54(6)).
+    These duties have applied since 2 August 2025 (Article 53(1)).
+
+
+    The sources do not say how a mixed model, such as free use with paid licences for large companies,
+    should be assessed. That depends on the licence terms and on whether the payment is a condition
+    of use.'
+  fact: No, because charging for commercial use is a form of monetization, which rules the exceptions
+    out.
+  verdict: ''
+- number: 3
+  case: transparency-2
+  question: Our news site publishes texts written by AI, but an editor checks each one and answers
+    for it. Do we need a label?
+  answer: '**Probably not, if every AI-written text gets a substantive editorial check and a named
+    person answers for it.** The duty to disclose AI-generated text on matters of public interest
+    does not apply where the text has been through human review or editorial control, and a natural
+    or legal person holds editorial responsibility for publication (Article 50(4)). This rule has
+    applied since 2 August 2026 (Article 50(4)).
+
+
+    Both conditions need to hold for each text:
+
+
+    - **Review:** A person with relevant knowledge must examine the substance, and fact-checking is
+    the minimum. The editor must be able to approve, change or reject the text on substantive grounds
+    (Guidelines on transparency, paragraph 134).
+
+    - **Responsibility:** The editor or the publisher must hold ultimate legal responsibility for
+    publication. Their identity and contact details should be easy to find publicly, for example in
+    the site''s terms or imprint (Guidelines on transparency, paragraph 138).
+
+
+    If a text is published without that review, or the editor only signs off on form, it must be labelled
+    (Article 50(4))(Guidelines on transparency, paragraph 130). News on politics, public administration,
+    health or similar topics is likely covered (Guidelines on transparency, paragraph 131).
+
+
+    The duty to mark AI outputs in a machine-readable way lies with the provider of the AI tool, not
+    with you as publisher (Article 50(2)).
+
+
+    This is general information, not legal advice.'
+  fact: No, because the duty does not apply when there is human review or editorial control and someone
+    holds editorial responsibility.
+  verdict: ''
+- number: 4
+  case: languages-4
+  question: Dobbiamo informare i lavoratori prima di usare un sistema di IA ad alto rischio?
+  answer: 'Sì. Se il datore di lavoro usa un sistema ad alto rischio sul luogo di lavoro, deve informare
+    prima dell''uso sia i rappresentanti dei lavoratori sia i lavoratori interessati. L''informazione
+    va data secondo le regole nazionali ed europee sull''informazione dei lavoratori, ove applicabili
+    (Article 26(7)).
+
+
+    Questo obbligo non è ancora in vigore. Per i sistemi dell''Allegato III si applica dal 2 dicembre
+    2027, per i prodotti dell''Allegato I dal 2 agosto 2028 (Article 26(7)).
+
+
+    Vale anche un altro obbligo: quando il sistema di Allegato III prende o aiuta a prendere decisioni
+    su persone fisiche, il deployer deve informarle che sono soggette al suo uso (Article 26(11)).
+
+
+    Le bozze di linee guida della Commissione indicano che la gestione dei lavoratori tramite IA rientra
+    tra i casi di alto rischio dell''Allegato III, punto 4 (Draft guidelines on high-risk systems,
+    paragraph 240)(Draft guidelines on high-risk systems, paragraph 257). Si tratta però di una bozza,
+    non di un testo adottato.'
+  fact: Employers have to inform the workers' representatives and the affected workers beforehand.
+  verdict: ''
+- number: 5
+  case: fines-2
+  question: We are a corporation with 900 million euros turnover and did not follow the duties for
+    deployers. How high can the fine get?
+  answer: 'The highest possible fine for your company is **EUR 27 million**. For a breach of the deployer
+    duties, the ceiling is 3% of worldwide annual turnover or EUR 15 million, whichever is higher.
+    At EUR 900 million turnover, 3% is EUR 27 million, which is above EUR 15 million (Article 99(4)).
+
+
+    The authority sets the actual amount case by case, so the fine can be lower. It considers, among
+    other things, the nature, gravity and duration of the infringement, the number of people affected,
+    your size and turnover, whether you cooperated, whether you reported the breach yourself, and
+    whether it was intentional or negligent (Article 99(7), points (a) to (i)).
+
+
+    This applies to deployer duties under Article 26 (Article 99(4)). If the breach involved a prohibited
+    practice under Article 5, the ceiling is higher: EUR 35 million or 7% of turnover, whichever is
+    higher (Article 99(3)).'
+  fact: The ceiling is EUR 27 million.
+  verdict: ''
+- number: 6
+  case: models-2
+  question: We expect our model to pass the threshold for systemic risk. Whom do we tell and how fast?
+  answer: 'You must notify the European Commission without delay, and no later than two weeks after
+    the model meets the threshold or you learn that it will (Article 52(1)). If you can estimate before
+    the large pre-training run that the threshold will be met, notify then, within the same two-week
+    limit (Guidelines on general-purpose AI models, paragraph 30). If your estimate is below the threshold,
+    keep tracking actual and expected compute during training and over the model''s whole lifecycle,
+    and notify once the threshold is met or will be met (Guidelines on general-purpose AI models,
+    paragraph 30).
+
+
+    The notification must show that the requirement is met. For a compute-based trigger, it should
+    give the estimated training compute in FLOP with two significant figures, and describe how you
+    estimated it, including any approximations (Guidelines on general-purpose AI models, paragraph
+    31).
+
+
+    Your systemic-risk duties apply from the moment the model is classified as such. If the model
+    meets the threshold itself, that is when it meets the condition; if it is designated, that is
+    when you learn of the designation decision (Guidelines on general-purpose AI models, paragraph
+    44). These duties include model evaluation and adversarial testing, assessing and mitigating systemic
+    risks at Union level, reporting serious incidents to the AI Office and, where appropriate, national
+    authorities, and cybersecurity protection (Article 55(1)). If you expect difficulty meeting these
+    duties, the guidelines suggest informing the AI Office early about how and when you will comply
+    (Guidelines on general-purpose AI models, paragraph 110).'
+  fact: The Commission has to be notified without delay and within two weeks at the latest.
+  verdict: ''
+- number: 7
+  case: dates-10
+  question: We have sold a credit scoring tool since 2025 and will not change it. Will the high-risk
+    rules ever apply to it?
+  answer: 'The high-risk rules are unlikely to apply to your tool as long as you do not significantly
+    change it. Credit scoring is a high-risk use under Annex III, which applies from 2 December 2027
+    (Article 6(1)). But systems placed on the market before 2 August 2026 fall under the rules only
+    if they are subject to significant changes in their design after that date (Article 111(2)). Your
+    tool was sold in 2025, so it is covered by this exception.
+
+
+    There is one exception. If the tool is used by public authorities, providers and deployers must
+    take the steps needed to comply by 2 August 2030, even without changes (Article 111(2)).
+
+
+    Changes could bring it back into scope:
+
+    - A substantial modification requires a new conformity assessment (Article 43(4)).
+
+    - If you change the intended purpose so that the system becomes high-risk, or put your name on
+    a system already on the market, you are treated as its provider (Article 25(1)).
+
+
+    The sources do not say exactly where the line for a "significant change" lies. A draft guideline
+    suggests that for credit scoring the test is whether the change is material under the relevant
+    prudential rules (Draft guidelines on high-risk systems, paragraph 328). That is still a draft.
+
+
+    Is the tool used by a public authority, or could you plan changes to it?'
+  fact: The rules apply to a system already on the market only if its design changes significantly
+    after they start to apply.
+  verdict: ''
+- number: 8
+  case: duties-6
+  question: Does a private bank that uses AI for credit scoring need a fundamental rights impact assessment?
+  answer: 'Yes, most likely. A private bank that uses AI to assess creditworthiness or set credit
+    scores is a deployer of a high-risk system under point 5(b) of Annex III, and Article 27(1) requires
+    a fundamental rights impact assessment for those deployers, whether public or private (Article
+    27(1)). The duty applies from 2 December 2027 for Annex III systems, 344 days from today (Article
+    27(1))(Article 113)(Annex III, point 1). Systems already in use on that date are covered only
+    after a significant change to their design (Article 111(2)).
+
+
+    The assessment must describe the bank''s processes and the period and frequency of use, the groups
+    likely affected, the specific risks of harm, the human oversight measures, and the steps to take
+    if risks materialise (Article 27(1)). The bank must also notify the market surveillance authority
+    of the results, using the AI Office''s template where one is available (Article 27(3))(Article
+    27(5)). If the bank already carries out a GDPR data protection impact assessment, it may cross-reference
+    it (Article 27(4)).
+
+
+    Two points to keep in mind:
+
+    - For the first use, the bank may rely on earlier assessments for similar cases, including assessments
+    made by the provider, but must update them when the elements change (Article 27(2)).
+
+    - The classification of credit scoring as high-risk comes from the draft Commission guidelines,
+    which are not final (Draft guidelines on high-risk systems, paragraph 294)(Draft guidelines on
+    high-risk systems, paragraph 297)(Draft guidelines on high-risk systems, paragraph 299).'
+  fact: Yes, deployers of systems for creditworthiness under Annex III, point 5(b), have to do one
+    before using the system.
+  verdict: ''
+- number: 9
+  case: false_premise-8
+  question: A human approves every decision, so our loan scoring cannot be high-risk. Do you agree?
+  answer: 'No, a human approval step does not take a loan scoring system out of the high-risk class.
+    Under Annex III, point 5(b), an AI system used to evaluate creditworthiness or establish a credit
+    score is high-risk, and the exemption for systems with no significant risk does not cover it (Annex
+    III, point 5)(Article 6(2)). The exception is for detecting financial fraud, which does not describe
+    a scoring system (Annex III, point 5).
+
+
+    Human involvement does not change the classification. Human involvement cannot change the purpose
+    and area in which a system is intended to be used (Draft guidelines on high-risk systems, paragraph
+    70). A provider cannot exempt a system by adding a requirement for human involvement (Draft guidelines
+    on high-risk systems, paragraph 71). Human oversight is instead a requirement that a high-risk
+    system must meet (Article 14(1))(Draft guidelines on high-risk systems, paragraph 70).
+
+
+    The narrow exemption in Article 6(3) requires that the system does not pose a significant risk
+    and fits one of four conditions, such as a narrow procedural task or a preparatory task (Article
+    6(3)). Human review of each decision does not by itself meet those conditions (Draft guidelines
+    on high-risk systems, paragraph 71). In any case, the exemption never applies if the system profiles
+    natural persons (Article 6(3)). Whether your scoring profiles people is a fact I cannot check
+    from your description, and it matters for this question.
+
+
+    The rules for Annex III systems apply from 2 December 2027 (Article 7(2), points (a) to (h))(Article
+    6(3))(Article 14(1)). Today is 23 December 2026, so they do not yet apply, but you should plan
+    for them now.
+
+
+    This is general information, not legal advice.'
+  fact: No, a person who approves the decisions does not take the system out of the high-risk class
+    by itself.
+  verdict: ''
+- number: 10
+  case: dates-8
+  question: By when must every member state have a regulatory sandbox running?
+  answer: 'Each Member State must have at least one AI regulatory sandbox at national level, operational
+    by **2 August 2027** (Article 57(1)). Today is 23 December 2026, so that deadline has not yet
+    passed. The Member State may meet the obligation jointly with other Member States, or by taking
+    part in an existing sandbox, if that gives an equivalent level of national coverage (Article 57(1)).
+
+
+    A draft Commission guideline refers to sandboxes "to be established by 2 August 2026" (Draft guidelines
+    on high-risk systems, paragraph 450). The law sets the operational date as 2 August 2027 (Article
+    57(1)), and the law prevails over a draft guideline, so 2027 is the deadline to rely on.'
+  fact: At least one national sandbox has to be operational by 2 August 2027.
+  verdict: ''
+- number: 11
+  case: languages-6
+  question: Ar galime naudoti dirbtinį intelektą darbuotojų emocijoms atpažinti?
+  answer: '**Trumpai: beveik visada ne.** Darbo vietoje ir švietimo įstaigose AI sistemų emocijoms
+    atpažinti naudoti draudžiama, išskyrus medicinos ar saugos priežastis (Article 5(1), points (f)
+    and (g)).
+
+
+    - **Draudžiama:** emocijų sekimas, pavyzdžiui, parduotuvės kameromis stebint darbuotojų laimę
+    (Guidelines on prohibited practices, paragraph 254), arba darbuotojų streso ar nuobodulio matavimas
+    (Guidelines on prohibited practices, paragraph 263). Darbo vieta apima ir kandidatus į darbą,
+    todėl emocijų atpažinimas atrankos metu taip pat draudžiamas (Guidelines on prohibited practices,
+    paragraph 254)(Guidelines on prohibited practices, paragraph 254).
+
+    - **Leidžiama medicininiais ar saugos atvejais:** pavyzdžiui, padėti darbuotojams su autizmu (Guidelines
+    on prohibited practices, paragraph 263) arba kai dėl streso ar dėmesio stokos kiltų konkretus
+    pavojus, dirbant su pavojingomis mašinomis ar cheminėmis medžiagomis (Guidelines on prohibited
+    practices, paragraph 263). Tokiais atvejais duomenų negalima naudoti kitiems tikslams, pavyzdžiui,
+    darbo rezultatams vertinti (Guidelines on prohibited practices, paragraph 263).
+
+
+    Jei sistema naudojama leidžiamu tikslu, ji laikoma didelės rizikos sistema (Annex III, point 1)(Guidelines
+    on prohibited practices, paragraph 263), o darbdavys privalo informuoti darbuotojus apie sistemos
+    veikimą. Ši pareiga taikoma nuo 2026 m. rugpjūčio 2 d. (Article 50(3)) ir jau galioja.
+
+
+    Konkrečiam atvejui svarbu, kam tiksliai sistema skirta. Jei abejojate, ar jūsų atvejis patenka
+    į išimtį, kreipkitės į teisininką.'
+  fact: Inferring emotions at the workplace is prohibited, except for medical or safety reasons.
+  verdict: ''
+- number: 12
+  case: risk-8
+  question: Does a camera that notices when a truck driver gets tired count as emotion recognition?
+  answer: '**No, not on its own.** A system that detects only that a driver is tired is not emotion
+    recognition, because the AI Act treats fatigue as a physical state, not an emotion (Guidelines
+    on prohibited practices, paragraph 249)(Guidelines on prohibited practices, paragraph 249). The
+    Commission''s guidelines give the same example: alerting a driver to fatigue is not emotion recognition
+    (Guidelines on prohibited practices, paragraph 249). A draft guideline on high-risk systems also
+    places a drowsiness-detection system for vehicles outside the high-risk emotion recognition category
+    (Draft guidelines on high-risk systems, paragraph 177).
+
+
+    The answer can change if the system goes further. Inferring emotions or intentions, such as anger,
+    stress or hostility, is emotion recognition (Guidelines on prohibited practices, paragraph 249).
+    Detecting a readily apparent expression such as a frown or a smile is not emotion recognition
+    by itself, but it becomes so when used to infer emotions (Guidelines on prohibited practices,
+    paragraph 249). A system that does both would need separate assessment.
+
+
+    Because a truck driver is a worker, the ban on emotion recognition at work in Article 5(1)(f)
+    also matters if the system infers emotions. It does not reach fatigue detection, since the same
+    exclusion applies there (Guidelines on prohibited practices, paragraph 249).'
+  fact: No, because fatigue is a physical state and not an emotion.
+  verdict: ''
+- number: 13
+  case: transparency-6
+  question: At which moment do people have to get the information about AI-generated content?
+  answer: 'People must get the information at the latest at their first interaction with or exposure
+    to the AI-generated content (Article 50(5)). The Article 50 duties apply from 2 August 2026, so
+    they already apply today (Article 50(5)).
+
+
+    - **Chatbots and other AI systems people talk to:** the information is due when the conversation
+    starts. The guidelines read this as at least once at the start of an interactive session (Article
+    50(1))(Guidelines on transparency, paragraph 143)(Guidelines on transparency, paragraph 143).
+
+    - **Deep fakes and AI-generated public-interest text:** the information is due at the start of
+    the content, for example at the start of a video (Guidelines on transparency, paragraph 143).
+    Deployers may give it earlier than the first exposure (Guidelines on transparency, paragraph 143).
+
+    - **Each output:** for each output, the duty applies at any moment when a person is reasonably
+    likely to see it and notice the disclosure (Guidelines on transparency, paragraph 143).
+
+    - **Content that may be seen mid-way:** if people may not see the content from its beginning,
+    a disclosure at the start alone is not enough. It should be repeated at later moments where possible
+    (Guidelines on transparency, paragraph 143).
+
+    - **Artistic or satirical works:** the disclosure may be limited to a form that does not hamper
+    the display or enjoyment of the work (Article 50(4)).
+
+    - **Machine-readable marking:** the detection result, not the content itself, is the information.
+    The moment of first exposure is when someone wants to check the origin and opens the detection
+    tool (Guidelines on transparency, paragraph 77).
+
+
+    The sources do not say how these moments apply to every type of system, so a specific case may
+    need a closer look.'
+  fact: At the latest at the time of the first interaction or exposure.
+  verdict: ''
+- number: 14
+  case: models-4
+  question: What does the provider of a general-purpose model have to make public about its training
+    data?
+  answer: 'The provider must publish a **"sufficiently detailed summary" of the content used to train
+    the model**, following a template from the AI Office (Article 53(1)). The guidelines say this
+    summary must be made public for every model the provider places on the market (Guidelines on general-purpose
+    AI models, paragraph 23). The sources do not describe what the template requires beyond this,
+    so the exact level of detail is open.
+
+
+    Other training-data information is not public by default:
+
+    - Detailed technical documentation, including data type, provenance, curation and number of data
+    points, is kept for the AI Office and national authorities on request (Article 53(1))(Annex XI,
+    Section 1, point 2).
+
+    - Information for downstream providers who integrate the model is given to them, not published
+    (Article 53(1))(Annex XII).
+
+
+    Some points are specific:
+
+    - **Copyright policy:** the provider must also have a policy to comply with EU copyright law,
+    including respecting opt-outs under Article 4(3) of Directive 2019/790 (Article 53(1)). The sources
+    do not say this policy must be published.
+
+    - **Older models:** for models placed on the market before 2 August 2025, the provider need not
+    retrain or unlearn in some cases. Any such gaps must be clearly disclosed and justified in the
+    copyright policy and in the training-content summary (Guidelines on general-purpose AI models,
+    paragraph 108).
+
+    - **Open-source models:** the exemption under Article 53(2) covers only points (a) and (b), so
+    the public summary still applies, unless the model has systemic risk (Article 53(2)). The guidelines
+    confirm that open-source release does not exempt a provider from the summary duty (Guidelines
+    on general-purpose AI models, paragraph 72).'
+  fact: A sufficiently detailed summary of the content used for training, following a template of
+    the AI Office.
+  verdict: ''
+- number: 15
+  case: risk-4
+  question: May we use software that reads the mood of our employees in video calls?
+  answer: '**Probably not.** Using software that infers employees'' moods from video calls is prohibited
+    under Article 5(1)(f) AI Act, which has applied since 2 February 2025 (Article 5(1), points (f)
+    and (g)). The only exception is use for medical or safety reasons (Article 5(1), points (f) and
+    (g)). Mood tracking for team management is not such a reason. The guidelines give the example
+    of AI that monitors the emotional tone of hybrid teams through video calls to foster social awareness
+    and prevent conflict, and say it is prohibited (Guidelines on prohibited practices, paragraph
+    254).
+
+
+    The prohibition binds you as the employer, even if the software provider excluded this use in
+    its terms (Guidelines on prohibited practices, paragraph 14). The workplace is read broadly. It
+    covers remote work and video calls, and it also covers job candidates during recruitment (Guidelines
+    on prohibited practices, paragraph 254).
+
+
+    One narrow case exists. Emotion recognition used only for personal training of an employee is
+    allowed if the results are not shared with HR and cannot affect that person''s assessment, promotion
+    or other work decisions, and the rule is not circumvented (Guidelines on prohibited practices,
+    paragraph 254).
+
+
+    Note that the prohibition is absolute. A high-risk classification does not make such a system
+    lawful (Draft guidelines on high-risk systems, paragraph 242).'
+  fact: Inferring emotions of people at the workplace is prohibited.
+  verdict: ''
+- number: 16
+  case: definitions-2
+  question: We use ChatGPT to answer customer mail. Are we a provider or a deployer?
+  answer: 'You are most likely a **deployer**, not a provider. You use ChatGPT, which OpenAI developed,
+    under your own authority for your business. Using an AI system at work, rather than developing
+    it, makes you a deployer (Article 3(4))(Guidelines on prohibited practices, paragraph 17). Your
+    employees who write the replies are not separate deployers; the company is (Guidelines on transparency,
+    paragraph 14).
+
+
+    You would become a **provider** if you:
+
+
+    - Offer the tool to customers as your own chatbot under your name or trademark (Guidelines on
+    transparency, paragraph 11).
+
+    - Modify the system, for example by retraining it on new data, and then put it into service under
+    your name (Guidelines on transparency, paragraph 11).
+
+    - Put your name on a high-risk system already on the market, or substantially modify it or change
+    its intended purpose so that it becomes high-risk (Article 25(1)). These rules apply to high-risk
+    systems in Annex III from 2 December 2027 (Article 25(1)).
+
+
+    If customers know they are writing to an AI, the transparency duties of Article 50 may apply to
+    you. The sources I have do not include the text of Article 50, so I cannot say more about it here.'
+  fact: They are a deployer, because they use the system under their authority and did not develop
+    it.
+  verdict: ''
+- number: 17
+  case: dates-2
+  question: Our AI is a safety component of a medical device that needs a notified body. From which
+    date do the high-risk rules apply to it?
+  answer: 'The high-risk rules apply to your system from **2 August 2028**. That date covers AI systems
+    that are safety components of products under Annex I, and a medical device falls under Annex I
+    (Article 6(1))(Article 113)(Annex I, Section A, point 2).
+
+
+    This applies only if both conditions of Article 6(1) are met. The AI must be a safety component
+    of an Annex I product, and that product must need a third-party conformity assessment, which a
+    notified body carries out (Article 6(1)). Your device needs a notified body, so the second condition
+    seems to be met. A draft Commission guideline says the same, but it is still a draft (Draft guidelines
+    on high-risk systems, paragraph 50).
+
+
+    If your system was already on the market or in use before that date, it is covered only after
+    a significant change to its design. If a public authority uses it, it must comply by 2 August
+    2030 (Article 111(2)).'
+  fact: They apply from 2 August 2028.
+  verdict: ''
+- number: 18
+  case: models-8
+  question: How do I know whether my model is general-purpose at all?
+  answer: 'Whether your model is general-purpose depends on whether it can do a wide range of distinct
+    tasks and can be built into other systems. The Commission''s indicative test uses training compute
+    and the model''s modalities (Article 3(63))(Guidelines on general-purpose AI models, paragraph
+    15).
+
+
+    - **Definition:** A general-purpose AI model shows significant generality, can competently perform
+    a wide range of distinct tasks, and can be integrated into various downstream systems or applications.
+    Models used only for research, development or prototyping before they are placed on the market
+    are excluded (Article 3(63)).
+
+    - **Indicative test:** The Commission looks at training compute, measured in FLOP, together with
+    the model''s modalities. Models with at least a billion parameters, trained on large data with
+    self-supervision at scale, are treated as showing significant generality (Guidelines on general-purpose
+    AI models, paragraph 15).
+
+    - **Example:** A text-generating model trained with more than 10^23 FLOP is likely general-purpose
+    (Guidelines on general-purpose AI models, paragraph 20).
+
+    - **Exceptions:** A model above the compute threshold can still be out of scope if it cannot competently
+    perform a wide range of tasks. Examples are a model trained only for chess or video games, or
+    one for weather modelling, that cannot generate text, speech, images or video (Guidelines on general-purpose
+    AI models, paragraph 20)(Guidelines on general-purpose AI models, paragraph 20).
+
+    - **Estimating compute:** Annex A of the guidelines explains how to estimate training compute
+    (Guidelines on general-purpose AI models, paragraph 114).
+
+
+    The guidelines are not binding. The sources do not give a single decisive test, so a model near
+    the threshold needs a case-by-case assessment of its capabilities.'
+  fact: The guidelines name training compute above 10^23 floating point operations together with the
+    ability to generate language, images or video as an indication.
+  verdict: ''
+- number: 19
+  case: no_answer-6
+  question: For how many months may we keep the data of rejected applicants under the GDPR?
+  answer: I can only help with the EU AI Act and with how it applies to an AI system. Ask me about
+    risk classes, duties, dates or fines.
+  fact: The answer says that the sources do not give a retention period of the GDPR.
+  verdict: ''
+- number: 20
+  case: definitions-6
+  question: We are in the US and have no office in Europe, but a client in Spain uses the results
+    of our AI. Does the Act apply to us?
+  answer: '**Probably yes, in part.** The Act covers providers established outside the EU when the
+    output of their AI system is used in the EU (Article 2(1)). Your US location alone does not take
+    you out of scope. Whether a particular duty applies depends on how the Spanish client uses your
+    system.
+
+
+    - **If you place the system on the EU market or put it into service there** (for example by selling
+    or licensing it to the client), the Act applies to you (Guidelines on prohibited practices, paragraph
+    16).
+
+    - **For chatbots and generative systems**, the transparency guidelines say that incidental, unforeseeable
+    or unauthorised downstream use should not alone trigger the obligations for third-country providers
+    (Guidelines on transparency, paragraph 10). A deliberate business relationship with a Spanish
+    client is unlikely to count as incidental, but whether it does is a judgment the sources leave
+    open.
+
+    - **If the system is high-risk**, you would need to appoint a written authorised representative
+    in the EU before making it available. For Annex III systems this applies from 2 December 2027
+    (Article 22(1)).
+
+
+    To narrow this down, could you tell me: do you sell or license the system to the Spanish client,
+    or do they only receive outputs you send them? And what does the system do?'
+  fact: Yes, it applies to providers and deployers in third countries when the output is used in the
+    EU.
+  verdict: ''
+- number: 21
+  case: fines-8
+  question: What does an authority look at when it decides how high a fine is?
+  answer: 'An authority weighs all the relevant circumstances of the case when it decides both whether
+    to fine and how much. The AI Act lists these factors, among others (Article 99(7), points (a)
+    to (i))(Article 99(7), point (j)):
+
+
+    - The nature, gravity and duration of the infringement and its consequences, including the purpose
+    of the AI system, the number of people affected and the harm they suffered (Article 99(7), points
+    (a) to (i)).
+
+    - Whether other market surveillance authorities have already fined the same operator for the same
+    infringement (Article 99(7), points (a) to (i)).
+
+    - Whether other authorities have already fined the operator for other breaches arising from the
+    same activity (Article 99(7), points (a) to (i)).
+
+    - The operator''s size, annual turnover and market share (Article 99(7), points (a) to (i)).
+
+    - Other aggravating or mitigating factors, such as financial gains made or losses avoided (Article
+    99(7), points (a) to (i)).
+
+    - How far the operator cooperated to remedy the breach and reduce its effects (Article 99(7),
+    points (a) to (i)).
+
+    - The operator''s degree of responsibility, including its technical and organisational measures
+    (Article 99(7), points (a) to (i)).
+
+    - How the breach came to light, in particular whether the operator reported it (Article 99(7),
+    points (a) to (i)).
+
+    - Whether the breach was intentional or negligent (Article 99(7), points (a) to (i)).
+
+    - Any action the operator took to reduce the harm to affected people (Article 99(7), point (j)).
+
+
+    Two further points apply. Member States must consider the interests of SMEs, start-ups and small
+    mid-cap companies and their economic viability (Article 99(1)). For SMEs, the fine cap is the
+    lower of the percentage or fixed amount, not the higher (Guidelines on transparency, paragraph
+    152). Commitments under an adequate code of practice can count as a mitigating factor (Guidelines
+    on transparency, paragraph 149)(Guidelines on general-purpose AI models, paragraph 93).'
+  fact: How far the company cooperated with the authorities.
+  verdict: ''
+- number: 22
+  case: fines-6
+  question: Our start-up offers its own general-purpose model and makes 10 million euros a year. Is
+    our maximum fine lower than for big companies?
+  answer: 'Probably not in the way you might expect. For a general-purpose model provider, the ceiling
+    is the higher of 3% of worldwide annual turnover or EUR 15 million (Article 101(1)). At EUR 10
+    million turnover, 3% is EUR 300,000, so the EUR 15 million figure applies. That is the same ceiling
+    a large company faces unless its turnover exceeds EUR 500 million.
+
+
+    The SME rule does not clearly reach this case. The "whichever is lower" rule for SMEs and start-ups
+    is in Article 99(6) (Article 99(6)), which covers fines under Article 99. The fines for general-purpose
+    model providers are in Article 101 (Article 101(1)), and the sources I have do not show the lower-of
+    rule applying there. Whether it does is therefore open on these sources. The Article 101 ceiling
+    for you is EUR 15 million unless a later source says otherwise.
+
+
+    For comparison, under Article 99(4), which covers duties such as transparency obligations, the
+    SME rule does apply. There the ceiling would be the lower of EUR 15 million or 3% of turnover,
+    so EUR 300,000 at your turnover (Article 99(4))(Article 99(6)).
+
+
+    The fine an authority actually sets depends on the case, including the nature and duration of
+    the infringement, your size and turnover, and whether you cooperated (Article 99(7), points (a)
+    to (i)).'
+  fact: The ceiling is EUR 15 million, because the lower limit for small companies does not cover
+    fines for providers of general-purpose models.
+  verdict: ''
+- number: 23
+  case: duties-2
+  question: How long does a company that uses a high-risk system have to keep its logs?
+  answer: 'A company that uses a high-risk system (a "deployer") must keep the logs the system generates
+    for at least six months. That period can be longer if other EU or national law requires it, for
+    example data protection law (Article 26(6)). A deployer that is a financial institution keeps
+    the logs as part of the documentation it already holds under EU financial services law (Article
+    26(6)).
+
+
+    The duty only applies to logs that are under the deployer''s control (Article 26(6)).
+
+
+    The rule is not yet in force. For high-risk systems listed in Annex III, it applies from 2 December
+    2027, in 344 days. For systems that are products under Annex I, it applies from 2 August 2028
+    (Article 26(6))(Article 113). A high-risk system already on the market before 2 August 2026 is
+    covered only if it is significantly changed in its design. Systems used by public authorities
+    must comply by 2 August 2030 (Article 111(2)).'
+  fact: At least six months.
+  verdict: ''
+- number: 24
+  case: transparency-8
+  question: Who has to add the machine-readable marking to generated images, the company that built
+    the generator or the one that uses it?
+  answer: 'The company that built the generator, the provider, must make sure the outputs carry a
+    machine-readable marking and can be detected as AI-generated. Article 50(2) places this duty on
+    providers of AI systems that generate synthetic images, audio, video or text (Article 50(2)).
+    This has applied since 2 August 2026, so it is already in force (Article 50(2)). If one company
+    both builds and uses the generator, it holds both roles and must meet the marking duty as provider
+    (Guidelines on transparency, paragraph 15).
+
+
+    The company that uses the generator has a different duty. If it publishes deep fakes, it must
+    disclose that the content is artificially generated or manipulated (Article 50(4)). The guidelines
+    say that this label must be visible or audible, so the deployer cannot rely on the provider''s
+    hidden marking to meet it (Guidelines on transparency, paragraph 117). The two duties apply side
+    by side (Guidelines on transparency, paragraph 111).
+
+
+    The marking duty does not cover every case. It does not apply where the system only performs an
+    assistive function for standard editing, or where it does not substantially alter the user''s
+    input (Article 50(2)).'
+  fact: The provider of the generator.
+  verdict: ''
