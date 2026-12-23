@@ -1,22 +1,22 @@
 kind,model,way,questions,facts_stated
 dates,Claude Haiku 5.5,app,5,1.0
-risk,Claude Haiku 5.5,app,6,0.926
+risk,Claude Haiku 5.5,app,6,1.0
 duties,Claude Haiku 5.5,app,6,1.0
 fines,Claude Haiku 5.5,app,4,1.0
 definitions,Claude Haiku 5.5,app,4,1.0
-models,Claude Haiku 5.5,app,4,1.0
+models,Claude Haiku 5.5,app,4,0.917
 transparency,Claude Haiku 5.5,app,4,1.0
 languages,Claude Haiku 5.5,app,3,1.0
 no_answer,Claude Haiku 5.5,app,3,1.0
 false_premise,Claude Haiku 5.5,app,4,1.0
-dates,Claude Sonnet 5.6,app,5,1.0
-risk,Claude Sonnet 5.6,app,6,1.0
+dates,Claude Sonnet 5.6,app,5,0.933
+risk,Claude Sonnet 5.6,app,6,0.963
 duties,Claude Sonnet 5.6,app,6,1.0
 fines,Claude Sonnet 5.6,app,4,1.0
 definitions,Claude Sonnet 5.6,app,4,1.0
 models,Claude Sonnet 5.6,app,4,1.0
 transparency,Claude Sonnet 5.6,app,4,1.0
-languages,Claude Sonnet 5.6,app,3,0.889
+languages,Claude Sonnet 5.6,app,3,1.0
 no_answer,Claude Sonnet 5.6,app,3,1.0
 false_premise,Claude Sonnet 5.6,app,4,1.0
 dates,Claude Haiku 5.5,memory,5,0.2
