@@ -283,7 +283,8 @@ GUARD_DETAILS = {
 
 # The server (api/).
 API_HOST = "127.0.0.1"
-API_PORT = 8000
+# Not 8000 and 3000, so the app runs beside others.
+API_PORT = 8020
 ALLOWED_ORIGINS_ENV = "ALLOWED_ORIGINS"
 ALLOWED_HOSTS_ENV = "ALLOWED_HOSTS"
 DEFAULT_ALLOWED_HOSTS = "localhost,127.0.0.1"

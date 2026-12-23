@@ -105,14 +105,15 @@ def describe_system(
     return Description(text=talk.description)
 
 
-@router.post("/{conversation_id}/turns")
-def ask(
-    recording: Annotated[Recording, Depends(start_turn)], response: Response
-) -> Iterable[Event]:
-    """Answer a question as JSON lines. The same turn id returns the same answer again."""
-    # A proxy that compresses or buffers would hold the text back until the end.
+def unbuffered(response: Response) -> None:
+    """A proxy that compresses or buffers would hold the text back until the end."""
     response.headers["Cache-Control"] = "no-store, no-transform"
     response.headers["X-Accel-Buffering"] = "no"
+
+
+@router.post("/{conversation_id}/turns", dependencies=[Depends(unbuffered)])
+def ask(recording: Annotated[Recording, Depends(start_turn)]) -> Iterable[Event]:
+    """Answer a question as JSON lines. The same turn id returns the same answer again."""
     yield from recording.read(quiet_s=config.HEARTBEAT_S, waiting=Waiting())
 
 
