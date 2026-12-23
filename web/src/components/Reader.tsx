@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { isCited } from "@/lib/citations";
 import type { ProvisionText } from "@/lib/types";
 import { useLoaded } from "@/lib/useLoaded";
+import { useGlass } from "./glass";
 import { Problem, Skeleton } from "./ui";
 
 /** A provision to open, and the parts of it that were cited. */
@@ -54,13 +55,14 @@ export function Reader({
   const path = `/documents/${target.document}/${target.key}`;
   const { data, error, retry } = useLoaded<ProvisionText>(path);
   const heading = useRef<HTMLHeadingElement>(null);
+  const bar = useGlass<HTMLDivElement>();
   useEffect(() => {
     if (data) heading.current?.focus({ preventScroll: true });
   }, [data]);
 
   const go = (key: string) => onRead({ document: target.document, key, refs: [] });
   const provision = data && (
-    <div className="provision">
+    <div className="provision" key={path}>
       <header>
         <p className="place">{[data.document_title, ...data.division].join(", ")}</p>
         <h2 ref={heading} tabIndex={-1}>
@@ -97,7 +99,7 @@ export function Reader({
   return (
     <article className="reader">
       {onClose && (
-        <div className="reader-bar">
+        <div className="reader-bar glass" ref={bar}>
           <p>{data?.name}</p>
           <button type="button" className="quiet" onClick={onClose}>
             <X aria-hidden /> Close

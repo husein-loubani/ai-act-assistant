@@ -4,17 +4,21 @@ import { ChatProvider } from "@/lib/ChatProvider";
 import "@fontsource-variable/commissioner";
 import "@fontsource-variable/source-serif-4";
 import "./globals.css";
+import "./ask.css";
+import "./law.css";
+import "./pages.css";
+import "./devices.css";
 
 export const metadata: Metadata = {
   title: { default: "AI Act assistant", template: "%s | AI Act assistant" },
   description: "Questions about the EU AI Act, answered with the article beside the answer.",
 };
 
-// The colors of --bar in globals.css.
+// The colors of --ground in globals.css.
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#005767" },
-    { media: "(prefers-color-scheme: dark)", color: "#063c47" },
+    { media: "(prefers-color-scheme: light)", color: "#e0f0f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#041218" },
   ],
 };
 

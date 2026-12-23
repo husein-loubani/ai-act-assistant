@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useLayoutEffect, useRef } from "react";
 import { formatDay } from "@/lib/format";
 import type { Knowledge } from "@/lib/types";
 import { useLoaded } from "@/lib/useLoaded";
+import { useGlass } from "./glass";
 
 const PAGES = [
   { href: "/", name: "Ask" },
@@ -14,7 +16,7 @@ const PAGES = [
   { href: "/help", name: "Help" },
 ];
 
-function LawStatus() {
+export function LawStatus() {
   const { data } = useLoaded<Knowledge>("/knowledge");
   if (!data) return null;
   if (!data.law) return <span className="law-status">Could not check for a newer text</span>;
@@ -28,25 +30,54 @@ function LawStatus() {
   );
 }
 
-export function Frame({ children }: { children: React.ReactNode }) {
+/** The pages, with a thumb that slides to the one that is open. */
+function Pages() {
   const path = usePathname();
+  const bar = useRef<HTMLElement>(null);
+  const thumb = useRef<HTMLSpanElement>(null);
   const isHere = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+
+  useLayoutEffect(() => {
+    const place = () => {
+      const here = bar.current!.querySelector<HTMLElement>("[aria-current]");
+      const { style } = thumb.current!;
+      style.opacity = here ? "1" : "0";
+      if (!here) return;
+      style.width = `${here.offsetWidth}px`;
+      style.transform = `translateX(${here.offsetLeft}px)`;
+      here.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(bar.current!);
+    return () => observer.disconnect();
+  }, [path]);
+
+  return (
+    <nav aria-label="Pages" ref={bar}>
+      <span className="thumb" ref={thumb} aria-hidden />
+      {PAGES.map(({ href, name }) => (
+        <Link key={href} href={href} aria-current={isHere(href) ? "page" : undefined}>
+          {name}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+export function Frame({ children }: { children: React.ReactNode }) {
+  const bar = useGlass<HTMLElement>();
   return (
     <>
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <header className="top">
+      <header className="top glass" ref={bar}>
         <Link href="/" className="brand">
-          AI Act assistant
+          <span className="mark" aria-hidden />
+          <span className="brand-name">AI Act assistant</span>
         </Link>
-        <nav aria-label="Pages">
-          {PAGES.map(({ href, name }) => (
-            <Link key={href} href={href} aria-current={isHere(href) ? "page" : undefined}>
-              {name}
-            </Link>
-          ))}
-        </nav>
+        <Pages />
         <LawStatus />
       </header>
       <main id="main" tabIndex={-1}>

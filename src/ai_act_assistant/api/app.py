@@ -40,7 +40,6 @@ class Options(BaseModel):
     default_model: str
     max_question_chars: int
     max_description_chars: int
-    examples: list[str]
     has_key: bool
 
 
@@ -117,7 +116,6 @@ def options() -> Options:
         default_model=config.ANSWER_MODEL,
         max_question_chars=config.MAX_QUESTION_CHARS,
         max_description_chars=config.MAX_DESCRIPTION_CHARS,
-        examples=list(config.EXAMPLE_QUESTIONS),
         has_key=has_key(),
     )
 

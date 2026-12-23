@@ -4,9 +4,11 @@ import { ArrowUp, AudioLines, FileCheck, FilePlus, Mic, Square } from "lucide-re
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { useChat } from "@/lib/ChatProvider";
 import { transcribe } from "@/lib/api";
+import { takeOff } from "@/lib/motion/flight";
 import type { Options } from "@/lib/types";
 import { canRecord, canSpeak, record, type Recording } from "@/lib/voice";
 import { NO_MICROPHONE } from "@/lib/talk";
+import { useGlass } from "./glass";
 import { TalkPanel } from "./TalkPanel";
 import { Menu } from "./ui";
 
@@ -139,7 +141,15 @@ export function Composer({
   const limit = options?.max_question_chars ?? Infinity;
   const over = draft.length - limit;
   const canSend = ready && !!model && !!draft.trim() && !busy && over <= 0;
-  const send = () => canSend && ask(draft.trim(), model!);
+  const sendButton = useRef<HTMLButtonElement>(null);
+  const send = () => {
+    if (!canSend) return;
+    takeOff("question", field.current);
+    takeOff("drop", document.querySelector(".lens") ?? sendButton.current);
+    ask(draft.trim(), model!);
+  };
+
+  const pane = useGlass<HTMLDivElement>();
 
   if (talking && model) {
     return (
@@ -157,7 +167,7 @@ export function Composer({
 
   return (
     // Not a form, because the panel for the description inside it is one.
-    <div className="composer">
+    <div className={busy ? "composer glass busy" : "composer glass"} ref={pane}>
       <label htmlFor="question" className="visually-hidden">
         Your question about the AI Act
       </label>
@@ -246,7 +256,13 @@ export function Composer({
             ))}
           </select>
         </label>
-        <button type="button" className="primary" disabled={!canSend} onClick={send}>
+        <button
+          ref={sendButton}
+          type="button"
+          className="primary"
+          disabled={!canSend}
+          onClick={send}
+        >
           <ArrowUp aria-hidden />
           <span>{busy ? "Answering" : "Ask"}</span>
         </button>

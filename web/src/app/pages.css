@@ -1,0 +1,210 @@
+/* Pages to read */
+main > .document,
+main > .skeleton,
+main > .problem {
+  max-width: 54rem;
+  margin: calc(var(--top) + 0.5rem) auto 2rem;
+  padding: 2.5rem clamp(1.25rem, 5vw, 3.25rem) 3rem;
+  border-radius: var(--radius-card);
+  background: var(--sheet);
+  box-shadow: var(--rest);
+}
+main > .problem {
+  background: var(--warn);
+}
+.document > * {
+  animation: arrive 480ms var(--ease);
+}
+.document > * + * {
+  margin-top: 0.75rem;
+}
+.document > h2 {
+  margin-top: 2.5rem;
+}
+.document pre {
+  overflow-x: auto;
+  padding: 1rem 1.15rem;
+  border-radius: 18px;
+  background: var(--sunken);
+  font-size: 0.875rem;
+}
+.facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.facts dd {
+  font-weight: 550;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.keep {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+  max-width: 40rem;
+  padding: 0.9rem 1rem;
+  border-radius: 18px;
+  background: var(--sunken);
+}
+.keep label {
+  font-weight: 550;
+}
+.keep p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.keep .field-error {
+  color: var(--warn-ink);
+}
+.keep textarea {
+  resize: vertical;
+}
+.kept-answers,
+.causes {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.document > .causes {
+  gap: 0.2rem;
+  margin-block: 0.8rem 1.2rem;
+}
+.causes strong {
+  display: inline-block;
+  min-width: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.document > .kept-answers {
+  gap: 2.5rem;
+  margin-top: 2rem;
+}
+.kept-answer {
+  display: grid;
+  gap: 0.8rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.kept-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.kept-answer .facts > div {
+  display: grid;
+  gap: 0;
+}
+.kept-answer .facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 400;
+  text-align: left;
+}
+.kept-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.account p {
+  display: flex;
+  justify-content: space-between;
+  max-width: none;
+  font-variant-numeric: tabular-nums;
+}
+.document table {
+  font-variant-numeric: tabular-nums;
+}
+.document > table,
+.document > .scroll {
+  margin-top: 1.5rem;
+}
+.shares {
+  table-layout: fixed;
+}
+.shares th:first-child {
+  width: 38%;
+}
+.shares th:last-child {
+  width: 22%;
+}
+.shares tbody th {
+  color: var(--ink);
+}
+.shares th small {
+  display: block;
+  color: var(--muted);
+}
+.shares td small {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.shares .used th {
+  font-weight: 650;
+}
+.shares :is(th, td):last-child {
+  padding-left: 1rem;
+}
+.shares .scale {
+  padding-inline: 0;
+}
+.shares .scale span {
+  display: inline-block;
+  width: 33.33%;
+}
+.shares .scale span:nth-child(2) {
+  text-align: center;
+}
+.shares .scale span:nth-child(3) {
+  text-align: right;
+}
+.plot {
+  position: relative;
+  background: linear-gradient(var(--line), var(--line)) 50% 0 / 1px 100% no-repeat;
+  border-inline: 1px solid var(--line);
+}
+.plot i,
+.plot b {
+  position: absolute;
+  top: 50%;
+  background: var(--control-line);
+}
+.plot i {
+  height: 2px;
+  translate: 0 -50%;
+}
+.plot b {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  outline: 2px solid var(--sheet);
+  translate: -50% -50%;
+}
+.used .plot :is(i, b) {
+  background: var(--accent);
+}
+meter {
+  appearance: none;
+  width: 100%;
+  height: 0.6rem;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--sunken);
+}
+meter::-webkit-meter-inner-element,
+meter::-webkit-meter-bar {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--sunken);
+}
+meter::-webkit-meter-optimum-value {
+  background: var(--accent);
+}
+meter::-moz-meter-bar {
+  background: var(--accent);
+}
+

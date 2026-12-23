@@ -332,12 +332,13 @@ MAX_EXPORT_SOURCES = 60
 MAX_EXPORT_TURNS = 50
 PDF_MUTED = "#555555"
 DISCLAIMER = "General information about Regulation (EU) 2024/1689, not legal advice."
-EXAMPLE_QUESTIONS = (
-    "We use AI to rank job applicants. What do we have to do, and from when?",
-    "Does our customer service chatbot have to say that it is one?",
-    "What is the highest fine for a start-up with 2 million euros turnover?",
-    "May we use AI to read the mood of employees in video calls?",
-)
+# Each example with the passage of the law that decides it, which the first page shows.
+EXAMPLES = {
+    "We use AI to rank job applicants. What do we have to do, and from when?": "anx_III.4.a",
+    "Does our customer service chatbot have to say that it is one?": "art_50.1",
+    "What is the highest fine for a start-up with 2 million euros turnover?": "art_99.6",
+    "May we use AI to read the mood of employees in video calls?": "art_5.1.f",
+}
 
 # The MCP server (mcp_server.py).
 MCP_INSTRUCTIONS = (

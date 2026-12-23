@@ -188,9 +188,9 @@ The app also asks the Publications Office once a day whether a newer text of the
 .
 ├── web/                              <- the Next.js app
 │   └── src/
-│       ├── app/                      <- one folder per page
-│       ├── components/               <- conversation, answer, reader, tool cards, results
-│       └── lib/                      <- API calls, conversations kept in the browser, voice, export
+│       ├── app/                      <- one folder per page, and the styles: glass, conversation, law, devices
+│       ├── components/               <- conversation, answer, reader, lens over the law, tool cards, results
+│       └── lib/                      <- API calls, conversations kept in the browser, voice, export, motion
 ├── src/ai_act_assistant/
 │   ├── config.py                     <- every constant: sources, models, limits, thresholds, wording
 │   ├── corpus/                       <- download, parse the law and the PDFs, start dates, passages
@@ -250,7 +250,7 @@ One question in the terminal: `uv run ai-act ask "Does our chatbot have to say t
 Checks:
 
 ```bash
-uv run pytest -q                    # 473 tests; the database tests are skipped without PostgreSQL
+uv run pytest -q                    # 475 tests; the database tests are skipped without PostgreSQL
 uv run ruff check .
 uv run ruff format --check .
 uv run mutmut run                   # 1,067 injected bugs in the code that decides, 89% noticed

@@ -14,6 +14,7 @@ import {
   toPdfTurns,
 } from "@/lib/export";
 import { keepsOnDevice, setKeepsOnDevice } from "@/lib/storage";
+import { useGlass } from "./glass";
 import { Menu } from "./ui";
 
 const FORMATS: { format: ExportFormat; name: string }[] = [
@@ -136,28 +137,29 @@ function PastConversations({ close }: { close: () => void }) {
 export function ConversationBar() {
   const { current, startNew } = useChat();
   const hasAnswer = current.turns.some((turn) => turn.status === "done");
+  const pane = useGlass<HTMLDivElement>();
   return (
     <div className="conversation-bar">
-      <div>
-      <button
-        type="button"
-        className="quiet"
-        disabled={current.turns.length === 0}
-        onClick={startNew}
-      >
-        <Plus aria-hidden />
-        <span>
-          New<span className="wide-only"> conversation</span>
-        </span>
-      </button>
-      <Menu icon={<History aria-hidden />} label="Conversations">
-        {(close) => <PastConversations close={close} />}
-      </Menu>
-      {hasAnswer && (
-        <Menu icon={<Download aria-hidden />} label="Export">
-          {(close) => <ExportList close={close} />}
+      <div className="glass" ref={pane}>
+        <button
+          type="button"
+          className="quiet"
+          disabled={current.turns.length === 0}
+          onClick={startNew}
+        >
+          <Plus aria-hidden />
+          <span>
+            New<span className="wide-only"> conversation</span>
+          </span>
+        </button>
+        <Menu icon={<History aria-hidden />} label="Conversations">
+          {(close) => <PastConversations close={close} />}
         </Menu>
-      )}
+        {hasAnswer && (
+          <Menu icon={<Download aria-hidden />} label="Export">
+            {(close) => <ExportList close={close} />}
+          </Menu>
+        )}
       </div>
     </div>
   );

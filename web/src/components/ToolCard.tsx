@@ -11,14 +11,7 @@ const READING = ["search_law", "read_provision"];
 const SHOWN_AT_ONCE = 4;
 
 export function ToolCard({ tool, onRead }: { tool: ToolUse; onRead: (target: Target) => void }) {
-  if (tool.error || READING.includes(tool.name)) return null;
-  if (!tool.result) {
-    return (
-      <p className="tool-running" role="status">
-        {tool.title}
-      </p>
-    );
-  }
+  if (!tool.result || READING.includes(tool.name)) return null;
   const { title, summary, facts, questions } = tool.result;
   return (
     <details className="tool" open={facts.length <= SHOWN_AT_ONCE}>

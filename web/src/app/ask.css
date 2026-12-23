@@ -1,0 +1,775 @@
+/* Ask: the conversation, and the law beside it */
+.ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(22rem, 41%);
+  height: 100dvh;
+}
+/* It scrolls under the bars above and below, so their glass has something to bend. */
+.talk {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  min-height: 0;
+  padding: var(--top) 1.25rem 0;
+  /* What has the focus is never left under the glass. */
+  scroll-padding-block: 8.25rem 11rem;
+}
+.turns {
+  flex: 1;
+}
+.conversation-bar > div,
+.turns > :not(.visually-hidden),
+.dock > * {
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+}
+.conversation-bar {
+  position: sticky;
+  z-index: 6;
+  top: 0;
+  pointer-events: none;
+}
+.conversation-bar > div {
+  display: flex;
+  width: fit-content;
+  margin-inline: max(0px, (100% - 46rem) / 2) auto;
+  padding: 0.2rem;
+  border-radius: var(--round);
+  pointer-events: auto;
+}
+.conversation-bar button {
+  font-size: 0.9375rem;
+}
+.dock {
+  position: sticky;
+  z-index: 5;
+  bottom: 0;
+  padding-bottom: 0.6rem;
+}
+/* Text that scrolls away fades before it reaches the small print. */
+.dock::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1.5rem -1.25rem 0;
+  background: color-mix(in oklch, var(--ground) 66%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  mask:
+    linear-gradient(transparent, #000 55%) intersect,
+    linear-gradient(90deg, transparent, #000 1.5rem calc(100% - 1.5rem), transparent);
+  pointer-events: none;
+}
+.small-print {
+  padding-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+/* The first page */
+.welcome {
+  display: grid;
+  gap: 0.9rem;
+  padding-bottom: 1.5rem;
+}
+.welcome h1 {
+  font-size: clamp(2rem, 1.1rem + 2.6vw, 3.25rem);
+  letter-spacing: -0.032em;
+  line-height: 1.06;
+  animation: arrive 700ms 120ms var(--ease) both;
+}
+.welcome > p {
+  max-width: 54ch;
+  color: var(--muted);
+  font-size: 1.125rem;
+  animation: arrive 700ms 190ms var(--ease) both;
+}
+.wall-place {
+  /* What the question field, the heading and the examples leave free. */
+  height: clamp(6.5rem, 100dvh - 41rem, 18rem);
+}
+/* The text of the law runs under the bars and out at the sides. */
+.wall {
+  position: relative;
+  height: calc(100% + 3.5rem);
+  margin: -3.5rem -1.25rem 0;
+  touch-action: pan-y;
+  animation: appear 500ms var(--ease);
+}
+.wall-text {
+  max-width: none;
+  padding: 0.75rem 1.25rem;
+  color: color-mix(in oklch, var(--ink) 26%, transparent);
+  font: 400 1.125rem/1.55 var(--serif);
+  text-wrap: wrap;
+  user-select: none;
+}
+.wall-view {
+  height: 100%;
+  overflow: hidden;
+  mask: linear-gradient(transparent, #000 22%, #000 72%, transparent);
+}
+.wall-text b {
+  font-weight: 650;
+}
+.passage {
+  transition: color 420ms var(--ease);
+}
+.passage.current {
+  color: color-mix(in oklch, var(--ink) 62%, transparent);
+}
+.lens {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 21rem;
+  height: 8.5rem;
+  border-radius: var(--round);
+  box-shadow:
+    0 22px 44px -14px light-dark(oklch(0.35 0.1 230 / 0.42), oklch(0 0 0 / 0.75)),
+    0 4px 10px -4px light-dark(oklch(0.35 0.1 230 / 0.3), oklch(0 0 0 / 0.5));
+  pointer-events: none;
+  /* Shown by LawWall once it lies in its place. */
+  visibility: hidden;
+  will-change: transform;
+}
+.lens-view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background:
+    radial-gradient(90% 120% at 12% 0%, var(--light-aqua), transparent 70%),
+    radial-gradient(80% 120% at 96% 100%, var(--light-blue), transparent 72%),
+    var(--glass-solid);
+}
+/* Bent here and cut to shape by its parent, or the corners would show. */
+.lens-bend {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: inherit;
+  filter: var(--bend, none);
+}
+.lens-view .wall-text {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: color-mix(in oklch, var(--ink) 55%, transparent);
+}
+.lens-view .passage.current {
+  color: var(--ink);
+}
+.lens-view .current b {
+  color: var(--accent-strong);
+}
+/* Light on the glass: a bright bow above, a colored glow where it leaves below. */
+.lens::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    176deg,
+    light-dark(oklch(1 0 0 / 0.75), oklch(1 0 0 / 0.26)) 2%,
+    transparent 26%
+  );
+  box-shadow:
+    inset 0 0 0 0.5px var(--edge),
+    inset 7px 9px 16px -9px var(--rim-light),
+    inset -9px -12px 22px -10px light-dark(oklch(0.72 0.15 215 / 0.75), oklch(0.72 0.14 205 / 0.6)),
+    inset 10px -14px 22px -16px oklch(0.88 0.16 98 / 0.75);
+}
+.lens::after {
+  z-index: 2;
+  padding: 1.5px;
+}
+.examples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+  padding: 0;
+  list-style: none;
+  animation: arrive 700ms 250ms var(--ease) both;
+}
+.examples li {
+  display: grid;
+}
+.examples button {
+  justify-content: start;
+  min-height: 4rem;
+  padding: 0.75rem 1.1rem;
+  border-radius: 20px;
+  background: var(--sheet);
+  box-shadow: var(--rest);
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+}
+@media (hover: hover) {
+  .examples button:hover:not(:disabled) {
+    background: var(--sheet);
+    color: var(--accent-strong);
+  }
+}
+.status-here {
+  display: none;
+}
+
+/* The question field */
+.composer {
+  padding: 0.5rem;
+  border-radius: 30px;
+}
+.composer:focus-within::before {
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in oklch, var(--accent) 65%, transparent),
+    inset 0 10px 18px -12px var(--rim-light),
+    var(--float);
+}
+.composer > textarea {
+  display: block;
+  field-sizing: content;
+  min-height: 2.9rem;
+  max-height: 35vh;
+  padding: 0.65rem 0.95rem;
+  border: 0;
+  outline: none;
+  background: none;
+  font-size: 1.0625rem;
+  resize: none;
+}
+.composer > .field-error {
+  padding: 0 0.95rem 0.4rem;
+}
+.composer-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+.composer-bar button {
+  white-space: nowrap;
+}
+.composer-bar .quiet {
+  color: var(--muted);
+}
+.composer-bar .primary {
+  margin-left: 0.35rem;
+}
+.speak[aria-pressed="true"] {
+  color: var(--warn-ink);
+}
+.model {
+  min-width: 0;
+  margin-left: auto;
+}
+.model select {
+  min-height: 2.5rem;
+  border-color: transparent;
+  border-radius: var(--round);
+  background-color: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.model select:hover {
+  background-color: var(--fill);
+}
+
+/* The spoken conversation */
+.talk-panel {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 1rem 0.6rem 0.6rem;
+}
+.talk-drop {
+  position: relative;
+  width: 9.5rem;
+  height: 9.5rem;
+  margin-block: -0.4rem -0.2rem;
+  filter: drop-shadow(0 16px 20px light-dark(oklch(0.4 0.12 225 / 0.35), oklch(0 0 0 / 0.55)));
+  animation: open 520ms var(--ease-move);
+}
+/* Smaller while it reads aloud, so more of the answer can be seen. */
+[data-phase="reading"] .talk-drop {
+  width: 6.5rem;
+  height: 6.5rem;
+}
+.talk-drop svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+/* The time that is left before the question is sent */
+.talk-countdown {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: run-out linear forwards;
+}
+@keyframes run-out {
+  to {
+    stroke-dashoffset: 1;
+  }
+}
+.talk-status {
+  font-size: 1.0625rem;
+  font-weight: 550;
+  text-align: center;
+}
+.talk-heard {
+  max-height: 20vh;
+  overflow-y: auto;
+  padding-inline: 1rem;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  text-align: center;
+}
+.talk-panel .composer-bar {
+  justify-content: center;
+  padding-top: 0.35rem;
+}
+/* While the microphone is open, light stands along the edge of the window. */
+.edge-light {
+  position: fixed;
+  z-index: 4;
+  inset: 0;
+  box-shadow:
+    inset 0 0 1.5rem oklch(0.78 0.14 205 / 0.85),
+    inset 3rem 0 5rem -2rem oklch(0.72 0.15 215 / 0.6),
+    inset -3rem 0 5rem -2rem oklch(0.62 0.19 262 / 0.55),
+    inset 0 -4rem 6rem -3rem oklch(0.88 0.15 98 / 0.55);
+  opacity: 0.55;
+  pointer-events: none;
+  animation: appear 600ms var(--ease);
+  transition: opacity 500ms var(--ease);
+}
+.edge-light:is([data-phase="hearing"], [data-phase="reading"]) {
+  opacity: 1;
+}
+.edge-light:is([data-phase="connecting"], [data-phase="writing"], [data-phase="answering"]) {
+  opacity: 0.3;
+}
+
+/* One question and its answer */
+.turn-anchor {
+  scroll-margin-top: 0;
+}
+.turn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.6rem;
+  padding-block: 1rem 1.75rem;
+}
+.turn-anchor:first-of-type .turn {
+  padding-top: 1.75rem;
+}
+/* Room for the answer to grow, which stays, so nothing jumps when the answer is complete. */
+.turn-anchor:last-child .turn {
+  min-height: calc(100dvh - 8.25rem - 9rem);
+}
+.turn > h2 {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+}
+.turn > h2.long {
+  max-height: 9.5rem;
+  overflow-y: auto;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+.progress {
+  --step: 3.4rem;
+  position: relative;
+  padding-top: 0.35rem;
+}
+.track {
+  position: absolute;
+  z-index: 1;
+  top: 0.35rem;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: var(--step);
+  transition: transform 620ms var(--ease-move);
+}
+.track .seat {
+  width: 3rem;
+  height: 3rem;
+  filter: drop-shadow(0 5px 7px light-dark(oklch(0.4 0.12 225 / 0.35), oklch(0 0 0 / 0.5)));
+  animation: pull 620ms var(--ease-move);
+}
+/* A drop that falls is drawn out, then round again. */
+@keyframes pull {
+  35% {
+    transform: scale(0.8, 1.28);
+  }
+  70% {
+    transform: scale(1.08, 0.94);
+  }
+}
+/* It waits until the question that flies past has landed. */
+.progress ol {
+  padding: 0;
+  list-style: none;
+  animation: appear 350ms 260ms var(--ease) both;
+}
+.progress ol li {
+  position: relative;
+  display: grid;
+  grid-template: auto auto / 3rem minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  column-gap: 0.6rem;
+  height: var(--step);
+  line-height: 1.3;
+  color: var(--muted);
+}
+.progress ol li + li::before {
+  content: "";
+  position: absolute;
+  left: calc(1.5rem - 1px);
+  top: calc(var(--step) / -2 + 0.85rem);
+  width: 2px;
+  height: calc(var(--step) - 1.7rem);
+  border-radius: 1px;
+  background: var(--line);
+}
+.progress li.running {
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.progress li.done {
+  color: var(--ink);
+}
+.progress li small {
+  grid-column: 2;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: appear 400ms var(--ease);
+}
+.dot {
+  grid-row: 1 / span 2;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: var(--fill);
+  transition: background-color 300ms var(--ease);
+}
+.waiting > .dot {
+  scale: 0.5;
+}
+.running > .dot {
+  opacity: 0;
+}
+.done > .dot {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.dot svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  stroke-width: 3.2;
+  stroke-dasharray: 26;
+  animation: draw 380ms 160ms var(--ease) both;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 26;
+  }
+}
+/* What the search found, while the assistant reads it */
+.found {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.5rem 0 0 3.6rem;
+  list-style: none;
+}
+.found li {
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--round);
+  background: var(--sheet);
+  box-shadow: var(--rest);
+  font-size: 0.875rem;
+  font-weight: 550;
+  animation: surface 520ms var(--ease) both;
+}
+.found li:nth-child(2) {
+  animation-delay: 70ms;
+}
+.found li:nth-child(3) {
+  animation-delay: 125ms;
+}
+.found li:nth-child(4) {
+  animation-delay: 165ms;
+}
+.found li:nth-child(n + 5) {
+  animation-delay: 195ms;
+}
+.found li:nth-child(n + 7) {
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+}
+@keyframes surface {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.9);
+  }
+}
+.writing,
+.made summary {
+  display: flex;
+  align-items: center;
+  gap: 0 0.6rem;
+  min-height: 2.5rem;
+  font-size: 0.9375rem;
+  font-weight: 550;
+}
+.writing .seat {
+  width: 2rem;
+  height: 2rem;
+  margin-left: -0.35rem;
+}
+.reply {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.35rem 1.5rem 0.9rem;
+  border-radius: var(--radius-card);
+  background: var(--sheet);
+  box-shadow: var(--rest);
+  animation: arrive 480ms var(--ease);
+}
+.reply > .answer:last-child,
+.reply > .refusal:last-child {
+  padding-bottom: 0.5rem;
+}
+.answer {
+  overflow-wrap: anywhere;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.word {
+  animation: appear 420ms ease-out;
+}
+.answer pre {
+  overflow-x: auto;
+}
+.answer > * + * {
+  margin-top: 0.75rem;
+}
+.answer li + li {
+  margin-top: 0.35rem;
+}
+.answer :is(h1, h2, h3, h4) {
+  font-size: 1.0625rem;
+  margin-top: 1.25rem;
+}
+.cite {
+  display: inline;
+  min-height: 0;
+  margin-left: 0.15rem;
+  padding: 0.08rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: var(--round);
+  background: color-mix(in oklch, var(--accent) 13%, transparent);
+  color: var(--accent-strong);
+  font-size: 0.875em;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.cite:hover:not(:disabled) {
+  background: var(--cited);
+  color: var(--ink);
+}
+.cite.guideline {
+  background: none;
+  border-color: var(--control-line);
+}
+.tool {
+  padding: 1rem 1.15rem;
+  border-radius: 18px;
+  background: var(--sunken);
+}
+.tool summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 1rem;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.tool summary::-webkit-details-marker {
+  display: none;
+}
+.tool summary h3 {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+.tool summary p {
+  grid-column: 1;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.tool summary svg {
+  grid-area: 1 / 2 / span 2;
+  align-self: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--accent);
+  transition: transform 260ms var(--ease);
+}
+.tool[open] summary svg {
+  transform: rotate(180deg);
+}
+.tool[open] summary {
+  margin-bottom: 0.7rem;
+}
+.tool > * + * {
+  margin-top: 0.6rem;
+}
+.tool dl > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding-block: 0.45rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+dl,
+dd {
+  margin: 0;
+}
+.tool dt,
+.facts dt {
+  color: var(--muted);
+}
+.tool dd {
+  font-variant-numeric: tabular-nums;
+}
+.open-questions {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9375rem;
+}
+.by-code,
+.notice {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.sources {
+  display: grid;
+  gap: 0.35rem;
+}
+.sources ul {
+  list-style: none;
+  padding: 0;
+}
+.sources li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.15rem;
+  padding-block: 0.4rem;
+}
+.sources li span {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.sources .cite {
+  margin: 0 0.15rem 0 0;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline: -0.8rem;
+  padding-top: 0.4rem;
+  border-top: 0.5px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.actions button {
+  font-weight: 500;
+}
+.made summary {
+  flex-wrap: wrap;
+  cursor: pointer;
+}
+.made summary::-webkit-details-marker {
+  display: none;
+}
+.made summary::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  margin-inline: 0.3rem 0.1rem;
+  transition: transform 260ms var(--ease);
+}
+.made[open] summary::before {
+  transform: translateY(-0.12rem) rotate(45deg);
+}
+.made summary span {
+  color: var(--muted);
+  font-weight: 400;
+}
+.made > :not(summary) {
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+}
+.made[open] {
+  padding-bottom: 0.75rem;
+}
+.made-steps {
+  display: grid;
+  gap: 0.6rem;
+}
+.made-steps p {
+  font-weight: 550;
+}
+.made-steps p span {
+  margin-left: 0.6rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+.made-steps li li {
+  color: var(--muted);
+}
+.tokens {
+  color: var(--muted);
+}
+.forgotten {
+  padding: 0.6rem 1rem;
+  border-radius: var(--round);
+  background: var(--fill);
+  font-size: 0.875rem;
+}
+

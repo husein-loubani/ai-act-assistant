@@ -10,7 +10,7 @@ from pydantic import BaseModel
 
 from ai_act_assistant import config
 from ai_act_assistant.api.services import SharedDep
-from ai_act_assistant.corpus.names import line_keys
+from ai_act_assistant.corpus.names import line_keys, provision_name
 from ai_act_assistant.corpus.provisions import Provision
 from ai_act_assistant.corpus.timeline import STAGES, application
 
@@ -66,6 +66,13 @@ class StageOfLaw(BaseModel):
     document: str
     provision: str
     has_begun: bool
+
+
+class Example(BaseModel):
+    question: str
+    label: str
+    # The passage that decides the question; empty when the knowledge base does not hold it.
+    text: str
 
 
 class LawVersions(BaseModel):
@@ -163,6 +170,23 @@ def list_stages() -> list[StageOfLaw]:
             has_begun=stage.day <= date.today(),
         )
         for stage in STAGES
+    ]
+
+
+@router.get("/examples")
+def list_examples(shared: SharedDep) -> list[Example]:
+    """Questions to start with, and what the law says about each."""
+
+    def passage(reference: str) -> str:
+        provision = shared.corpus.provision(config.LAW, reference.split(".")[0])
+        if provision is None:
+            return ""
+        lines = zip(provision.lines, line_keys(provision), strict=True)
+        return next((line.text for line, key in lines if key == reference), "")
+
+    return [
+        Example(question=question, label=provision_name(reference), text=passage(reference))
+        for question, reference in config.EXAMPLES.items()
     ]
 
 

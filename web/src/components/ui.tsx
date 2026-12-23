@@ -1,6 +1,7 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { leave } from "@/lib/motion/flight";
 
 export function Problem({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
@@ -21,6 +22,20 @@ export function Skeleton({ lines = 4 }: { lines?: number }) {
       {Array.from({ length: lines }, (_, index) => (
         <span key={index} />
       ))}
+    </div>
+  );
+}
+
+/** Grows from its button; the stylesheet does the opening, and a fading copy the closing. */
+function Panel({ up, children }: { up: boolean; children: ReactNode }) {
+  const panel = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = panel.current;
+    return () => leave(element, { scale: 0.96, transformOrigin: up ? "0% 100%" : "0% 0%" });
+  }, [up]);
+  return (
+    <div className={up ? "panel up" : "panel"} ref={panel}>
+      {children}
     </div>
   );
 }
@@ -78,7 +93,7 @@ export function Menu({
         {icon}
         {label}
       </button>
-      {open && <div className={up ? "panel up" : "panel"}>{children(close)}</div>}
+      {open && <Panel up={up}>{children(close)}</Panel>}
     </div>
   );
 }

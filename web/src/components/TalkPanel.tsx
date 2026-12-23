@@ -2,8 +2,12 @@
 
 import { Keyboard, Send, Square } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useChat } from "@/lib/ChatProvider";
+import type { Mood } from "@/lib/motion/drop";
+import { takeOff } from "@/lib/motion/flight";
 import { type Phase, SEND_AFTER_MS, Talk } from "@/lib/talk";
+import { Drop, useGlass } from "./glass";
 
 const STATUS: Record<Phase, string> = {
   connecting: "Opening the microphone…",
@@ -14,6 +18,18 @@ const STATUS: Record<Phase, string> = {
   answering: "Looking it up. The answer appears above…",
   reading: "Reading the answer. Talk to interrupt.",
 };
+
+const MOODS: Record<Phase, Mood> = {
+  connecting: "calm",
+  listening: "listen",
+  hearing: "listen",
+  writing: "work",
+  confirming: "calm",
+  answering: "work",
+  reading: "speak",
+};
+/** The loudness of a normal voice is a small part of what a microphone can take. */
+const LOUD = 8;
 
 /**
  * The spoken conversation, in the place of the question field.
@@ -34,7 +50,9 @@ export function TalkPanel({
   const [phase, setPhase] = useState<Phase>("connecting");
   const [notice, setNotice] = useState("");
   const talk = useRef<Talk | null>(null);
-  const level = useRef<HTMLSpanElement>(null);
+  const level = useRef(0);
+  const drop = useRef<HTMLDivElement>(null);
+  const pane = useGlass<HTMLElement>();
   const asked = useRef(false);
 
   const heard = useEffectEvent((text: string) => setDraft(text));
@@ -42,6 +60,7 @@ export function TalkPanel({
     if (text.length > limit) return talk.current?.end("The question is too long. Shorten it.");
     asked.current = true;
     setNotice("");
+    takeOff("drop", drop.current);
     ask(text, model);
   });
   const leave = useEffectEvent(onLeave);
@@ -51,9 +70,10 @@ export function TalkPanel({
       onPhase: setPhase,
       onHeard: heard,
       onAsk: send,
-      // Written straight to the element: twenty renders a second would be waste.
-      onLevel: (value) =>
-        level.current?.style.setProperty("--level", String(Math.min(1, value * 8))),
+      // Kept outside the state: twenty renders a second would be waste.
+      onLevel: (value) => {
+        level.current = Math.min(1, value * LOUD);
+      },
       onNotice: setNotice,
       onEnd: leave,
     });
@@ -75,19 +95,37 @@ export function TalkPanel({
   }, [status, text]);
 
   return (
-    <section className="composer talk-panel" aria-label="Spoken conversation" data-phase={phase}>
-      <p className="talk-status">
-        <span className="talk-level" ref={level} aria-hidden />
-        <span role="status">{STATUS[phase]}</span>
+    <section
+      className="composer talk-panel glass"
+      aria-label="Spoken conversation"
+      data-phase={phase}
+      ref={pane}
+    >
+      {createPortal(<div className="edge-light" data-phase={phase} aria-hidden />, document.body)}
+      {/* While the answer is made, the drop is up there, beside the steps. */}
+      {phase !== "answering" && (
+        <div className="talk-drop" ref={drop}>
+          <Drop mood={MOODS[phase]} level={level} />
+          {phase === "confirming" && (
+            <svg viewBox="0 0 100 100" aria-hidden>
+              <circle
+                className="talk-countdown"
+                cx="50"
+                cy="50"
+                r="48"
+                pathLength={1}
+                style={{ animationDuration: `${SEND_AFTER_MS}ms` }}
+              />
+            </svg>
+          )}
+        </div>
+      )}
+      <p className="talk-status" role="status">
+        {STATUS[phase]}
       </p>
       {phase === "confirming" && (
         <p className="talk-heard" dir="auto">
           {draft}
-          <span
-            className="talk-countdown"
-            style={{ animationDuration: `${SEND_AFTER_MS}ms` }}
-            aria-hidden
-          />
         </p>
       )}
       {notice && (

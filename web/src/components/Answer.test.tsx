@@ -33,3 +33,25 @@ test("links, images and HTML of a tricked model never reach the page", () => {
   expect(container.querySelector("a, img")).toBeNull();
   expect(container.textContent).toContain("See here");
 });
+
+test("while an answer arrives it has the same words and the same buttons", () => {
+  const text = "Yes, **every** provider [1].\n\n- a list";
+  const { container } = render(<Answer text={text} sources={[source]} onRead={() => {}} />);
+  const whole = container.textContent;
+  cleanup();
+  const arriving = render(<Answer isArriving text={text} sources={[source]} onRead={() => {}} />);
+
+  expect(arriving.container.textContent).toBe(whole);
+  expect(arriving.container.querySelectorAll(".word").length).toBeGreaterThan(3);
+  expect(screen.getByRole("button", { name: "Art. 50(1)" })).toBeDefined();
+});
+
+test("a number that has not arrived completely is not shown yet", () => {
+  const { container, rerender } = render(
+    <Answer isArriving text="Yes [1" sources={[source]} onRead={() => {}} />,
+  );
+  expect(container.textContent?.trim()).toBe("Yes");
+
+  rerender(<Answer text="Yes [1" sources={[source]} onRead={() => {}} />);
+  expect(container.textContent).toBe("Yes [1");
+});

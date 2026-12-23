@@ -1,0 +1,355 @@
+/* The page of the law beside the conversation */
+.beside {
+  min-height: 0;
+  margin: var(--top) var(--gap) var(--gap) 0;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--sheet);
+  box-shadow: var(--rest);
+}
+.beside > .stages {
+  height: 100%;
+  overflow-y: auto;
+  align-content: start;
+  padding: 1.75rem 2rem 2rem;
+  animation: appear 420ms var(--ease);
+}
+.beside > .reader {
+  position: relative;
+  height: 100%;
+  animation: appear 300ms 120ms var(--ease) backwards;
+}
+.reader > :is(.skeleton, .problem) {
+  margin: 1rem 2rem;
+}
+.reader-bar {
+  position: absolute;
+  z-index: 3;
+  top: 0.75rem;
+  right: 0.75rem;
+  left: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.9rem;
+  padding: 0.2rem 0.2rem 0.2rem 1.25rem;
+  border-radius: var(--round);
+}
+.reader-bar p {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.beside .provision {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: 4.75rem;
+  padding: 5rem 2rem 2rem;
+}
+.reader-bar ~ .skeleton {
+  padding-top: 4rem;
+}
+
+/* The law begins in stages */
+.stages {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 34rem;
+}
+.stages ol {
+  list-style: none;
+  padding: 0;
+}
+.stages li {
+  position: relative;
+  padding-left: 1.75rem;
+}
+.stages li::before {
+  content: "";
+  position: absolute;
+  left: 0.3rem;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+.stages li.begun::before {
+  background: var(--accent);
+}
+.stages li:last-child::before {
+  bottom: auto;
+  height: 1.25rem;
+}
+.stages button {
+  position: relative;
+  display: grid;
+  justify-content: start;
+  justify-items: start;
+  gap: 0.1rem;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius);
+  background: none;
+  text-align: left;
+  font-weight: 400;
+}
+.stages button::before {
+  content: "";
+  position: absolute;
+  left: -1.8rem;
+  top: 0.95rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 2px solid var(--control-line);
+  border-radius: 50%;
+  background: var(--sheet);
+}
+.begun button::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.stages button:hover:not(:disabled) {
+  background: var(--fill);
+}
+.stages time {
+  font-weight: 650;
+}
+.stages .today {
+  position: relative;
+  padding: 0.35rem 0.75rem;
+  color: var(--accent);
+  font-weight: 650;
+}
+.stages .today::before {
+  content: "";
+  position: absolute;
+  left: -1.75rem;
+  right: 0;
+  top: 0;
+  border-top: 2px solid var(--accent);
+}
+
+/* The law itself */
+.provision {
+  max-width: 48rem;
+}
+.reader header {
+  display: grid;
+  gap: 0.4rem;
+  padding-bottom: 1.25rem;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+.reader h2 {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  letter-spacing: -0.015em;
+}
+.reader h2 span {
+  display: block;
+  font-weight: 400;
+  font-size: 1.25rem;
+}
+.reader .rank {
+  color: var(--warn-ink);
+  font-weight: 550;
+}
+.amended-key {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--changed);
+}
+.law-text {
+  font: 400 1.0625rem/1.65 var(--serif);
+}
+.line {
+  position: relative;
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.3rem 0.6rem;
+  margin-inline: -0.6rem;
+  padding-left: calc(0.6rem + var(--depth) * 1.75rem);
+}
+.line h3 {
+  padding-top: 0.75rem;
+  font-size: 1.0625rem;
+}
+.line .number {
+  flex: none;
+  min-width: 1.9rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+/* The marker is drawn over the cited lines once the page has landed. */
+.line.cited {
+  isolation: isolate;
+}
+.line.cited::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 8px;
+  background: var(--cited);
+  transform-origin: left;
+  animation: mark 620ms 460ms var(--ease-move) both;
+}
+/* Lines that follow each other are one stroke. */
+.line.cited:has(+ .cited)::after {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+.line.cited + .line.cited::after {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  animation-delay: 560ms;
+}
+.line.cited + .line.cited + .line.cited::after {
+  animation-delay: 630ms;
+}
+@keyframes mark {
+  from {
+    transform: scaleX(0);
+  }
+}
+.line.cited .number {
+  color: inherit;
+}
+.line.amended::before {
+  content: "";
+  position: absolute;
+  left: -0.5rem;
+  top: 0.35rem;
+  bottom: 0.35rem;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--changed);
+}
+.reader footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 0.5px solid var(--line);
+}
+.reader footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Reading without a question */
+.law-page {
+  display: grid;
+  grid-template-columns: 21rem minmax(0, 1fr);
+  height: 100dvh;
+}
+.contents {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: var(--top) 0 var(--gap) var(--gap);
+  border-radius: var(--radius-card);
+}
+.contents-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.1rem 1rem 1rem;
+  border-radius: inherit;
+}
+.contents label {
+  display: block;
+  margin: 0 0.25rem 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+.contents select,
+.contents input {
+  margin-bottom: 0.9rem;
+}
+.contents summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.55rem 0.25rem;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.contents summary::-webkit-details-marker {
+  display: none;
+}
+.contents summary::before {
+  content: "";
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-0.1rem) rotate(-45deg);
+  transition: transform 260ms var(--ease);
+}
+.contents [open] > summary::before {
+  transform: translateY(-0.2rem) rotate(45deg);
+}
+.contents ul {
+  list-style: none;
+  padding: 0 0 0.5rem;
+}
+.contents li a {
+  display: block;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background-color 160ms var(--ease);
+}
+.contents li a:hover {
+  background: var(--fill);
+}
+.contents li a[aria-current="page"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.contents strong {
+  font-weight: 650;
+}
+.changed {
+  margin-left: 0.35rem;
+  color: var(--changed);
+  white-space: nowrap;
+}
+[aria-current="page"] .changed {
+  color: inherit;
+}
+.contents .note {
+  padding-top: 1rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.page-of-law {
+  overflow-y: auto;
+  padding: var(--top) var(--gap) var(--gap);
+}
+.page-of-law > .reader {
+  min-height: 100%;
+  padding: 2.25rem clamp(1.25rem, 5vw, 4rem) 2.5rem;
+  border-radius: var(--radius-card);
+  background: var(--sheet);
+  box-shadow: var(--rest);
+}
+.page-of-law .provision {
+  margin-inline: auto;
+  animation: arrive 420ms var(--ease);
+}

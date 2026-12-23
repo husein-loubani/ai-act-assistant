@@ -294,6 +294,21 @@ def test_the_options_name_models_and_limits(client):
     assert options["max_question_chars"] == config.MAX_QUESTION_CHARS
 
 
+def test_an_example_comes_with_the_passage_that_decides_it(client):
+    examples = {item["question"]: item for item in client.get("/api/examples").json()}
+
+    assert list(examples) == list(config.EXAMPLES)
+    chatbot = examples["Does our customer service chatbot have to say that it is one?"]
+    assert chatbot["label"] == "Article 50(1)"
+    assert chatbot["text"] == "Providers tell people that they talk to a chatbot."
+
+
+def test_an_example_without_its_passage_is_still_offered(client):
+    fine = next(item for item in client.get("/api/examples").json() if "fine" in item["question"])
+
+    assert fine["text"] == ""  # the small law of the tests has no Article 99(6)
+
+
 def test_a_conversation_becomes_a_pdf(client, setup, conversation):
     setup.script(GOOD)
     events = ask(client, conversation)

@@ -108,8 +108,14 @@ export interface Options {
   default_model: string;
   max_question_chars: number;
   max_description_chars: number;
-  examples: string[];
   has_key: boolean;
+}
+
+/** A question to start with, and the passage of the law that decides it. */
+export interface Example {
+  question: string;
+  label: string;
+  text: string;
 }
 
 export interface ProvisionLink {

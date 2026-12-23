@@ -1,11 +1,14 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
 import { shortLabel } from "@/lib/citations";
 import { STEP_ORDER, type Turn } from "@/lib/chat";
 import { formatSeconds, formatUsd } from "@/lib/format";
-import type { ModelOption, StepName } from "@/lib/types";
+import { land, leave, takeOff } from "@/lib/motion/flight";
+import type { ModelOption, Source, Step, StepName } from "@/lib/types";
 import { targetOf } from "./Answer";
+import { Drop } from "./glass";
 import type { Target } from "./Reader";
 
 const NAMES: Record<StepName, { now: string; past: string }> = {
@@ -15,26 +18,90 @@ const NAMES: Record<StepName, { now: string; past: string }> = {
   answer: { now: "Reading and writing", past: "Read and wrote the answer" },
 };
 
-/** The steps while they happen. */
+const NAMES_SHOWN = 6;
+
+/** What a finished step has to say in one line. The words of the law tell more than the question. */
+function outcome({ name, details }: Step): string {
+  return name === "translate" ? (details[1] ?? details[0] ?? "") : (details[0] ?? "");
+}
+
+const namesOf = (sources: Source[]) => [
+  ...new Set(sources.map((source) => shortLabel(source.label))),
+];
+
+/** The steps while they happen, with the drop beside the one that runs. */
 export function Progress({ turn }: { turn: Turn }) {
+  const box = useRef<HTMLDivElement>(null);
   const running = turn.steps.find((step) => step.status === "running");
+  const position = running ? STEP_ORDER.indexOf(running.name) : turn.steps.length;
+  const found = namesOf(turn.sources);
+
+  // The answer begins: the drop goes on to the line above it, and the list fades behind.
+  useLayoutEffect(() => {
+    const element = box.current;
+    return () => {
+      takeOff("drop", element?.querySelector(".seat"));
+      leave(element);
+    };
+  }, []);
+
   return (
-    <div className="progress">
+    <div className="progress" ref={box}>
       <p className="visually-hidden" role="status">
         {running ? NAMES[running.name].now : ""}
       </p>
+      <div
+        className="track"
+        style={{ transform: `translateY(${Math.min(position, STEP_ORDER.length - 1) * 100}%)` }}
+        aria-hidden
+      >
+        <span className="seat" key={position}>
+          <Drop mood="work" />
+        </span>
+      </div>
       <ol aria-hidden>
         {STEP_ORDER.map((name) => {
           const step = turn.steps.find((item) => item.name === name);
+          const isDone = step?.status === "done";
           return (
             <li key={name} className={step?.status ?? "waiting"}>
-              <span className="dot">{step?.status === "done" && <Check />}</span>
-              {step?.status === "done" ? NAMES[name].past : NAMES[name].now}
+              <span className="dot">{isDone && <Check />}</span>
+              <span className="step-name">{isDone ? NAMES[name].past : NAMES[name].now}</span>
+              {isDone && <small>{outcome(step)}</small>}
+              {step?.status === "running" && turn.tools.length > 0 && (
+                <small key={turn.tools.length}>{turn.tools.at(-1)!.title}</small>
+              )}
             </li>
           );
         })}
       </ol>
+      {found.length > 0 && (
+        <ul className="found" aria-hidden>
+          {found.slice(0, NAMES_SHOWN).map((name) => (
+            <li key={name}>{name}</li>
+          ))}
+          {found.length > NAMES_SHOWN && <li>and {found.length - NAMES_SHOWN} more</li>}
+        </ul>
+      )}
     </div>
+  );
+}
+
+/** What the assistant does right now, by the name of its tool while it uses one. */
+const activity = ({ tools }: Turn) =>
+  tools.find((tool) => !tool.result && !tool.error)?.title ?? NAMES.answer.now;
+
+/** One line above the answer while it is written; the summary of the steps takes its place. */
+export function Writing({ turn }: { turn: Turn }) {
+  const seat = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => land("drop", seat.current), []);
+  return (
+    <p className="writing" role="status">
+      <span className="seat" ref={seat}>
+        <Drop mood="work" />
+      </span>
+      {activity(turn)}
+    </p>
   );
 }
 
