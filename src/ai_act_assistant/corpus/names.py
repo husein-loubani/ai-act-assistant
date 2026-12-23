@@ -20,9 +20,9 @@ def is_own_number(label: str) -> bool:
     return bool(label) and label != BULLET and not label.startswith("‘")
 
 
-def provision_keys(provision: Provision) -> set[str]:
-    """The key of the provision and of every numbered part inside it."""
-    keys = {provision.key}
+def line_keys(provision: Provision) -> list[str]:
+    """The key of the numbered part each line belongs to."""
+    keys = []
     section: list[str] = []
     path: list[tuple[int, str]] = []
     for line in provision.lines:
@@ -34,12 +34,17 @@ def provision_keys(provision: Provision) -> set[str]:
                 (line.depth, bare(line.label))
             ]
         else:
-            continue
+            path = [part for part in path if part[0] <= line.depth]
         numbers = [number for _, number in path]
         # "3.1" already says that it is in section 3.
         repeats = bool(section and numbers) and numbers[0].startswith(f"{section[0]}.")
-        keys.add(".".join([provision.key, *([] if repeats else section), *numbers]))
+        keys.append(".".join([provision.key, *([] if repeats else section), *numbers]))
     return keys
+
+
+def provision_keys(provision: Provision) -> set[str]:
+    """The key of the provision and of every numbered part inside it."""
+    return {provision.key, *line_keys(provision)}
 
 
 def provision_name(reference: str) -> str:

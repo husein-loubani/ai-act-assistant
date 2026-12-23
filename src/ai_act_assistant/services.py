@@ -5,9 +5,12 @@ from __future__ import annotations
 import os
 from collections.abc import Sequence
 
+import httpx
+
 from ai_act_assistant import config
 from ai_act_assistant.assistant import Assistant
 from ai_act_assistant.corpus import Corpus
+from ai_act_assistant.corpus.sources import LawStatus, latest_law
 from ai_act_assistant.guard import Guard, chat_model_guard, decision_model
 from ai_act_assistant.ledger import SpendLedger
 from ai_act_assistant.models import build_chat_model
@@ -66,3 +69,8 @@ def build_assistant(corpus: Corpus, ledger: SpendLedger) -> Assistant:
             model_id, ledger, max_tokens=config.ANSWER_MAX_TOKENS
         ),
     )
+
+
+def check_law() -> LawStatus:
+    with httpx.Client(timeout=config.SERVICE_TIMEOUT_S) as client:
+        return latest_law(client)

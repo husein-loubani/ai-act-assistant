@@ -1,7 +1,7 @@
 import pytest
 
 from ai_act_assistant import config
-from ai_act_assistant.corpus.names import provision_keys, provision_name
+from ai_act_assistant.corpus.names import line_keys, provision_keys, provision_name
 from ai_act_assistant.corpus.provisions import Line, Provision
 
 
@@ -34,3 +34,10 @@ def test_the_keys_of_an_annex_name_its_sections():
     annex = Provision(config.LAW, "anx_I", "Annex I", "", (), lines)
 
     assert provision_keys(annex) == {"anx_I", "anx_I.A", "anx_I.A.2"}
+
+
+def test_a_line_without_a_number_belongs_to_the_part_above_it():
+    lines = (Line("x", "1."), Line("x", "(a)", 1), Line("more"), Line("x", "2."))
+    article = Provision(config.LAW, "art_5", "Article 5", "", (), lines)
+
+    assert line_keys(article) == ["art_5.1", "art_5.1.a", "art_5.1", "art_5.2"]

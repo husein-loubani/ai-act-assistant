@@ -143,7 +143,7 @@ class Assistant:
                 yield from self._retrieve(cleaned, history, turn)
             messages = self._messages(cleaned, history, description, turn.sources)
             yield from self._write(messages, turn, model_id)
-            yield self._finish(turn, receipt, time.perf_counter() - started)
+            yield self._finish(cleaned, turn, receipt, time.perf_counter() - started)
 
     def _screen(
         self, question: str, history: Sequence[Exchange], receipt: Receipt
@@ -295,11 +295,12 @@ class Assistant:
             if not failed:
                 yield _cards(turn.sources)
 
-    def _finish(self, turn: _Turn, receipt: Receipt, seconds: float) -> Done:
+    def _finish(self, question: str, turn: _Turn, receipt: Receipt, seconds: float) -> Done:
         report = check_citations(turn.answer.strip(), turn.sources)
         usage = [entry["usage"] for entry in receipt.entries]
         cached = [(item.get("input_token_details") or {}).get("cache_read") or 0 for item in usage]
         return Done(
+            question=question,
             text=report.text,
             for_history=with_labels(report.text, turn.sources),
             cited=report.cited,

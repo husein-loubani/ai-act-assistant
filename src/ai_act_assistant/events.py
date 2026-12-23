@@ -102,6 +102,8 @@ class Refused(BaseModel):
 
 class Done(BaseModel):
     type: Literal["done"] = "done"
+    # The question as the models saw it, without personal data.
+    question: str = ""
     text: str
     # The answer with the names of its sources instead of numbers, for later turns.
     for_history: str
@@ -116,7 +118,20 @@ class Done(BaseModel):
     seconds: float
 
 
+class Failed(BaseModel):
+    """Nothing was answered; the question can be sent again."""
+
+    type: Literal["failed"] = "failed"
+    message: str
+
+
+class Waiting(BaseModel):
+    """Nothing happened for a while. It keeps the connection from being closed."""
+
+    type: Literal["waiting"] = "waiting"
+
+
 Event = Annotated[
-    Step | SourcesFound | ToolUse | AnswerStarted | Text | Refused | Done,
+    Step | SourcesFound | ToolUse | AnswerStarted | Text | Refused | Done | Failed | Waiting,
     Field(discriminator="type"),
 ]

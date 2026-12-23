@@ -280,3 +280,33 @@ GUARD_DETAILS = {
     (True, "small_talk"): "Small talk, so no search is needed",
     (False, "question"): "The guard model did not answer; checked by simple rules",
 }
+
+# The server (api/).
+API_HOST = "127.0.0.1"
+API_PORT = 8000
+ALLOWED_ORIGINS_ENV = "ALLOWED_ORIGINS"
+ALLOWED_HOSTS_ENV = "ALLOWED_HOSTS"
+DEFAULT_ALLOWED_HOSTS = "localhost,127.0.0.1"
+MAX_ID_CHARS = 64
+HEARTBEAT_S = 10
+CONVERSATION_LIFETIME_S = 6 * 3600
+MAX_CONVERSATIONS = 200
+LAW_CHECK_EVERY_S = 24 * 3600
+TURN_LOG_PATH = INTERIM_DIR / "turns.jsonl"
+MAX_EXPORT_CHARS = 20_000
+MAX_EXPORT_SOURCES = 60
+MAX_EXPORT_TURNS = 50
+PDF_MUTED = "#555555"
+DISCLAIMER = "General information about Regulation (EU) 2024/1689, not legal advice."
+EXAMPLE_QUESTIONS = (
+    "We use AI to rank job applicants. What do we have to do, and from when?",
+    "Does our customer service chatbot have to say that it is one?",
+    "What is the highest fine for a start-up with 2 million euros turnover?",
+    "May we use AI to read the mood of employees in video calls?",
+)
+
+# The MCP server (mcp_server.py).
+MCP_INSTRUCTIONS = (
+    "Tools for the EU AI Act, Regulation (EU) 2024/1689, in the consolidated text of 27 July "
+    "2026. Results name the provisions they rest on. General information, not legal advice."
+)
