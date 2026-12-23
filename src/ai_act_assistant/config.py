@@ -107,3 +107,48 @@ FIXED_CHUNK_CHARS = 1000
 FIXED_CHUNK_OVERLAP = 200
 # A fixed-size chunk counts as holding a paragraph when it has at least half of it.
 FIXED_CHUNK_MIN_SHARE = 0.5
+
+# Model services (openrouter.py). Requests go only to providers that do not store or train on
+# what they receive.
+OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+OPENROUTER_KEY_ENV = "OPENROUTER_API_KEY"
+PROVIDER_PREFERENCES = {"data_collection": "deny"}
+SERVICE_TIMEOUT_S = 60
+SERVICE_ATTEMPTS = 4
+SERVICE_WAIT_S = 2.0
+
+# Spending limits (ledger.py). Claude models are billed to the user's Anthropic key through
+# OpenRouter, everything else to the OpenRouter balance.
+LEDGER_PATH = INTERIM_DIR / "ledger.jsonl"
+CLAUDE_BUDGET_USD = 34.0
+OPENROUTER_BUDGET_USD = 1.0
+SPEND_LIMITS = {True: CLAUDE_BUDGET_USD, False: OPENROUTER_BUDGET_USD}
+
+# Search (search/).
+EMBEDDING_MODEL = "qwen/qwen3-embedding-8b"
+EMBEDDING_BATCH = 64
+# Qwen3 embedding models expect the task in front of a question, not in front of a passage.
+EMBEDDING_INSTRUCTION = (
+    "Given a question about the EU AI Act, retrieve the provisions and guideline paragraphs "
+    "that answer it"
+)
+EMBEDDING_QUERY_FORMAT = "Instruct: {instruction}\nQuery: {text}"
+# The constant of the fusion paper; it keeps one first place from outweighing two good ones.
+FUSION_CONSTANT = 60
+LAST_ARTICLE = 113
+# Passages an answer is written from, passages each way of searching puts forward, and
+# passages the reranker sees.
+SEARCH_COUNT = 10
+LAW_COUNT = 6
+SEARCH_CANDIDATES = 40
+RERANK_CANDIDATES = 40
+# A question that names a whole article gets the paragraphs closest to it.
+REFERENCE_COUNT = 3
+
+# The database of docker-compose.yml, reachable from this computer only.
+DATABASE_URL = "postgresql://aiact:aiact@127.0.0.1:5434/aiact"
+DATABASE_URL_ENV = "DATABASE_URL"
+DATABASE_TIMEOUT_S = 3
+# The name of the way passages are divided, part of the name of their collection.
+SPLITTING = "structure"
+RERANK_MODEL = "cohere/rerank-5-fast"
