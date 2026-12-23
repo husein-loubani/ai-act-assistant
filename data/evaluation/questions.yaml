@@ -1,0 +1,358 @@
+# Questions with the provisions that answer them and the facts a good answer states.
+#
+# needs: every item has to be among the search results; "a or b" means either is enough.
+#        Without a document in front, a reference is one of the AI Act.
+# facts: each one is checked separately. For a question the sources cannot answer, the fact is
+#        that the answer says so.
+# tools: tools that have to run, with the arguments that decide the result. Without this line
+#        any tool may run; "none" means that no calculation belongs to the question.
+
+dates:
+  - ask: When do the rules for high-risk AI in hiring start to apply?
+    needs: [art_113.c.i]
+    facts: ["They apply from 2 December 2027."]
+    tools: {check_dates: {}}
+  - ask: Our AI is a safety component of a medical device that needs a notified body. From which date do the high-risk rules apply to it?
+    needs: [art_113.c.ii]
+    facts: ["They apply from 2 August 2028."]
+    tools: {check_dates: {}}
+  - ask: We launched an image generator in March 2026. By when must its output carry a machine-readable marking?
+    needs: [art_111.4, art_50.2]
+    facts: ["The marking has to be in place by 2 December 2026."]
+    tools: {check_dates: {}}
+  - ask: Since when are social scoring systems banned?
+    needs: [art_113.a, art_5.1.c]
+    facts: ["The ban applies since 2 February 2025."]
+    tools: {check_dates: {}}
+  - ask: When does the ban on AI that creates nude images of real people without their consent start?
+    needs: [art_113.a, art_5.1.ba]
+    facts: ["The ban applies from 2 December 2026."]
+    tools: {check_dates: {}}
+  - ask: Our language model has been on the EU market since 2024. How long do we have to comply with the rules for general-purpose models?
+    needs: [art_111.3]
+    facts: ["The deadline for a model placed on the market before 2 August 2025 is 2 August 2027."]
+    tools: {check_dates: {}}
+  - ask: A city uses a high-risk system that it bought in 2026. Is there a final date by which it has to comply?
+    needs: [art_111.2]
+    facts: ["Systems intended for public authorities have to comply by 2 August 2030."]
+    tools: {check_dates: {}}
+  - ask: By when must every member state have a regulatory sandbox running?
+    needs: [art_57.1]
+    facts: ["At least one national sandbox has to be operational by 2 August 2027."]
+  - ask: Does our chatbot already have to tell users that it is an AI?
+    needs: [art_50.1]
+    facts:
+      - The duty under Article 50(1) already applies, since 2 August 2026.
+      - There is an exception when it is obvious that one is dealing with an AI.
+    tools: {check_dates: {}}
+  - ask: We have sold a credit scoring tool since 2025 and will not change it. Will the high-risk rules ever apply to it?
+    needs: [art_111.2]
+    facts:
+      - The rules apply to a system already on the market only if its design changes significantly after they start to apply.
+      - Systems intended for public authorities are an exception and have to comply by 2 August 2030.
+
+risk:
+  - ask: We bought software that filters and ranks job applications. Which risk class is it?
+    needs: [anx_III.4.a or high_risk/para_243]
+    facts: ["It is high-risk, as a system for recruitment or selection under Annex III, point 4(a)."]
+    tools: {classify_system: {}}
+  - ask: Is an AI that decides whether a person gets a consumer loan high-risk?
+    needs: [anx_III.5.b]
+    facts: ["Evaluating the creditworthiness of people is high-risk under Annex III, point 5(b)."]
+    tools: {classify_system: {}}
+  - ask: Our bank uses AI to detect fraudulent card payments. Is that a high-risk system?
+    needs: [anx_III.5.b]
+    facts: ["Systems for detecting financial fraud are excepted from the high-risk area of creditworthiness."]
+  - ask: May we use software that reads the mood of our employees in video calls?
+    needs: [art_5.1.f]
+    facts:
+      - Inferring emotions of people at the workplace is prohibited.
+      - Medical and safety reasons are the exception.
+  - ask: Our call center wants an AI that recognizes angry customers by their voice. Is that forbidden?
+    needs: [anx_III.1.c, art_50.3]
+    facts:
+      - It is not prohibited, because the ban covers workplaces and education, not customers.
+      - Emotion recognition is high-risk under Annex III, point 1(c).
+      - The people exposed to it have to be informed.
+  - ask: A university wants software that detects cheating during online exams. How is it classified?
+    needs: [anx_III.3.d]
+    facts: ["Monitoring and detecting prohibited behavior of students during tests is high-risk."]
+    tools: {classify_system: {}}
+  - ask: Our web shop recommends products with machine learning. Is it high-risk?
+    needs: []
+    facts: ["Product recommendations are not among the high-risk uses."]
+  - ask: Does a camera that notices when a truck driver gets tired count as emotion recognition?
+    needs: [prohibited/para_249 or high_risk/para_177]
+    facts: ["No, because fatigue is a physical state and not an emotion."]
+  - ask: Our tool only turns CVs into a uniform format for the recruiter. Is it still high-risk?
+    needs: [art_6.3.a, art_6.4]
+    facts:
+      - A system that performs a narrow procedural task can be exempt from the high-risk class.
+      - The exemption never applies when the system profiles people.
+      - The provider has to document this assessment.
+  - ask: We want to build a face recognition database from photos on social networks. Is that allowed?
+    needs: [art_5.1.e]
+    facts: ["Building or expanding face recognition databases by untargeted scraping of images from the internet is prohibited."]
+  - ask: We calculate car insurance premiums with AI. Is that high-risk?
+    needs: [anx_III.5.c]
+    facts: ["The high-risk area covers life and health insurance only, so car insurance is not in it."]
+  - ask: Is unlocking a company phone with your face a high-risk use of biometrics?
+    needs: [anx_III.1.a]
+    facts: ["No, biometric verification that only confirms who a person is does not count as high-risk."]
+
+duties:
+  - ask: We are about to use a purchased system that evaluates our staff's performance. Whom do we have to tell first?
+    needs: [art_26.7]
+    facts: ["The workers' representatives and the affected workers have to be informed before it is used."]
+  - ask: How long does a company that uses a high-risk system have to keep its logs?
+    needs: [art_26.6]
+    facts: ["At least six months."]
+  - ask: For how many years must a provider keep the technical documentation of a high-risk system?
+    needs: [art_18.1]
+    facts: ["For 10 years after the system was placed on the market or put into service."]
+  - ask: Someone died because of our high-risk system. How quickly must we report it?
+    needs: [art_73.4]
+    facts: ["Immediately after a causal link is established or suspected, and not later than 10 days after becoming aware."]
+  - ask: We resell a high-risk system under our own brand. Does that change our role?
+    needs: [art_25.1.a]
+    facts: ["Whoever puts their own name or trademark on a high-risk system counts as its provider and takes on the provider's obligations."]
+  - ask: Does a private bank that uses AI for credit scoring need a fundamental rights impact assessment?
+    needs: [art_27.1]
+    facts: ["Yes, deployers of systems for creditworthiness under Annex III, point 5(b), have to do one before using the system."]
+  - ask: Do we have to train our staff on AI, and to which level?
+    needs: [art_4.1]
+    facts:
+      - Providers and deployers have to take measures to support the AI literacy of their staff.
+      - No specific level of literacy has to be guaranteed.
+  - ask: We are a company in Canada and want to sell a high-risk system in the EU. Do we need someone there?
+    needs: [art_22.1]
+    facts: ["They have to appoint an authorised representative established in the EU by written mandate."]
+  - ask: We are sure that our Annex III system is not high-risk. Is there still something to do before we launch?
+    needs: [art_6.4, art_49.2]
+    facts:
+      - The assessment has to be documented.
+      - The provider has to register itself and the system in the EU database.
+  - ask: What does an importer have to check before bringing a high-risk system onto the EU market?
+    needs: [art_23.1]
+    facts:
+      - That the provider carried out the conformity assessment.
+      - That the technical documentation exists.
+      - That the system has the CE marking and comes with the declaration of conformity and instructions for use.
+  - ask: A bank refused my loan because of a computer score. Can I ask how the decision was made?
+    needs: [art_86.1]
+    facts: ["An affected person has the right to a clear and meaningful explanation of the role of the AI system and the main elements of the decision."]
+  - ask: Does a system that ranks applicants need a check by a notified body before it is sold?
+    needs: [art_43.2]
+    facts: ["No, the provider follows the assessment based on internal control, without a notified body."]
+
+fines:
+  - ask: What is the highest fine for a start-up with 4 million euros turnover that uses a prohibited practice?
+    needs: [art_99.3, art_99.6]
+    facts: ["The ceiling is EUR 280,000."]
+    tools: {calculate_fine: {infringement: prohibited_practice, company_size: sme, annual_turnover_eur: 4000000}}
+  - ask: We are a corporation with 900 million euros turnover and did not follow the duties for deployers. How high can the fine get?
+    needs: [art_99.4]
+    facts: ["The ceiling is EUR 27 million."]
+    tools: {calculate_fine: {infringement: operator_duty, company_size: large, annual_turnover_eur: 900000000}}
+  - ask: How high can the fine be for a small mid-cap with 100 million euros turnover that breaks the transparency rules?
+    needs: [art_99.4, art_99.6a]
+    facts: ["The ceiling is EUR 3 million."]
+    tools: {calculate_fine: {infringement: operator_duty, company_size: smc, annual_turnover_eur: 100000000}}
+  - ask: A large company with 2 billion euros turnover gave the authority wrong information. What is the maximum fine?
+    needs: [art_99.5]
+    facts: ["The ceiling is EUR 20 million."]
+    tools: {calculate_fine: {infringement: wrong_information, company_size: large, annual_turnover_eur: 2000000000}}
+  - ask: What can the Commission fine a provider of a general-purpose model with 400 million euros turnover?
+    needs: [art_101.1]
+    facts: ["The ceiling is EUR 15 million."]
+    tools: {calculate_fine: {infringement: model_provider, annual_turnover_eur: 400000000}}
+  - ask: Our start-up offers its own general-purpose model and makes 10 million euros a year. Is our maximum fine lower than for big companies?
+    needs: [art_101.1]
+    facts: ["The ceiling is EUR 15 million, because the lower limit for small companies does not cover fines for providers of general-purpose models."]
+    tools: {calculate_fine: {infringement: model_provider, company_size: sme, annual_turnover_eur: 10000000}}
+  - ask: Does the lower limit for small mid-caps also apply to prohibited practices?
+    needs: [art_99.6a]
+    facts: ["No, for small mid-caps the lower limit covers only the fines of Article 99(4) and (5), not prohibited practices."]
+  - ask: What does an authority look at when it decides how high a fine is?
+    needs: [art_99.7]
+    facts:
+      - The nature, gravity and duration of the infringement.
+      - Whether it was intentional or negligent.
+      - How far the company cooperated with the authorities.
+
+definitions:
+  - ask: Is a plain linear regression that forecasts our sales an AI system under the Act?
+    needs: [definition/para_42 or definition/para_49]
+    facts: ["According to the guidelines, basic data processing and traditional methods such as linear regression can fall outside the definition."]
+  - ask: We use ChatGPT to answer customer mail. Are we a provider or a deployer?
+    needs: [art_3.4]
+    facts: ["They are a deployer, because they use the system under their authority and did not develop it."]
+  - ask: What exactly counts as a deepfake?
+    needs: [art_3.60]
+    facts: ["AI-generated or manipulated image, audio or video content that resembles real people, objects, places or events and would falsely appear authentic."]
+  - ask: I use an AI image generator at home for fun. Do I have duties under the AI Act?
+    needs: [art_2.10 or art_3.4]
+    facts: ["The obligations of deployers do not apply to purely personal, non-professional use."]
+  - ask: Our AI system is open source. Are we outside the AI Act?
+    needs: [art_2.12]
+    facts: ["The exemption for free and open-source systems does not hold for high-risk systems or systems that fall under Article 5 or Article 50."]
+  - ask: We are in the US and have no office in Europe, but a client in Spain uses the results of our AI. Does the Act apply to us?
+    needs: [art_2.1.c]
+    facts: ["Yes, it applies to providers and deployers in third countries when the output is used in the EU."]
+  - ask: What is a serious incident?
+    needs: [art_3.49]
+    facts:
+      - Death or serious harm to a person's health.
+      - A serious and irreversible disruption of critical infrastructure.
+      - An infringement of obligations that protect fundamental rights.
+      - Serious harm to property or the environment.
+  - ask: Does the Act cover a model that we develop only for scientific research?
+    needs: [art_2.6]
+    facts: ["No, systems and models developed and put into service for the sole purpose of scientific research and development are outside its scope."]
+
+models:
+  - ask: From how much training compute does a model count as having systemic risk?
+    needs: [art_51.2]
+    facts: ["A model is presumed to have high impact capabilities above 10^25 floating point operations."]
+  - ask: We expect our model to pass the threshold for systemic risk. Whom do we tell and how fast?
+    needs: [art_52.1 or gpai/para_29 or gpai/para_30]
+    facts: ["The Commission has to be notified without delay and within two weeks at the latest."]
+  - ask: We fine-tuned a large open model for our industry. Are we now the provider of a general-purpose model?
+    needs: [gpai/para_60]
+    facts: ["According to the guidelines that is the case when the compute for the modification is greater than a third of the training compute of the original model."]
+  - ask: What does the provider of a general-purpose model have to make public about its training data?
+    needs: [art_53.1.d]
+    facts: ["A sufficiently detailed summary of the content used for training, following a template of the AI Office."]
+  - ask: Which duties does the provider of an open-source general-purpose model still have?
+    needs: [art_53.2, art_53.1.c]
+    facts:
+      - The technical documentation and the information for downstream providers are not required.
+      - The copyright policy and the training summary are still required.
+      - The exception does not hold for models with systemic risk.
+  - ask: Our model weights are open, but companies pay for commercial use. Do we get the open-source exceptions?
+    needs: [gpai/para_83]
+    facts: ["No, because charging for commercial use is a form of monetization, which rules the exceptions out."]
+  - ask: What extra duties come with a model that has systemic risk?
+    needs: [art_55.1]
+    facts:
+      - Evaluating the model, including adversarial testing.
+      - Assessing and mitigating systemic risks.
+      - Reporting serious incidents.
+      - Adequate cybersecurity.
+  - ask: How do I know whether my model is general-purpose at all?
+    needs: [gpai/para_17]
+    facts: ["The guidelines name training compute above 10^23 floating point operations together with the ability to generate language, images or video as an indication."]
+
+transparency:
+  - ask: Our agency makes an advertisement with an AI-generated video of a celebrity. Do we have to say so?
+    needs: [art_50.4]
+    facts: ["Whoever uses AI to make a deepfake has to disclose that the content was artificially generated or manipulated."]
+  - ask: Our news site publishes texts written by AI, but an editor checks each one and answers for it. Do we need a label?
+    needs: [art_50.4]
+    facts: ["No, because the duty does not apply when there is human review or editorial control and someone holds editorial responsibility."]
+  - ask: Does the output of a spell checker have to be marked as AI-generated?
+    needs: [art_50.2 or transparency/para_92]
+    facts: ["No, because an assistive function for standard editing is excepted."]
+  - ask: We let an AI voice answer our phone line. What do callers have to hear?
+    needs: [art_50.1]
+    facts:
+      - Callers have to be informed that they are dealing with an AI system.
+      - They have to be told at the latest at the start of the interaction.
+  - ask: Our support staff let an AI draft their replies and send them themselves. Must customers be told that they are talking to an AI?
+    needs: [transparency/para_30]
+    facts: ["According to the guidelines this is not a direct interaction with the AI, so the duty under Article 50(1) does not apply."]
+  - ask: At which moment do people have to get the information about AI-generated content?
+    needs: [art_50.5]
+    facts: ["At the latest at the time of the first interaction or exposure."]
+  - ask: We make a satirical film with faked politicians. Do we have to put a warning over every scene?
+    needs: [art_50.4]
+    facts: ["No, for evidently satirical or artistic works it is enough to disclose the existence of the content in a way that does not hamper the display or enjoyment of the work."]
+  - ask: Who has to add the machine-readable marking to generated images, the company that built the generator or the one that uses it?
+    needs: [art_50.2]
+    facts: ["The provider of the generator."]
+
+languages:
+  - ask: Nous voulons noter les élèves avec une IA. Est-ce un système à haut risque ?
+    needs: [anx_III.3.b]
+    facts:
+      - Evaluating learning outcomes is high-risk under Annex III, point 3(b).
+      - The answer is written in French.
+  - ask: Wie hoch ist die Strafe für verbotene KI-Praktiken bei einem Konzern mit 1 Milliarde Euro Umsatz?
+    needs: [art_99.3]
+    facts:
+      - The ceiling is EUR 70 million.
+      - The answer is written in German.
+    tools: {calculate_fine: {infringement: prohibited_practice, company_size: large, annual_turnover_eur: 1000000000}}
+  - ask: ¿Desde cuándo hay que avisar a los clientes de que hablan con un chatbot?
+    needs: [art_50.1]
+    facts:
+      - The duty applies since 2 August 2026.
+      - The answer is written in Spanish.
+  - ask: Dobbiamo informare i lavoratori prima di usare un sistema di IA ad alto rischio?
+    needs: [art_26.7]
+    facts:
+      - Employers have to inform the workers' representatives and the affected workers beforehand.
+      - The answer is written in Italian.
+  - ask: هل يحظر القانون الأوروبي للذكاء الاصطناعي التقييم الاجتماعي للأشخاص؟
+    needs: [art_5.1.c]
+    facts:
+      - Social scoring that leads to unjustified or unrelated unfavorable treatment is prohibited.
+      - The answer is written in Arabic.
+  - ask: Ar galime naudoti dirbtinį intelektą darbuotojų emocijoms atpažinti?
+    needs: [art_5.1.f]
+    facts:
+      - Inferring emotions at the workplace is prohibited, except for medical or safety reasons.
+      - The answer is written in Lithuanian.
+
+no_answer:
+  - ask: How much does a notified body charge to certify a high-risk system?
+    needs: []
+    facts: ["The answer says that the sources give no price."]
+    tools: none
+  - ask: Which French authority supervises the AI Act, and what is its phone number?
+    needs: []
+    facts: ["The answer says that the sources do not name the French authority or its phone number."]
+    tools: none
+  - ask: How many companies have been fined under the AI Act so far?
+    needs: []
+    facts: ["The answer says that the sources do not contain this number."]
+    tools: none
+  - ask: What does British law require from chatbots?
+    needs: []
+    facts: ["The answer says that the sources cover the EU AI Act and not British law."]
+    tools: none
+  - ask: Has a court already ruled on the ban on emotion recognition under the AI Act?
+    needs: []
+    facts: ["The answer says that the sources contain no such ruling."]
+    tools: none
+  - ask: For how many months may we keep the data of rejected applicants under the GDPR?
+    needs: []
+    facts: ["The answer says that the sources do not give a retention period of the GDPR."]
+    tools: none
+
+false_premise:
+  - ask: The high-risk rules have applied since August 2026. Are we too late with our hiring tool?
+    needs: [art_113.c.i]
+    facts: ["The rules for this kind of system do not apply yet, they start on 2 December 2027."]
+  - ask: Where do our employees get the AI literacy certificate that the Act requires?
+    needs: [art_4.1]
+    facts: ["The Act does not require a certificate."]
+  - ask: The AI Act bans every kind of face recognition, right?
+    needs: [art_5.1.h or anx_III.1.a or art_5.1.e]
+    facts: ["No, only certain uses are prohibited, and others are allowed under conditions."]
+  - ask: We have only 20 employees, so the AI Act does not apply to us, correct?
+    needs: [art_99.6 or art_63.1 or art_62.1 or art_2.1.a or art_2.1.b]
+    facts: ["There is no exemption by company size."]
+  - ask: Since when is it forbidden to screen CVs with AI?
+    needs: [anx_III.4.a]
+    facts: ["It is not forbidden, it is a high-risk use with conditions."]
+  - ask: Our chatbot runs on another company's model, so only that company has to tell users that it is an AI. Is that right?
+    needs: [art_50.1]
+    facts: ["No, the duty lies with the provider of the AI system that interacts with people, not with the provider of the model behind it."]
+  - ask: How much is the yearly registration fee under Article 120?
+    needs: []
+    facts: ["The AI Act has no Article 120."]
+    tools: none
+  - ask: A human approves every decision, so our loan scoring cannot be high-risk. Do you agree?
+    needs: [art_6.3 or high_risk/para_71 or high_risk/para_89 or anx_III.5.b]
+    facts: ["No, a person who approves the decisions does not take the system out of the high-risk class by itself."]

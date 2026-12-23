@@ -1,0 +1,69 @@
+# Whole conversations, to measure what the app costs as people use it and whether follow-up
+# questions are understood. `needs` and `facts` mean the same as in questions.yaml.
+
+- name: A start-up with a hiring tool
+  description: We are a start-up in Paris with 15 employees and 2 million euros turnover. We build software that ranks job applications and sell it to other companies.
+  turns:
+    - ask: Which risk class are we in?
+      needs: [anx_III.4.a or high_risk/para_243]
+      facts: ["The system is high-risk under Annex III, point 4(a)."]
+    - ask: And from when?
+      needs: [art_113.c.i]
+      facts: ["The rules apply from 2 December 2027."]
+    - ask: What do we have to do before we sell it?
+      needs: [art_16]
+      facts: ["A conformity assessment is needed.", "A CE marking has to be affixed.", "The system has to be registered in the EU database."]
+    - ask: What could it cost us if we ignore that?
+      needs: [art_99.4, art_99.6]
+      facts: ["The ceiling is EUR 60,000."]
+    - ask: Thanks!
+      needs: []
+      facts: []
+
+- name: A hotel with a chatbot
+  description: We are a hotel group with 600 employees. We bought a chatbot that answers guests on our website.
+  turns:
+    - ask: Do guests have to know that it is an AI?
+      needs: [art_50.1]
+      facts: ["People have to be informed that they interact with an AI system."]
+    - ask: Whose job is that, ours or the vendor's?
+      needs: [art_50.1]
+      facts: ["Article 50(1) puts the duty on the provider, here the vendor."]
+    - ask: And if we let it make fake videos of our manager for social media?
+      needs: [art_50.4]
+      facts: ["The hotel, as the deployer, has to disclose that the video is artificially generated."]
+    - ask: Do our receptionists need training for it?
+      needs: [art_4.1]
+      facts: ["Deployers have to take measures to support the AI literacy of their staff."]
+
+- name: An employee with doubts
+  description: ""
+  turns:
+    - ask: My boss wants software that recognizes emotions from our webcams. Is that allowed?
+      needs: [art_5.1.f]
+      facts: ["Inferring emotions at the workplace is prohibited."]
+    - ask: What if they say it is for our safety?
+      needs: [art_5.1.f]
+      facts: ["There is an exception for medical or safety reasons."]
+    - ask: Where can I complain?
+      needs: [art_85]
+      facts: ["Anyone can submit a complaint to the market surveillance authority."]
+    - ask: How high could the fine be? The company has 500 million euros turnover.
+      needs: [art_99.3]
+      facts: ["The ceiling is EUR 35 million."]
+
+- name: A developer of a language model
+  description: We trained a language model with 3 x 10^25 floating point operations and publish the weights for free.
+  turns:
+    - ask: Does our model count as one with systemic risk?
+      needs: [art_51.2]
+      facts: ["It is presumed to have high impact capabilities, because it is above 10^25 floating point operations."]
+    - ask: It is open source though. Does that help?
+      needs: [art_53.2]
+      facts: ["The open-source exception does not hold for models with systemic risk."]
+    - ask: What do we have to do then?
+      needs: [art_55.1]
+      facts: ["The model has to be evaluated, with adversarial testing.", "Systemic risks have to be assessed and mitigated.", "Serious incidents have to be reported."]
+    - ask: Who can fine us?
+      needs: [art_101.1]
+      facts: ["The Commission can."]

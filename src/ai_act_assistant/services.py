@@ -39,8 +39,10 @@ def collection_name(corpus: Corpus, splitting: str = config.SPLITTING) -> str:
     return f"{splitting}-{corpus.version}-{config.EMBEDDING_MODEL}"
 
 
-def build_searcher(corpus: Corpus, service: OpenRouter) -> Searcher:
-    index = PassageIndex(database_url(), collection_name(corpus))
+def build_searcher(
+    corpus: Corpus, service: OpenRouter, splitting: str = config.SPLITTING
+) -> Searcher:
+    index = PassageIndex(database_url(), collection_name(corpus, splitting))
 
     def rerank(question: str, documents: list[str]) -> list[tuple[int, float]]:
         return service.rerank(question, documents, model=config.RERANK_MODEL)
