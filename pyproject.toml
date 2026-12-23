@@ -5,6 +5,8 @@ description = "Questions about the EU AI Act, answered with the article beside t
 requires-python = ">=3.10"
 dependencies = [
     "fastapi>=0.136",
+    # Version 19 dropped an argument that faster-whisper 1.2 uses to open a recording.
+    "av>=11,<19",
     "faster-whisper>=1.2",
     "httpx>=0.28",
     "langchain>=1.4",

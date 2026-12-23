@@ -89,7 +89,10 @@ def ask(client, conversation, question="Must my bot say so?", turn="t1", **more)
     response = client.post(f"/api/conversations/{conversation}/turns", json=body)
     if response.status_code != 200:
         return response
-    return [json.loads(line) for line in response.text.splitlines() if line.strip()]
+    events = [json.loads(line) for line in response.text.splitlines() if line.strip()]
+    # A slow computer, such as one that loads the libraries for the first time, sends signs
+    # of life in between.
+    return [event for event in events if event["type"] != "waiting"]
 
 
 def test_a_question_streams_events_until_it_is_done(client, setup, conversation):
