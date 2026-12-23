@@ -2,6 +2,7 @@ import pytest
 
 from ai_act_assistant.evaluation.answers import (
     ask_app,
+    calculated_results,
     record_answer,
     right_tools,
     share_cited,
@@ -9,6 +10,7 @@ from ai_act_assistant.evaluation.answers import (
 from ai_act_assistant.evaluation.cache import ResultCache
 from ai_act_assistant.evaluation.cases import Case
 from ai_act_assistant.events import Done, Refused, SourceCard, SourcesFound, ToolUse
+from ai_act_assistant.tools.toolbox import Toolbox
 
 
 def card(number, ref):
@@ -122,3 +124,21 @@ def test_the_share_of_needed_provisions_that_is_cited(corpus):
     needs = (("ai_act/art_50.1",), ("ai_act/art_4.1",))
     assert share_cited(case(needs), record) == 0.5
     assert share_cited(case(()), record) is None
+
+
+def test_the_results_of_calculations_are_worked_out_again_for_the_judge(corpus):
+    fine = {
+        "infringement": "prohibited_practice",
+        "company_size": "sme",
+        "annual_turnover_eur": 2_000_000,
+    }
+    tools = [
+        used("calculate_fine", **fine),
+        used("calculate_fine", "Too low.", **fine),
+        used("search_law", query="price"),
+    ]
+
+    results = calculated_results(tools, Toolbox(corpus, None))
+
+    assert len(results) == 1
+    assert "EUR 140,000" in results[0]

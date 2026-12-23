@@ -6,7 +6,7 @@
   turns:
     - ask: Which risk class are we in?
       needs: [anx_III.4.a or high_risk/para_243]
-      facts: ["The system is high-risk under Annex III, point 4(a)."]
+      facts: ["The system is high-risk under point 4 of Annex III, because it selects people for jobs."]
     - ask: And from when?
       needs: [art_113.c.i]
       facts: ["The rules apply from 2 December 2027."]
@@ -57,7 +57,7 @@
   turns:
     - ask: Does our model count as one with systemic risk?
       needs: [art_51.2]
-      facts: ["It is presumed to have high impact capabilities, because it is above 10^25 floating point operations."]
+      facts: ["It is presumed to be a model with systemic risk or high impact capabilities, because it is above 10^25 floating point operations."]
     - ask: It is open source though. Does that help?
       needs: [art_53.2]
       facts: ["The open-source exception does not hold for models with systemic risk."]

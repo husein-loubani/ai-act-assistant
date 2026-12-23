@@ -203,7 +203,7 @@ definitions:
 models:
   - ask: From how much training compute does a model count as having systemic risk?
     needs: [art_51.2]
-    facts: ["A model is presumed to have high impact capabilities above 10^25 floating point operations."]
+    facts: ["The threshold is 10^25 floating point operations."]
   - ask: We expect our model to pass the threshold for systemic risk. Whom do we tell and how fast?
     needs: [art_52.1 or gpai/para_29 or gpai/para_30]
     facts: ["The Commission has to be notified without delay and within two weeks at the latest."]

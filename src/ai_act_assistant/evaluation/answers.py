@@ -11,6 +11,8 @@ from ai_act_assistant.evaluation.cases import Case
 from ai_act_assistant.evaluation.retrieval import is_found
 from ai_act_assistant.events import Done, Refused, SourcesFound, ToolUse
 from ai_act_assistant.query import Exchange
+from ai_act_assistant.sources import SourceList
+from ai_act_assistant.tools.toolbox import Toolbox
 
 ANSWERING = "ai_act_assistant.assistant"
 
@@ -98,6 +100,15 @@ def right_tools(case: Case, tools: Sequence[Mapping]) -> bool | None:
         any(tool["name"] == name and _matches(tool["arguments"], wanted) for tool in used)
         for name, wanted in case.tools.items()
     )
+
+
+def calculated_results(tools: Sequence[Mapping], toolbox: Toolbox) -> list[str]:
+    """What the tools told the model, worked out again from the arguments it gave."""
+    return [
+        toolbox.run(tool["name"], tool["arguments"], SourceList(toolbox.corpus))[1].to_text()
+        for tool in tools
+        if tool["name"] in config.CALCULATING_TOOLS and not tool["error"]
+    ]
 
 
 def share_cited(case: Case, record: Mapping) -> float | None:

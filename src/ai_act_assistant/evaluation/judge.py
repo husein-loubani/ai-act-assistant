@@ -19,6 +19,9 @@ from ai_act_assistant import config
 from ai_act_assistant.evaluation.cache import ResultCache
 from ai_act_assistant.texts import load_prompt, wrap_untrusted
 
+# An answer says "already applies" or "in 344 days", which nobody can judge without the date.
+ASKED_ON = f"The question was asked on {config.EVALUATION_DAY:%d %B %Y}."
+
 
 class FactVerdict(BaseModel):
     number: int
@@ -68,6 +71,7 @@ def judge_facts(
         numbered = "\n".join(f"{number}. {fact}" for number, fact in enumerate(facts, start=1))
         text = "\n\n".join(
             [
+                ASKED_ON,
                 wrap_untrusted("question", ask),
                 wrap_untrusted("answer", answer),
                 f"Facts:\n{numbered}",
@@ -93,8 +97,12 @@ def judge_citations(
     judge: BaseChatModel,
     judge_id: str,
     cache: ResultCache,
+    calculated: Sequence[str] = (),
 ) -> list[dict]:
-    """Every cited statement with a verdict on whether its sources say it."""
+    """Every cited statement with a verdict on whether its sources say it.
+
+    `calculated` holds the results of the tools, which the answer rests on as well.
+    """
     if not sources:
         return []
 
@@ -102,11 +110,20 @@ def judge_citations(
         shown = "\n\n".join(
             f"[{s['number']}] {s['label']} ({s['about']})\n{s['text']}" for s in sources
         )
-        text = f"{wrap_untrusted('answer', answer)}\n\n{wrap_untrusted('sources', shown)}"
+        results = "\n\n".join(calculated) or "None."
+        text = "\n\n".join(
+            [
+                ASKED_ON,
+                wrap_untrusted("answer", answer),
+                wrap_untrusted("sources", shown),
+                f"Results of calculations:\n{results}",
+            ]
+        )
         report = _ask(judge, CitationVerdicts, load_prompt("evaluate_citations"), text)
         return [item.model_dump() for item in report.statements]
 
     texts = [[source["number"], source["about"], source["text"]] for source in sources]
     inputs = {"answer": answer, "sources": texts, "judge": judge_id}
+    inputs["calculated"] = list(calculated)
     inputs["effort"] = config.JUDGE_EFFORT
     return cache.get_or_run("citations", __name__, inputs, run)

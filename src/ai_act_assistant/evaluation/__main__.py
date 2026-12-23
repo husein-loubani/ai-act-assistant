@@ -74,9 +74,13 @@ class Bench:
     def searcher(self):
         return build_searcher(self.corpus, self.service)
 
+    @cached_property
+    def toolbox(self) -> Toolbox:
+        return Toolbox(self.corpus, self.searcher, today=config.EVALUATION_DAY)
+
     def assistant(self, guard: Guard | None = None) -> Assistant:
         return Assistant(
-            toolbox=Toolbox(self.corpus, self.searcher, today=config.EVALUATION_DAY),
+            toolbox=self.toolbox,
             guard=guard or build_guard(self.service, self.ledger),
             translator=build_translator(self.ledger),
             ledger=self.ledger,
@@ -91,7 +95,12 @@ class Bench:
     def judge_citations(self, record: dict) -> list[dict]:
         model = self.judge(config.JUDGE_MODEL)
         return judge.judge_citations(
-            record["text"], record["sources"], model, config.JUDGE_MODEL, self.cache
+            record["text"],
+            record["sources"],
+            model,
+            config.JUDGE_MODEL,
+            self.cache,
+            answers.calculated_results(record["tools"], self.toolbox),
         )
 
 

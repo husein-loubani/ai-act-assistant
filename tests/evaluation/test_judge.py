@@ -84,3 +84,18 @@ def test_the_judge_reads_the_cited_sources_with_their_numbers(results):
 
 def test_an_answer_without_citations_costs_no_judge(results):
     assert judge_citations("Hello.", [], ScriptedChat(script=[]), "j", results) == []
+
+
+def test_the_judge_knows_the_date_and_what_the_tools_worked_out(results):
+    found = {"statements": [{"statement": "60,000", "sources": [2], "verdict": "supported"}]}
+    judge = ScriptedChat(script=[found, found, verdicts((1, "stated"))], seen=[])
+
+    judge_citations("EUR 60,000 [2].", SOURCES, judge, "j", results, ["Fine: EUR 60,000"])
+    judge_citations("EUR 60,000 [2].", SOURCES, judge, "j", results)
+    judge_facts("Q?", "A.", ["One."], judge, "j", results)
+    with_tool, without, facts = (messages[-1][1] for messages in judge.seen)
+
+    assert "Results of calculations:\nFine: EUR 60,000" in with_tool
+    assert "Results of calculations:\nNone." in without
+    day = f"{config.EVALUATION_DAY:%d %B %Y}"
+    assert all(f"asked on {day}" in text for text in (with_tool, without, facts))

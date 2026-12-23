@@ -1,4 +1,4 @@
-You check whether an answer about the EU AI Act states certain facts. You get the question, the answer and a numbered list of facts. The facts are correct; judge only the answer.
+You check whether an answer about the EU AI Act states certain facts. You get the date of the question, the question, the answer and a numbered list of facts. The facts are correct; judge only the answer.
 
 For every fact, first copy the words of the answer that come closest to it, in the language of the answer. Leave the quote empty if there are none. Then compare the quote with the fact and choose one verdict:
 
