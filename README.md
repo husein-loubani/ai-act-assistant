@@ -1,4 +1,4 @@
-# EU AI Act assistant
+# LexAct: RAG Assistant for the EU AI Act
 
 **Module 5, Sprint 2: Building applications with LangChain, RAG and Streamlit or Next.js** | Turing College, AI Engineering
 
